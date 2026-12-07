@@ -86,7 +86,7 @@ def _disk_free_bytes(path: Path) -> int:
 
 def _fingerprint_files(paths: List[Path], base: Path) -> str:
     """Stable hash from relative path, size, and mtime (ns)."""
-    logger.info(f"Fingerprinting files: {paths} (base: {base})")
+    logger.info(f"Fingerprinting {len(paths)} files (base: {base})")
     h = hashlib.sha256()
     rows: List[Tuple[str, int, int]] = []
     for p in sorted(paths, key=lambda x: str(x).lower()):

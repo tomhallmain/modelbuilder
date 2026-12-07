@@ -64,6 +64,7 @@ from mb.utils.utils import (
     convert_output_jpeg_filename,
     plain_still_jpeg_basename,
     Utils,
+    windows_long_path,
 )
 from mb.utils.translations import _
 
@@ -95,7 +96,9 @@ class ImageConverter:
             'files_copied': 0,
             'files_visual_extracted': 0,
             'files_promoted_to_plain': 0,
+            # Output already present in CONVERTED (not an error).
             'files_skipped': 0,
+            'files_failed': 0,
             'errors': defaultdict(list),
         }
         
@@ -211,16 +214,18 @@ class ImageConverter:
     
     def convert_to_jpeg(self, source_path: Path, target_path: Path) -> bool:
         """Convert image to JPEG format."""
+        src = windows_long_path(source_path)
+        dst = windows_long_path(target_path)
         try:
-            if not source_path.exists():
+            if not src.exists():
                 logger.error(_("Source file does not exist: {source_path}").format(source_path=source_path))
                 return False
                 
-            if not source_path.is_file():
+            if not src.is_file():
                 logger.error(_("Source path is not a file: {source_path}").format(source_path=source_path))
                 return False
                 
-            with Image.open(source_path) as img:
+            with Image.open(src) as img:
                 # Convert to RGB if necessary (for RGBA images)
                 if img.mode in ('RGBA', 'LA', 'P'):
                     img = img.convert('RGB')
@@ -239,10 +244,10 @@ class ImageConverter:
                     logger.debug(f"Resized {source_path.name} from {width}x{height} to {new_width}x{new_height}")
                 
                 # Save as JPEG
-                img.save(target_path, 'JPEG', quality=95, optimize=True)
+                img.save(dst, 'JPEG', quality=95, optimize=True)
                 
                 # Verify the saved file exists and has content
-                if not target_path.exists() or target_path.stat().st_size == 0:
+                if not dst.exists() or dst.stat().st_size == 0:
                     logger.error(
                         _(
                             "Failed to save converted image: {target_path}"
@@ -275,13 +280,15 @@ class ImageConverter:
     
     def copy_jpeg_file(self, source_path: Path, target_path: Path) -> bool:
         """Copy and resize a JPEG file to the target directory if needed."""
+        src = windows_long_path(source_path)
+        dst = windows_long_path(target_path)
         try:
-            if not source_path.exists():
+            if not src.exists():
                 logger.error(_("Source file does not exist: {source_path}").format(source_path=source_path))
                 return False
             
             # Open image to check dimensions and resize if needed
-            with Image.open(source_path) as img:
+            with Image.open(src) as img:
                 # Convert to RGB if necessary
                 if img.mode != 'RGB':
                     img = img.convert('RGB')
@@ -298,13 +305,13 @@ class ImageConverter:
                     logger.debug(f"Resized {source_path.name} from {width}x{height} to {new_width}x{new_height}")
                     
                     # Save resized image
-                    img.save(target_path, 'JPEG', quality=95, optimize=True)
+                    img.save(dst, 'JPEG', quality=95, optimize=True)
                 else:
                     # No resizing needed, just copy
-                    shutil.copy2(source_path, target_path)
+                    shutil.copy2(src, dst)
             
             # Verify the file exists and has content
-            if not target_path.exists() or target_path.stat().st_size == 0:
+            if not dst.exists() or dst.stat().st_size == 0:
                 logger.error(_("Failed to process file: {target_path}").format(target_path=target_path))
                 return False
             
@@ -472,7 +479,7 @@ class ImageConverter:
                     self._sync_post_conversion_still(class_dir, source_path, target_path)
                     logger.debug(f"Copied JPEG: {source_path.name} -> {target_path.name}")
                 else:
-                    self.stats['files_skipped'] += 1
+                    self.stats['files_failed'] += 1
             else:
                 # Need to convert to JPEG
                 if self.convert_to_jpeg(source_path, target_path):
@@ -480,7 +487,7 @@ class ImageConverter:
                     self._sync_post_conversion_still(class_dir, source_path, target_path)
                     logger.debug(f"Converted: {source_path.name} ({source_path.suffix}) -> {target_path.name}")
                 else:
-                    self.stats['files_skipped'] += 1
+                    self.stats['files_failed'] += 1
                     self.stats['errors']['conversion'].append(str(source_path))
 
     def process_visual_extractions(self, extract_paths: List[Path], class_dir: Path) -> None:
@@ -542,6 +549,7 @@ class ImageConverter:
                         ).format(source_path=source_path))
             else:
                 self.stats["errors"]["visual_unknown"].append(str(source_path))
+                self.stats["files_failed"] += 1
                 continue
 
             if ok:
@@ -563,7 +571,7 @@ class ImageConverter:
                     self.unified_snapshot.add_pre_conversion_image(target_path, self.raw_data_dir)
                 logger.debug(f"Visual extract: {source_path.name} -> {target_path.name}")
             else:
-                self.stats["files_skipped"] += 1
+                self.stats["files_failed"] += 1
 
     def print_summary(self) -> None:
         """Print a summary of the operation."""
@@ -587,8 +595,9 @@ class ImageConverter:
                 ).format(files_visual_extracted=self.stats['files_visual_extracted']))
         logger.info(
             _(
-                "Files skipped (errors): {files_skipped}"
+                "Files skipped (already converted): {files_skipped}"
             ).format(files_skipped=self.stats['files_skipped']))
+        logger.info(_("Files failed: {files_failed}").format(files_failed=self.stats['files_failed']))
         
         if self.stats['errors']:
             logger.info(_("\nERRORS ENCOUNTERED:"))
@@ -776,12 +785,14 @@ class ImageConverter:
         self.print_summary()
         
         # Log completion
+        # A rerun with every output already present is a success; a run where nothing was
+        # processed and something failed is not.
         success = (
             self.stats["files_converted"]
             + self.stats["files_copied"]
             + self.stats["files_visual_extracted"]
             + self.stats["files_promoted_to_plain"]
-        ) > 0
+        ) > 0 or self.stats["files_failed"] == 0
         message = (
             f"Converted {self.stats['files_converted']} files, copied {self.stats['files_copied']} JPEG files, "
             f"extracted {self.stats['files_visual_extracted']} frame(s) from video/GIF, "

@@ -163,8 +163,8 @@ def test_convert_then_dataset_preserves_single_snapshot_record(tmp_path: Path) -
     assert rec["dataset"]["class"] == "solo"
 
 
-def test_convert_second_run_all_skipped_returns_false(tmp_path: Path) -> None:
-    """Pure resume: outputs already exist — no conversions; ``run()`` success flag is false (see convert implementation)."""
+def test_convert_second_run_all_skipped_returns_true(tmp_path: Path) -> None:
+    """Pure resume: outputs already exist, so nothing is converted and nothing fails; ``run()`` succeeds."""
     raw = tmp_path / "raw_data"
     cdir = raw / "solo"
     png = cdir / "only.png"
@@ -175,12 +175,27 @@ def test_convert_second_run_all_skipped_returns_false(tmp_path: Path) -> None:
     rid = first.run_id
 
     second = ImageConverter(raw_data_dir=raw)
-    assert second.run(skip_space_check=True, run_id=rid) is False
+    assert second.run(skip_space_check=True, run_id=rid) is True
+    assert second.stats["files_skipped"] == 1
+    assert second.stats["files_failed"] == 0
 
     snap = find_unified_snapshot([raw], run_id=rid)
     assert snap is not None
     assert len(snap.images) == 1
     assert next(iter(snap.images.values())).get("converted") is not None
+
+
+def test_convert_run_with_only_failures_returns_false(tmp_path: Path) -> None:
+    """Nothing processed and something failed: ``run()`` reports failure."""
+    raw = tmp_path / "raw_data"
+    cdir = raw / "solo"
+    cdir.mkdir(parents=True)
+    (cdir / "broken.jpg").write_bytes(b"not a jpeg")
+
+    conv = ImageConverter(raw_data_dir=raw)
+    assert conv.run(skip_space_check=True) is False
+    assert conv.stats["files_failed"] == 1
+    assert conv.stats["files_skipped"] == 0
 
 
 def test_after_create_dataset_calculate_file_hash_matches_snapshot_via_dataset_path(
@@ -259,7 +274,7 @@ def test_run_two_retries_new_sources_without_duplicating_run_one_outputs(tmp_pat
     assert run_one.run(skip_space_check=True) is True
     rid = run_one.run_id
     assert run_one.stats["files_copied"] + run_one.stats["files_converted"] == 4
-    assert run_one.stats["files_skipped"] >= 1
+    assert run_one.stats["files_failed"] >= 1
 
     after_one = {p.name for p in conv_dir.glob("*.jpg")}
     assert len(after_one) == 4
@@ -338,7 +353,8 @@ def test_convert_resume_plain_stem_output_idempotent(tmp_path: Path) -> None:
     assert {p.name for p in conv_dir.glob("*.jpg")} == {"u01.jpg"}
 
     second = ImageConverter(raw_data_dir=raw)
-    assert second.run(skip_space_check=True, run_id=rid) is False
+    assert second.run(skip_space_check=True, run_id=rid) is True
+    assert second.stats["files_skipped"] == 1
     assert {p.name for p in conv_dir.glob("*.jpg")} == {"u01.jpg"}
 
 

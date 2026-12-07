@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import locale
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -38,6 +39,50 @@ def _resolved_path_str(path: Path) -> str:
         return str(path)
 
 
+def _output_dirs(
+    output_dir: Optional[Path], also_under_dirs: Optional[Tuple[Path, ...]]
+) -> Tuple[Path, ...]:
+    dirs: List[Path] = []
+    if output_dir is not None:
+        dirs.append(Path(output_dir))
+    if also_under_dirs:
+        dirs.extend(Path(x) for x in also_under_dirs)
+    return tuple(dirs)
+
+
+def basename_fits_path_limits(basename: str, directories: Sequence[Path]) -> bool:
+    """
+    Whether *basename* fits one filename component (255 characters) and, on Windows, whether
+    ``directory / basename`` stays within the legacy 260-character MAX_PATH for each of
+    *directories*. Windows long-path support is not detected, so on a machine that has it
+    enabled this can reject a path that would have worked.
+    """
+    if len(basename) > _WIN_MAX_COMPONENT:
+        return False
+    if sys.platform != "win32":
+        return True
+    max_path_chars = _WIN_MAX_PATH - 1  # usable length without ``\\?\``
+    return all(len(_resolved_path_str(Path(d) / basename)) <= max_path_chars for d in directories)
+
+
+def windows_long_path(path: Path) -> Path:
+    """
+    *path* in a form Windows can open when its absolute path exceeds the legacy MAX_PATH:
+    with the ``\\\\?\\`` extended-length prefix (``\\\\?\\UNC\\`` for network shares). Shorter
+    paths, and every path off Windows, are returned unchanged. Use the result for file I/O
+    only, not for logging, relative paths or snapshot records.
+    """
+    p = Path(path)
+    if sys.platform != "win32":
+        return p
+    s = os.path.abspath(str(p))
+    if len(s) <= _WIN_MAX_PATH - 1 or s.startswith("\\\\?\\"):
+        return p
+    if s.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + s[2:])
+    return Path("\\\\?\\" + s)
+
+
 def _shorten_stem_for_windows_paths(
     stem: str,
     affix: str,
@@ -51,17 +96,9 @@ def _shorten_stem_for_windows_paths(
     suffix = f"_{affix}{ext}"
     max_stem_by_component = _WIN_MAX_COMPONENT - len(suffix)
     stem_cur = stem[:max_stem_by_component] if len(stem) > max_stem_by_component else stem
-    max_path_chars = _WIN_MAX_PATH - 1  # usable length without ``\\?\``
 
     def fits(st: str) -> bool:
-        base = f"{st}{suffix}"
-        if len(base) > _WIN_MAX_COMPONENT:
-            return False
-        for d in output_dirs:
-            full = _resolved_path_str(Path(d) / base)
-            if len(full) > max_path_chars:
-                return False
-        return True
+        return basename_fits_path_limits(f"{st}{suffix}", output_dirs)
 
     while stem_cur and not fits(stem_cur):
         stem_cur = stem_cur[:-1]
@@ -106,15 +143,35 @@ def convert_output_filename(
     stem = p.stem[:max_stem] if len(p.stem) > max_stem else p.stem
 
     if sys.platform == "win32":
-        dirs: List[Path] = []
-        if output_dir is not None:
-            dirs.append(Path(output_dir))
-        if also_under_dirs:
-            dirs.extend(Path(x) for x in also_under_dirs)
+        dirs = _output_dirs(output_dir, also_under_dirs)
         if dirs:
-            stem = _shorten_stem_for_windows_paths(stem, affix, tuple(dirs), ext)
+            stem = _shorten_stem_for_windows_paths(stem, affix, dirs, ext)
 
     return f"{stem}_{affix}{ext}"
+
+
+def resolve_output_basename(
+    preferred: str,
+    source_path: Path,
+    *,
+    output_dir: Optional[Path] = None,
+    also_under_dirs: Optional[Tuple[Path, ...]] = None,
+    output_suffix: str = ".jpg",
+) -> str:
+    """
+    *preferred* if it fits the path limits under *output_dir* and *also_under_dirs* (see
+    :func:`basename_fits_path_limits`), else :func:`convert_output_filename` for
+    *source_path*: a stem shortened to fit, plus a path-hash affix that keeps the name
+    unique and the same on every run, so a rerun finds and skips the existing output.
+    """
+    if basename_fits_path_limits(preferred, _output_dirs(output_dir, also_under_dirs)):
+        return preferred
+    return convert_output_filename(
+        source_path,
+        output_suffix=output_suffix,
+        output_dir=output_dir,
+        also_under_dirs=also_under_dirs,
+    )
 
 
 def convert_output_jpeg_filename(
@@ -164,7 +221,8 @@ def assign_still_convert_output_basenames(
     :func:`convert_output_jpeg_filename` (path-hash affix) so names stay unique.
 
     Stems longer than a single component allows, or an empty stem, fall back to hash-only names for
-    every source in that group.
+    every source in that group. A plain name whose full path under *output_dir* (or
+    *also_under_dirs*) is too long falls back the same way (:func:`resolve_output_basename`).
     """
     paths = list(source_paths)
     if not paths:
@@ -188,16 +246,17 @@ def assign_still_convert_output_basenames(
                 str(p),
             ),
         )
-        plain_basename = plain_still_jpeg_basename(stem)
-        out[ranked[0]] = plain_basename
+        out[ranked[0]] = resolve_output_basename(
+            plain_still_jpeg_basename(stem),
+            ranked[0],
+            output_dir=output_dir,
+            also_under_dirs=also_under_dirs,
+        )
         for p in ranked[1:]:
             out[p] = convert_output_jpeg_filename(
                 p, output_dir=output_dir, also_under_dirs=also_under_dirs
             )
     return out
-
-
-import os
 
 
 class Utils:

@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional, Sequence, Set
 
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
+from mb.utils.utils import windows_long_path
 
 logger = get_logger(__name__)
 
@@ -262,7 +263,7 @@ def calculate_file_hash(file_path: Path, algorithm: str = 'md5', raw_data_dir: O
         else:
             hash_obj = hashlib.md5()
         
-        with open(file_path, 'rb') as f:
+        with open(windows_long_path(file_path), 'rb') as f:
             # Read in chunks for memory efficiency
             for chunk in iter(lambda: f.read(8192), b''):
                 hash_obj.update(chunk)
