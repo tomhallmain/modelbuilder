@@ -77,6 +77,7 @@ DIST_DIR = os.path.join(REPO_ROOT, "dist")
 APP_DATA_SPEC = "{HOME}/AppData/Roaming/ModelBuilder" if sys.platform == "win32" else "{HOME}/.local/share/ModelBuilder"
 LOCK_PATH = os.path.join(BUILD_DIR, "build-requirements.lock.txt")
 VERSION_FILE = "VERSION"
+LICENSE_FILE = "LICENSE"
 VERSION_MODULE = os.path.join("mb", "utils", "version.py")
 SMOKE_TEST_MODULE = os.path.join("mb", "utils", "smoke_test.py")
 BUILD_INFO_PATH = os.path.join(BUILD_DIR, "build_info.json")
@@ -102,6 +103,7 @@ ICON_ICO = os.path.join(BUILD_DIR, "modelbuilder_icon.ico")
 # resolves them from.
 DATA_FILES = (
     VERSION_FILE,
+    LICENSE_FILE,
     os.path.join("mb", "config", "default_pipeline.yaml"),
     os.path.join("mb", "config", "application.example.yaml"),
     os.path.join("mb", "config", "text_classification.example.yaml"),

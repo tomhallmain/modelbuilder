@@ -163,6 +163,7 @@ class SmokeTest:
                       ("mb", "config", "image_classification_vit.example.yaml")):
             self.check("/".join(parts), resource_path(*parts).is_file())
         self.check("VERSION", resource_path(VERSION_FILE).is_file(), app_version())
+        self.check("LICENSE", resource_path("LICENSE").is_file())
         if IS_BUILD:
             recorded = build_info().get("version")
             self.check("build info", recorded == app_version(), f"records version {recorded}")

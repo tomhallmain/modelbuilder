@@ -232,4 +232,4 @@ Python package **`mb/`** holds CLI, data modules, trainers, conversion. **`ui/`*
 
 ## License
 
-[Your License Here]
+MIT. See [LICENSE](LICENSE).
