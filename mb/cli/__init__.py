@@ -22,6 +22,7 @@ from mb.pipeline_config import (
     resolve_model_type_cli,
 )
 from mb.utils.constants import ModelBuilderTaskType
+from mb.utils import sleep_prevention
 from mb.utils.logging_setup import get_logger, setup_logging
 from mb.utils.translations import _
 
@@ -49,6 +50,19 @@ from mb.models.types import (
 )
 
 logger = get_logger(__name__)
+
+# Commands that can run long enough for the machine to idle-sleep mid-run. SYSTEM
+# only: the display may still turn off.
+_KEEP_AWAKE_COMMANDS = frozenset(
+    t.value
+    for t in (
+        ModelBuilderTaskType.DATA,
+        ModelBuilderTaskType.TRAIN,
+        ModelBuilderTaskType.CONVERT,
+        ModelBuilderTaskType.EVALUATE,
+        ModelBuilderTaskType.TEXT,
+    )
+)
 
 
 def create_parser() -> argparse.ArgumentParser:
@@ -890,8 +904,11 @@ def main(args: Optional[list] = None) -> int:
     if not parsed_args.command:
         parser.print_help()
         return 1
-    
+
+    keep_awake = parsed_args.command in _KEEP_AWAKE_COMMANDS
     try:
+        if keep_awake:
+            sleep_prevention.acquire_wake(sleep_prevention.WakeLevel.SYSTEM)
         if parsed_args.command == ModelBuilderTaskType.DATA.value:
             raw_cmd = parsed_args.data_command
             if not raw_cmd:
@@ -978,6 +995,9 @@ def main(args: Optional[list] = None) -> int:
     except Exception as e:
         logger.error(_("Error: {err}").format(err=e), exc_info=parsed_args.verbose)
         return 1
+    finally:
+        if keep_awake:
+            sleep_prevention.release_wake(sleep_prevention.WakeLevel.SYSTEM)
 
 
 def run_data_subcommand_cli(subcommand: str, argv: Optional[List[str]] = None) -> int:

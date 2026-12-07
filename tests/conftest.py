@@ -50,6 +50,11 @@ os.environ["MODELBUILDER_KEY_BACKUP_DIR"] = os.path.join(
 os.environ["MODELBUILDER_WORK_DIR"] = os.path.join(
     os.environ["MODELBUILDER_TEST_APP_DATA"], "work"
 )
+# mb.utils.sleep_prevention keeps one machine-wide state file shared with other
+# apps; CLI and GUI task tests acquire wake locks, which must not touch it.
+os.environ["SLEEP_PREVENTION_STATE_DIR"] = os.path.join(
+    os.environ["MODELBUILDER_TEST_APP_DATA"], "sleep_prevention"
+)
 
 from pathlib import Path
 from typing import List

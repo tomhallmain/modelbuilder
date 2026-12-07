@@ -21,6 +21,7 @@ from typing import Any, Callable, Optional
 from PySide6.QtCore import QObject, Qt, QRunnable, QThreadPool, Signal, Slot
 
 from mb.cancellation import OperationCancelled
+from mb.utils import sleep_prevention
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 
@@ -73,6 +74,8 @@ class TaskRunnable(QRunnable):
 
         _emit_progress("Running…", None, True)
         try:
+            # Refcounted per process, so overlapping tasks each hold and release their own.
+            sleep_prevention.acquire_wake(sleep_prevention.WakeLevel.SYSTEM)
             if self.pass_context:
                 ctx = LongTaskContext(self.cancel_event, _emit_progress)
                 result = self.fn(ctx, *self.args, **self.kwargs)
@@ -87,6 +90,7 @@ class TaskRunnable(QRunnable):
             _logger.exception(_("Background task failed"))
             self.signals.error.emit(str(exc))
         finally:
+            sleep_prevention.release_wake(sleep_prevention.WakeLevel.SYSTEM)
             self.signals.done.emit()
 
 
