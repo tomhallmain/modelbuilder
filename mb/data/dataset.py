@@ -48,7 +48,7 @@ from mb.utils.snapshot import (
     set_step_errors_for_invocation,
 )
 from mb.data.class_layout import (
-    discover_class_names,
+    discover_raw_data_bucket_names,
     normalize_qualifying_subdir,
     resolve_class_media_dir,
 )
@@ -181,7 +181,7 @@ def unified_snapshot_search_paths_for_dataset(raw_data_dir: Path, data_dir: Path
     ex = pc.get("data.class_names")
     explicit_list = ex if isinstance(ex, list) else None
     try:
-        class_names = discover_class_names(
+        class_names = discover_raw_data_bucket_names(
             raw_data_dir,
             explicit=explicit_list,
             class_qualifying_subdir=qual,
@@ -276,7 +276,7 @@ class DatasetCreator:
             ex = pc.get("data.class_names")
             explicit = ex if isinstance(ex, list) else None
 
-        names = discover_class_names(
+        names = discover_raw_data_bucket_names(
             self.raw_data_dir,
             explicit=explicit,
             class_qualifying_subdir=self._class_qualifying_subdir,

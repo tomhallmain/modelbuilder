@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any, Callable, Dict, Optional, Union
 
 from mb.models.types import ArchitectureType, FrameworkType
-from mb.utils.logging_setup import get_logger
+from mb.utils.logging_setup import debug2_enabled, get_logger
 
 logger = get_logger(__name__)
 
@@ -72,7 +72,10 @@ class ArchitectureRegistry:
             )
 
         self._architectures[fw][arch] = factory
-        logger.debug("Registered %s.%s", fw, arch)
+        # Every registry import logs the full list, and on Windows each DataLoader worker
+        # re-imports it at every epoch, so this floods a training log.
+        if debug2_enabled():
+            logger.debug("Registered %s.%s", fw, arch)
 
     def get(
         self,

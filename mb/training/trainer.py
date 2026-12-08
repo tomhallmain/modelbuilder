@@ -120,6 +120,11 @@ class ModelTrainer:
         architecture = args.architecture
         output_dir = args.output_dir
         resume_from_checkpoint = args.resume_from
+        # A wrong path would otherwise start the run over from scratch.
+        if resume_from_checkpoint is not None and not Path(resume_from_checkpoint).is_file():
+            raise FileNotFoundError(
+                _("Checkpoint to resume from not found: {path}").format(path=resume_from_checkpoint)
+            )
         run_id = args.run_id
         update_snapshot = args.update_snapshot
         cli_hyperparams = args.cli_hyperparams

@@ -64,9 +64,9 @@ class ImageDeduplicator:
             'small_images_moved': 0,
         }
         
-        # Review directory for small images (80-250px)
+        # Root-level small-image review dir from the old layout; only read, to migrate its
+        # files into <class>/small_images_review.
         self.legacy_review_dir = self.raw_data_dir / "small_images_review"
-        self.legacy_review_dir.mkdir(parents=True, exist_ok=True)
         
         # Cache file for storing file hashes (shared with :mod:`mb.data.gather`)
         self.cache_file = self.raw_data_dir / ".gather_cache.pkl"

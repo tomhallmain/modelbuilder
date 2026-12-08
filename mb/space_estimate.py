@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import shutil
 
 from mb.data.class_layout import (
-    discover_class_names,
+    discover_raw_data_bucket_names,
     normalize_qualifying_subdir,
     POST_CONVERT_SUBDIR_NAMES,
 )
@@ -150,7 +150,7 @@ def collect_convert_source_paths(raw_data_dir: Path, model_type: ModelType) -> L
     qual = normalize_qualifying_subdir(pc.get("data.class_qualifying_subdir"))
     ex = pc.get("data.class_names")
     explicit_list = ex if isinstance(ex, list) else None
-    class_names = discover_class_names(
+    class_names = discover_raw_data_bucket_names(
         raw_data_dir,
         explicit=explicit_list,
         class_qualifying_subdir=qual,
@@ -234,7 +234,7 @@ def collect_dataset_jpeg_paths(raw_data_dir: Path) -> List[Path]:
     qual = normalize_qualifying_subdir(pc.get("data.class_qualifying_subdir"))
     ex = pc.get("data.class_names")
     explicit_list = ex if isinstance(ex, list) else None
-    class_names = discover_class_names(
+    class_names = discover_raw_data_bucket_names(
         raw_data_dir,
         explicit=explicit_list,
         class_qualifying_subdir=qual,

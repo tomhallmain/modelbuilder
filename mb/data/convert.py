@@ -42,7 +42,7 @@ from mb.utils.snapshot import (
 from mb.data.class_layout import (
     CONVERTED_MEDIA_SUBDIR,
     VISUAL_MEDIA_REVIEW_SUBDIR,
-    discover_class_names,
+    discover_raw_data_bucket_names,
     normalize_qualifying_subdir,
     POST_CONVERT_SUBDIR_NAMES,
 )
@@ -714,7 +714,7 @@ class ImageConverter:
         qual = normalize_qualifying_subdir(pc.get("data.class_qualifying_subdir"))
         ex = pc.get("data.class_names")
         explicit_list = ex if isinstance(ex, list) else None
-        class_names = discover_class_names(
+        class_names = discover_raw_data_bucket_names(
             self.raw_data_dir,
             explicit=explicit_list,
             class_qualifying_subdir=qual,

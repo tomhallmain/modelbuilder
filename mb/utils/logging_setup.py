@@ -228,6 +228,20 @@ def quick_setup(script_name: Optional[str] = None) -> logging.Logger:
     return setup_logging(script_name=script_name)
 
 
+def debug2_enabled() -> bool:
+    """Whether the application config's ``debug2`` (verbose debug logging) is on.
+
+    For high-volume debug output that ``debug`` alone should not produce. False when the
+    application config can't be read.
+    """
+    try:
+        from utils.config import get_application_config
+
+        return bool(get_application_config().app.debug2)
+    except Exception:
+        return False
+
+
 def apply_application_log_settings() -> None:
     """
     Align root and ``modelbuilder.*`` / ``mb.*`` loggers with

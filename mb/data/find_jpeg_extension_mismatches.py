@@ -49,7 +49,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from mb.cancellation import check_cancel_event
 from mb.data.class_layout import CONVERTED_MEDIA_SUBDIR, VISUAL_MEDIA_REVIEW_SUBDIR
-from mb.data.class_layout import discover_class_names, layout_dict_for_discovery
+from mb.data.class_layout import discover_raw_data_bucket_names, layout_dict_for_discovery
 from mb.data.convert import ImageConverter
 from mb.data.media_utils import (
     extract_random_gif_frame_to_jpeg,
@@ -384,7 +384,7 @@ def repair_mislabeled_jpeg_extensions(
     ex = pc.get("data.class_names")
     explicit_list = ex if isinstance(ex, list) else None
     qual = layout.get("class_qualifying_subdir")
-    class_names = discover_class_names(
+    class_names = discover_raw_data_bucket_names(
         raw_data_dir,
         explicit=explicit_list,
         class_qualifying_subdir=qual,
