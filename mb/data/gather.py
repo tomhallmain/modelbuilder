@@ -763,6 +763,7 @@ class ImageGatherer:
                 files_processed_count += 1
                 if files_processed_count % 100 == 0:
                     check_cancel_event(getattr(self, "_cancel_event", None))
+                if files_processed_count % 1000 == 0:
                     logger.info(f"Progress: {files_processed_count}/{total_files} files processed")
                 
                 # Create target filename - preserve original extension

@@ -448,6 +448,7 @@ class ImageConverter:
         for i, source_path in enumerate(image_files, 1):
             if i % 100 == 0:
                 check_cancel_event(getattr(self, "_cancel_event", None))
+            if i % 1000 == 0:
                 logger.info(f"Progress: {i}/{len(image_files)} files processed for {class_dir.name}")
             
             # Determine if file is already JPEG
