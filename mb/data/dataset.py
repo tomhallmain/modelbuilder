@@ -52,6 +52,7 @@ from mb.data.class_layout import (
     normalize_qualifying_subdir,
     resolve_class_media_dir,
 )
+from mb.data.media_utils import open_rgb_tolerating_truncation
 from mb.models.types import ModelBuildStepCommand
 from mb.pipeline_config import get_pipeline_config
 from mb.space_estimate import check_create_dataset_allowed
@@ -292,13 +293,19 @@ class DatasetCreator:
         return True
 
     def validate_image(self, image_path: Path) -> bool:
-        """Validate image using PIL - much more efficient than ImageMagick convert."""
+        """
+        True if the training loader can decode *image_path*.
+
+        ``verify()`` checks structure only and passes files whose image data is damaged, so
+        the image is also fully decoded. A truncated file passes: the training loader decodes
+        it as far as its data goes.
+        """
         try:
             with Image.open(image_path) as img:
-                # Try to access image data to ensure it's valid
                 img.verify()
-                return True
-        except (UnidentifiedImageError, OSError, Exception):
+            open_rgb_tolerating_truncation(image_path)
+            return True
+        except Exception:
             return False
     
     

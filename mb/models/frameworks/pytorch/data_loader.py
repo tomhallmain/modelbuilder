@@ -4,12 +4,15 @@ PyTorch data loading utilities for image classification.
 This module provides data loaders and transforms for PyTorch training.
 """
 
+import random
+
 import torch
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 from pathlib import Path
 from typing import TYPE_CHECKING, Dict, List, Tuple, Optional
 
+from mb.data.media_utils import open_rgb_tolerating_truncation
 from mb.models.preprocessing import DEFAULT_PREPROCESSING, PreprocessingSpec
 from mb.models.types import ResizeMode
 
@@ -19,6 +22,11 @@ from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 
 logger = get_logger(__name__)
+
+# Unreadable files in a row before loading gives up; past this the data itself is broken.
+_MAX_LOAD_ATTEMPTS = 10
+# Truncated files already reported by this process (each DataLoader worker is one).
+_warned_truncated: set = set()
 
 
 class ImageFolderDataset(Dataset):
@@ -91,34 +99,47 @@ class ImageFolderDataset(Dataset):
     def __getitem__(self, idx: int) -> Tuple[torch.Tensor, int]:
         """
         Get a sample from the dataset.
-        
+
         Args:
             idx: Sample index
-            
+
         Returns:
             Tuple of (image tensor, label)
         """
-        from PIL import Image
-        
-        img_path, label = self.samples[idx]
-        
-        try:
-            # Load image
-            image = Image.open(img_path).convert('RGB')
-            
-            # Apply transforms
-            if self.transform:
-                image = self.transform(image)
-            
-            return image, label
-        except Exception as e:
-            logger.error(_("Error loading image {img_path}: {e}").format(img_path=img_path, e=e))
-            # Return a black image as fallback
-            if self.transform:
-                # Create a dummy image and transform it
-                dummy = Image.new('RGB', (224, 224), color='black')
-                return self.transform(dummy), label
-            return torch.zeros(3, 224, 224), label
+        image, used_idx = self._load_image(idx)
+        return image, self.samples[used_idx][1]
+
+    def _load_image(self, idx: int) -> Tuple[torch.Tensor, int]:
+        """
+        Transformed image for sample *idx*, and the index of the sample actually loaded.
+
+        A truncated file is decoded as far as its data goes. A file that cannot be decoded
+        at all is replaced by a randomly chosen other sample, whose index is returned so the
+        caller takes that sample's target: any synthetic stand-in image would be learned as
+        an example of its label.
+        """
+        tried: List[int] = []
+        while len(tried) < _MAX_LOAD_ATTEMPTS:
+            img_path, _label = self.samples[idx]
+            tried.append(idx)
+            try:
+                image, truncated = open_rgb_tolerating_truncation(img_path)
+                if truncated and img_path not in _warned_truncated:
+                    _warned_truncated.add(img_path)
+                    logger.warning(
+                        _("Image {img_path} is truncated; using the part that could be decoded")
+                        .format(img_path=img_path))
+                if self.transform:
+                    image = self.transform(image)
+                return image, idx
+            except Exception as e:
+                logger.error(
+                    _("Error loading image {img_path}, using another image in its place: {e}")
+                    .format(img_path=img_path, e=e))
+                idx = random.randrange(len(self.samples))
+        raise RuntimeError(
+            _("Could not load any of {n} images in a row: {paths}").format(
+                n=len(tried), paths=", ".join(str(self.samples[i][0]) for i in tried)))
 
 
 class MultiLabelImageFolderDataset(ImageFolderDataset):
@@ -126,8 +147,8 @@ class MultiLabelImageFolderDataset(ImageFolderDataset):
     Folder dataset whose targets are multi-hot vectors rather than class indices.
 
     The folder an image sits in is its primary label; the manifest adds any others. Image
-    loading, extension handling, and the unreadable-file fallback are inherited unchanged —
-    only the target differs.
+    loading, extension handling, and the unreadable-file substitution are inherited — only
+    the target differs.
     """
 
     def __init__(
@@ -181,8 +202,8 @@ class MultiLabelImageFolderDataset(ImageFolderDataset):
 
     def __getitem__(self, idx: int) -> Tuple[torch.Tensor, torch.Tensor]:
         """Return the image and its multi-hot target vector."""
-        image, _primary_index = super().__getitem__(idx)
-        return image, torch.tensor(self.targets[idx], dtype=torch.float32)
+        image, used_idx = self._load_image(idx)
+        return image, torch.tensor(self.targets[used_idx], dtype=torch.float32)
 
 
 def _fit_transforms(image_size: int, spec: PreprocessingSpec) -> List[object]:

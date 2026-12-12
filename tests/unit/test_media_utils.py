@@ -5,15 +5,18 @@ from __future__ import annotations
 import random
 from pathlib import Path
 
-from PIL import Image
+import pytest
+from PIL import Image, ImageFile
 
 from mb.data.class_layout import CONVERTED_MEDIA_SUBDIR, VISUAL_MEDIA_REVIEW_SUBDIR
 from mb.data.convert import ImageConverter
 from mb.utils.utils import convert_output_jpeg_filename
 from mb.models.types import ModelType, VisualMediaSourceType
+from tests.fixtures.damaged_images import write_truncated_jpeg
 from mb.data.media_utils import (
     classify_convert_source,
     extract_random_gif_frame_to_jpeg,
+    open_rgb_tolerating_truncation,
     pil_gif_frame_count,
 )
 
@@ -89,3 +92,27 @@ def test_image_converter_animated_gif_writes_converted_and_review(tmp_path: Path
     assert rev.is_file() and rev.stat().st_size > 0
     assert c.stats["files_visual_extracted"] == 1
     assert c.stats["files_converted"] == 0
+
+
+def test_open_rgb_tolerating_truncation_complete_file(tmp_path: Path) -> None:
+    p = tmp_path / "ok.jpg"
+    Image.new("RGB", (8, 6), (10, 20, 30)).save(p, format="JPEG")
+    img, truncated = open_rgb_tolerating_truncation(p)
+    assert (img.size, img.mode, truncated) == ((8, 6), "RGB", False)
+
+
+def test_open_rgb_tolerating_truncation_decodes_truncated_file(tmp_path: Path) -> None:
+    p = tmp_path / "cut.jpg"
+    write_truncated_jpeg(p)
+    with Image.open(p) as plain, pytest.raises(OSError, match="truncated"):
+        plain.load()
+    img, truncated = open_rgb_tolerating_truncation(p)
+    assert (img.size, img.mode, truncated) == ((64, 64), "RGB", True)
+    assert ImageFile.LOAD_TRUNCATED_IMAGES is False
+
+
+def test_open_rgb_tolerating_truncation_raises_for_non_image(tmp_path: Path) -> None:
+    p = tmp_path / "junk.jpg"
+    p.write_bytes(b"not an image")
+    with pytest.raises(OSError):
+        open_rgb_tolerating_truncation(p)

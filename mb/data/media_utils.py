@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import random
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Optional, Tuple
 
 if TYPE_CHECKING:
     from PIL import Image as PILImage
@@ -33,6 +33,31 @@ def pil_gif_frame_count(path: Path) -> Optional[int]:
             return int(getattr(im, "n_frames", 1) or 1)
     except OSError:
         return None
+
+
+def open_rgb_tolerating_truncation(path: Path) -> Tuple["PILImage.Image", bool]:
+    """
+    Load *path* fully decoded as RGB; return ``(image, was_truncated)``.
+
+    A file missing bytes at its end (Pillow's "image file is truncated") is decoded as far as
+    its data goes, as image viewers do, with ``was_truncated`` set. Any other failure raises.
+    Pillow's ``LOAD_TRUNCATED_IMAGES`` is process-wide, so it is enabled only for the retry.
+    """
+    from PIL import Image, ImageFile
+
+    try:
+        with Image.open(path) as img:
+            return img.convert("RGB"), False
+    except OSError as e:
+        if "truncated" not in str(e).lower():
+            raise
+    previous = ImageFile.LOAD_TRUNCATED_IMAGES
+    ImageFile.LOAD_TRUNCATED_IMAGES = True
+    try:
+        with Image.open(path) as img:
+            return img.convert("RGB"), True
+    finally:
+        ImageFile.LOAD_TRUNCATED_IMAGES = previous
 
 
 def is_configured_video_suffix(path: Path) -> bool:
