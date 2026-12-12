@@ -264,3 +264,108 @@ def test_set_deduplication_results_and_get_potentially_duplicated_items(tmp_path
     dup_items = get_potentially_duplicated_items(snap)
     assert len(dup_items) == 2
     assert all(item["duplicate_group_ids"] for item in dup_items)
+
+
+def _converted_record(original_hash: str, class_name: str, basename: str) -> dict:
+    """Snapshot record for a still that convert re-encoded (converted MD5 != original hash)."""
+    return {
+        "original": {
+            "hash": original_hash,
+            "basename": basename.replace(".jpg", ".png"),
+            "path": f"{class_name}/src/{basename.replace('.jpg', '.png')}",
+            "format": ".png",
+        },
+        "converted": {
+            "class": class_name,
+            "path": f"{class_name}/CONVERTED/{basename}",
+            "basename": basename,
+            "md5": f"md5_{original_hash}",
+            "sha256": f"sha_{original_hash}",
+            "was_converted": True,
+        },
+        "dataset": None,
+        "training": None,
+    }
+
+
+def test_add_dataset_image_matches_reencoded_files_by_converted_path_then_basename() -> None:
+    snap = UnifiedSnapshot(run_id="x", raw_data_dir="raw")
+    # Same converted basename in two classes: the exact path must pick the right record.
+    snap.images["h1"] = _converted_record("h1", "a", "img_1.jpg")
+    snap.images["h2"] = _converted_record("h2", "b", "img_1.jpg")
+    snap.images["h3"] = _converted_record("h3", "a", "moved_2.jpg")
+
+    snap.add_dataset_image("b", r"b\CONVERTED\img_1.jpg", "img_1.jpg", "new_md5_1", "s1",
+                           "train/b/s1.jpg", "s1.jpg")
+    assert snap.images["h2"]["dataset"]["path"] == "train/b/s1.jpg"
+    assert snap.images["h1"]["dataset"] is None
+
+    # Moved to another class after convert: path no longer matches, basename does.
+    snap.add_dataset_image("b", "b/CONVERTED/moved_2.jpg", "moved_2.jpg", "new_md5_2", "s2",
+                           "train/b/s2.jpg", "s2.jpg")
+    assert snap.images["h3"]["dataset"]["class"] == "b"
+    assert snap.images["h3"]["converted"]["class"] == "a"
+
+    # No converted match: falls back to the original stem (orphan.png -> orphan).
+    snap.images["h4"] = {
+        "original": {"hash": "h4", "basename": "orphan.png", "path": "c/orphan.png", "format": ".png"},
+        "converted": None,
+        "dataset": None,
+        "training": None,
+    }
+    snap.add_dataset_image("c", "c/CONVERTED/orphan.jpg", "orphan.jpg", "new_md5_3", "s3",
+                           "train/c/s3.jpg", "s3.jpg")
+    assert snap.images["h4"]["dataset"]["path"] == "train/c/s3.jpg"
+
+    # Nothing matches: a new record keyed by the converted MD5.
+    snap.add_dataset_image("c", "c/CONVERTED/unknown.jpg", "unknown.jpg", "new_md5_4", "s4",
+                           "train/c/s4.jpg", "s4.jpg")
+    assert snap.images["new_md5_4"]["dataset"]["path"] == "train/c/s4.jpg"
+    assert len(snap.images) == 5
+
+
+def test_add_dataset_image_sees_records_changed_after_lookup_indexes_were_built() -> None:
+    snap = UnifiedSnapshot(run_id="x", raw_data_dir="raw")
+    snap.images["h1"] = _converted_record("h1", "a", "one.jpg")
+    snap.add_dataset_image("a", "a/CONVERTED/one.jpg", "one.jpg", "m1", "s1", "train/a/s1.jpg", "s1.jpg")
+    assert snap.images["h1"]["dataset"] is not None
+
+    # Updated through convert: the indexes are invalidated.
+    snap.add_post_conversion_image("a", "a/CONVERTED/one_v2.jpg", "one_v2.jpg", "m1b", "s1b",
+                                   original_info={"original_hash": "h1"})
+    snap.add_dataset_image("a", "a/CONVERTED/one_v2.jpg", "one_v2.jpg", "m1c", "s1c",
+                           "train/a/s1c.jpg", "s1c.jpg")
+    assert snap.images["h1"]["dataset"]["path"] == "train/a/s1c.jpg"
+
+    # Added directly to ``images``: the record count changed, so the indexes are rebuilt.
+    snap.images["h2"] = _converted_record("h2", "a", "two.jpg")
+    snap.add_dataset_image("a", "a/CONVERTED/two.jpg", "two.jpg", "m2", "s2", "train/a/s2.jpg", "s2.jpg")
+    assert snap.images["h2"]["dataset"]["path"] == "train/a/s2.jpg"
+
+    # Edited in place (same record count): a hit that no longer matches forces a rebuild.
+    snap.images["h1"]["converted"]["path"] = "a/CONVERTED/renamed.jpg"
+    snap.images["h1"]["converted"]["basename"] = "renamed.jpg"
+    snap.images["h2"]["converted"]["path"] = "a/CONVERTED/one_v2.jpg"
+    snap.images["h2"]["converted"]["basename"] = "one_v2.jpg"
+    snap.add_dataset_image("a", "a/CONVERTED/one_v2.jpg", "one_v2.jpg", "m3", "s3", "train/a/s3.jpg", "s3.jpg")
+    assert snap.images["h2"]["dataset"]["path"] == "train/a/s3.jpg"
+    assert snap.images["h1"]["dataset"]["path"] == "train/a/s1c.jpg"
+
+
+def test_update_dataset_split_and_remove_dataset_image_keep_path_index() -> None:
+    snap = UnifiedSnapshot(run_id="x", raw_data_dir="raw")
+    snap.images["h1"] = _converted_record("h1", "a", "one.jpg")
+    snap.images["h2"] = _converted_record("h2", "a", "two.jpg")
+    snap.add_dataset_image("a", "a/CONVERTED/one.jpg", "one.jpg", "m1", "s1", "train/a/s1.jpg", "s1.jpg")
+    snap.add_dataset_image("a", "a/CONVERTED/two.jpg", "two.jpg", "m2", "s2", "train/a/s2.jpg", "s2.jpg")
+
+    assert snap.update_dataset_split("train/a/s1.jpg", "test")
+    assert snap.images["h1"]["dataset"]["path"] == "test/a/s1.jpg"
+    assert snap.images["h1"]["dataset"]["split"] == "test"
+    assert snap._get_image_record_by_dataset_path("test/a/s1.jpg") is snap.images["h1"]
+    assert snap._dataset_path_index.get("train/a/s1.jpg") is None
+
+    assert snap.remove_dataset_image(r"train\a\s2.jpg")
+    assert snap.images["h2"]["dataset"] is None
+    assert snap._get_image_record_by_dataset_path("train/a/s2.jpg") is None
+    assert not snap.remove_dataset_image("train/a/s2.jpg")

@@ -10,7 +10,7 @@ import pickle
 import uuid
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Set
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
@@ -316,6 +316,13 @@ class UnifiedSnapshot:
         # layer to a small indexed DB (e.g. sqlite) or add an LRU-backed persistent cache so
         # training integration can stream updates without retaining the full map in RAM.
         self._dataset_path_index: Dict[str, str] = {}
+        # Lookups for add_dataset_image when a converted file's MD5 is not a record key
+        # (re-encoded or resized output): converted path, converted basename and original
+        # stem -> first original hash in insertion order. Built lazily; ``None`` = not built.
+        self._converted_path_index: Dict[str, str] = {}
+        self._converted_basename_index: Dict[str, str] = {}
+        self._original_stem_index: Dict[str, str] = {}
+        self._converted_index_size: Optional[int] = None
         # Optional: disk space estimates (fingerprints + bytes) from :mod:`mb.space_estimate`
         self.space_estimates: Optional[Dict[str, Any]] = None
         # Optional: wall-clock training summary (set by :class:`~mb.training.trainer.ModelTrainer`)
@@ -347,7 +354,73 @@ class UnifiedSnapshot:
             if isinstance(dataset_info, dict):
                 self._index_dataset_path(dataset_info.get("path"), original_hash)
 
+    @staticmethod
+    def _stem(basename: Optional[str]) -> str:
+        return str(basename or "").rsplit(".", 1)[0]
+
+    def _rebuild_converted_indexes(self) -> None:
+        self._converted_path_index.clear()
+        self._converted_basename_index.clear()
+        self._original_stem_index.clear()
+        for original_hash, rec in self.images.items():
+            if not isinstance(rec, dict):
+                continue
+            converted = rec.get("converted")
+            if isinstance(converted, dict):
+                path_key = _posix_rel(converted.get("path"))
+                if path_key:
+                    self._converted_path_index.setdefault(path_key, original_hash)
+                basename = converted.get("basename")
+                if basename:
+                    self._converted_basename_index.setdefault(basename, original_hash)
+            original = rec.get("original")
+            if isinstance(original, dict):
+                stem = self._stem(original.get("basename"))
+                if stem:
+                    self._original_stem_index.setdefault(stem, original_hash)
+        self._converted_index_size = len(self.images)
+
+    def _find_by_converted(self, converted_path: str, converted_basename: str) -> Optional[str]:
+        """
+        Original hash of the record whose converted path matches, else whose converted
+        basename matches, else whose original stem matches the converted stem.
+
+        The indexes are rebuilt when the record count changed since they were built, or when
+        a hit no longer matches its record (a record edited outside this class).
+        """
+        if self._converted_index_size != len(self.images):
+            self._rebuild_converted_indexes()
+        for attempt in range(2):
+            path_key = _posix_rel(converted_path)
+            oh = self._converted_path_index.get(path_key) if path_key else None
+            if oh is not None:
+                conv = (self.images.get(oh) or {}).get("converted")
+                if isinstance(conv, dict) and _posix_rel(conv.get("path")) == path_key:
+                    return oh
+            else:
+                oh = self._converted_basename_index.get(converted_basename)
+                if oh is not None:
+                    conv = (self.images.get(oh) or {}).get("converted")
+                    if isinstance(conv, dict) and conv.get("basename") == converted_basename:
+                        return oh
+                else:
+                    stem = self._stem(converted_basename)
+                    oh = self._original_stem_index.get(stem) if stem else None
+                    if oh is None:
+                        return None
+                    orig = (self.images.get(oh) or {}).get("original")
+                    if isinstance(orig, dict) and self._stem(orig.get("basename")) == stem:
+                        return oh
+            if attempt == 0:
+                self._rebuild_converted_indexes()
+        return None
+
     def _get_image_record_by_dataset_path(self, path: Optional[str]) -> Optional[Dict[str, Any]]:
+        found = self._find_by_dataset_path(path)
+        return found[1] if found else None
+
+    def _find_by_dataset_path(self, path: Optional[str]) -> Optional[Tuple[str, Dict[str, Any]]]:
+        """``(original_hash, record)`` whose dataset path is *path*, or ``None``."""
         key = _posix_rel(path)
         if not key:
             return None
@@ -355,7 +428,7 @@ class UnifiedSnapshot:
         if original_hash is not None:
             rec = self.images.get(original_hash)
             if rec is not None:
-                return rec
+                return original_hash, rec
             # stale index entry
             self._dataset_path_index.pop(key, None)
         # Fallback for callers/tests that mutate ``self.images`` directly without
@@ -369,7 +442,7 @@ class UnifiedSnapshot:
             rec_path = _posix_rel(dataset_info.get("path"))
             if rec_path == key:
                 self._dataset_path_index[key] = oh
-                return rec
+                return oh, rec
         return None
 
     def add_pre_conversion_image(self, image_path: Path, base_dir: Path) -> bool:
@@ -444,8 +517,9 @@ class UnifiedSnapshot:
             'sha256': converted_sha256,
             'was_converted': was_converted
         }
+        self._converted_index_size = None
         self.last_updated = datetime.now().isoformat()
-    
+
     def add_dataset_image(self, class_name: str, converted_path: str, converted_basename: str,
                           converted_md5: str, converted_sha256: str, final_path: str,
                           final_basename: str) -> None:
@@ -466,28 +540,14 @@ class UnifiedSnapshot:
         if converted_md5 in self.images:
             original_hash = converted_md5
         else:
-            # Try to match by converted path/basename (file was converted/resized)
-            for hash_key, img_record in self.images.items():
-                converted_info = img_record.get('converted')
-                if converted_info and isinstance(converted_info, dict):
-                    if (converted_info.get('path') == converted_path or 
-                        converted_info.get('basename') == converted_basename):
-                        original_hash = hash_key
-                        break
-        
-        # If still not found, try basename match on original
-        if not original_hash:
-            for hash_key, img_record in self.images.items():
-                original = img_record.get('original')
-                if original and isinstance(original, dict):
-                    orig_basename = original.get('basename', '')
-                    if orig_basename.rsplit('.', 1)[0] == converted_basename.rsplit('.', 1)[0]:
-                        original_hash = hash_key
-                        break
-        
+            # File was re-encoded or resized: match by converted path, converted basename,
+            # then original stem.
+            original_hash = self._find_by_converted(converted_path, converted_basename)
+
         # Create new record if not found (shouldn't happen, but handle gracefully)
         if not original_hash:
             original_hash = converted_md5
+            indexes_current = self._converted_index_size == len(self.images)
             self.images[original_hash] = {
                 'original': {
                     'basename': converted_basename,
@@ -499,7 +559,13 @@ class UnifiedSnapshot:
                 'dataset': None,
                 'training': None
             }
-        
+            # Keep the indexes current so the next lookup doesn't rebuild them.
+            if indexes_current:
+                stem = self._stem(converted_basename)
+                if stem:
+                    self._original_stem_index.setdefault(stem, original_hash)
+                self._converted_index_size = len(self.images)
+
         # Update dataset stage
         old_dataset = self.images[original_hash].get("dataset")
         old_path = old_dataset.get("path") if isinstance(old_dataset, dict) else None
@@ -516,8 +582,9 @@ class UnifiedSnapshot:
     
     def update_dataset_split(self, final_path: str, new_split: str) -> bool:
         """Update dataset split for an image."""
-        image_record = self._get_image_record_by_dataset_path(final_path)
-        if image_record and isinstance(image_record.get("dataset"), dict):
+        found = self._find_by_dataset_path(final_path)
+        if found and isinstance(found[1].get("dataset"), dict):
+            h, image_record = found
             dataset_info = image_record["dataset"]
             old_path = dataset_info.get("path")
             dataset_info['split'] = new_split
@@ -525,25 +592,20 @@ class UnifiedSnapshot:
                 dataset_info['path'] = old_path.replace('train/', 'test/', 1)
             new_path = dataset_info.get("path")
             # Keep index synchronized with the latest split/path.
-            for h, rec in self.images.items():
-                if rec is image_record:
-                    self._unindex_dataset_path(old_path, expected_hash=h)
-                    self._index_dataset_path(new_path, h)
-                    break
+            self._unindex_dataset_path(old_path, expected_hash=h)
+            self._index_dataset_path(new_path, h)
             self.last_updated = datetime.now().isoformat()
             return True
         return False
     
     def remove_dataset_image(self, final_path: str) -> bool:
         """Remove an image from dataset creation (sets dataset to None)."""
-        image_record = self._get_image_record_by_dataset_path(final_path)
-        if image_record and isinstance(image_record.get("dataset"), dict):
+        found = self._find_by_dataset_path(final_path)
+        if found and isinstance(found[1].get("dataset"), dict):
+            h, image_record = found
             old_path = image_record["dataset"].get("path")
             image_record['dataset'] = None
-            for h, rec in self.images.items():
-                if rec is image_record:
-                    self._unindex_dataset_path(old_path, expected_hash=h)
-                    break
+            self._unindex_dataset_path(old_path, expected_hash=h)
             self.last_updated = datetime.now().isoformat()
             return True
         return False
