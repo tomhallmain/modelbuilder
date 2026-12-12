@@ -369,3 +369,18 @@ def test_update_dataset_split_and_remove_dataset_image_keep_path_index() -> None
     assert snap.images["h2"]["dataset"] is None
     assert snap._get_image_record_by_dataset_path("train/a/s2.jpg") is None
     assert not snap.remove_dataset_image("train/a/s2.jpg")
+
+
+def test_save_failure_keeps_existing_snapshot(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    out = tmp_path / "snapshot_keep.json"
+    snap = UnifiedSnapshot(run_id="keep", raw_data_dir=str(tmp_path))
+    assert snap.save(out)
+    before = out.read_bytes()
+
+    def fail() -> dict:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(snap, "to_dict", fail)
+    assert not snap.save(out)
+    assert out.read_bytes() == before
+    assert list(tmp_path.iterdir()) == [out]

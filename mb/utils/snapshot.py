@@ -6,6 +6,7 @@ Handles creation, loading, and matching of image snapshots across different stag
 
 import hashlib
 import json
+import os
 import pickle
 import uuid
 from datetime import datetime
@@ -769,13 +770,27 @@ class UnifiedSnapshot:
         return out
     
     def save(self, output_path: Path) -> bool:
-        """Save unified snapshot to JSON file."""
+        """
+        Save unified snapshot to JSON file.
+
+        Writes a temporary file in the same folder, then replaces *output_path* with it, so a
+        failed write (e.g. a full disk) leaves an existing snapshot intact. The temporary
+        name doesn't match ``snapshot_*.json``, so snapshot lookups never load a partial file.
+        """
+        tmp_path = output_path.with_name(f".{output_path.name}.tmp")
         try:
             output_path.parent.mkdir(parents=True, exist_ok=True)
-            with open(output_path, 'w', encoding='utf-8') as f:
+            with open(tmp_path, 'w', encoding='utf-8') as f:
                 json.dump(self.to_dict(), f, indent=2, ensure_ascii=False)
+            os.replace(tmp_path, output_path)
             return True
-        except Exception:
+        except Exception as e:
+            logger.warning(
+                _("Could not save unified snapshot to {path}: {e}").format(path=output_path, e=e))
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
             return False
     
     @classmethod
