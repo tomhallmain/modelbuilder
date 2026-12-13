@@ -181,3 +181,63 @@ def test_evaluate_misclassified_cli_writes_csv(tmp_path: Path) -> None:
         assert true_label in class_names
         assert predicted_label in class_names
         assert 0.0 <= float(confidence) <= 1.0
+
+
+def test_misclassified_csv_traces_rows_to_original_and_converted_files(tmp_path: Path) -> None:
+    from mb.evaluate._contracts import MisclassifiedListing, MisclassifiedSample
+    from mb.evaluate.misclassified import _write_misclassified_csv, snapshot_origin_lookup
+    from mb.utils.snapshot import UnifiedSnapshot
+
+    raw = tmp_path / "raw_data"
+    test_dir = tmp_path / "dataset" / "test"
+    (test_dir / "b").mkdir(parents=True)
+    traced = test_dir / "b" / "abc.jpg"
+    untraced = test_dir / "b" / "def.jpg"
+
+    snapshot = UnifiedSnapshot(run_id="r1", raw_data_dir=str(raw))
+    snapshot.images["h1"] = {
+        "original": {"path": "b/holiday photo.png"},
+        "converted": {"path": "b/CONVERTED/holiday photo.jpg"},
+        "dataset": {"path": "test/b/abc.jpg"},
+    }
+
+    listing = MisclassifiedListing(
+        model_type=ModelType.IMAGE_CLASSIFICATION,
+        framework=FrameworkType.PYTORCH,
+        model_path=tmp_path / "m.pth",
+        data_dir=test_dir,
+        n_scanned=2,
+        n_misclassified=2,
+        samples=[
+            MisclassifiedSample(str(traced), "b", "neutral", 0.9),
+            MisclassifiedSample(str(untraced), "b", "x", 0.6),
+        ],
+    )
+    out = tmp_path / "mis.csv"
+    _write_misclassified_csv(out, listing, snapshot_origin_lookup(snapshot, test_dir))
+
+    with out.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert Path(rows[0]["original_path"]) == raw / "b" / "holiday photo.png"
+    assert Path(rows[0]["converted_path"]) == raw / "b" / "CONVERTED" / "holiday photo.jpg"
+    assert rows[1]["original_path"] == rows[1]["converted_path"] == ""
+
+
+def test_misclassified_csv_without_snapshot_keeps_four_columns(tmp_path: Path) -> None:
+    from mb.evaluate._contracts import MisclassifiedListing, MisclassifiedSample
+    from mb.evaluate.misclassified import _write_misclassified_csv
+
+    listing = MisclassifiedListing(
+        model_type=ModelType.IMAGE_CLASSIFICATION,
+        framework=FrameworkType.PYTORCH,
+        model_path=tmp_path / "m.pth",
+        data_dir=tmp_path,
+        n_scanned=1,
+        n_misclassified=1,
+        samples=[MisclassifiedSample("p.jpg", "a", "b", 0.5)],
+    )
+    out = tmp_path / "mis.csv"
+    _write_misclassified_csv(out, listing)
+    with out.open(newline="", encoding="utf-8") as f:
+        header = next(csv.reader(f))
+    assert header == ["path", "true_label", "predicted_label", "confidence"]

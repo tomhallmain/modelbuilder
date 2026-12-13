@@ -94,7 +94,7 @@ class ImageFolderDataset(Dataset):
             logger.warning(_("No images found in {root}").format(root=root))
 
         # A damaged file stays damaged, so each problem is logged once per dataset and
-        # repeats go to debug. The flags live in shared memory so that DataLoader workers,
+        # repeats are not logged. The flags live in shared memory so that DataLoader workers,
         # which are separate processes, see each other's reports and keep them across epochs.
         self._reported = torch.zeros(len(self.samples), dtype=torch.uint8).share_memory_()
 
@@ -138,13 +138,10 @@ class ImageFolderDataset(Dataset):
             tried.append(idx)
             try:
                 image, truncated = open_rgb_tolerating_truncation(img_path)
-                if truncated:
-                    if self._first_report(idx, _REPORTED_TRUNCATED):
-                        logger.warning(
-                            _("Image {img_path} is truncated; using the part that could be "
-                              "decoded (reported once per run)").format(img_path=img_path))
-                    else:
-                        logger.debug("Truncated image loaded again: %s", img_path)
+                if truncated and self._first_report(idx, _REPORTED_TRUNCATED):
+                    logger.warning(
+                        _("Image {img_path} is truncated; using the part that could be "
+                          "decoded (reported once per run)").format(img_path=img_path))
                 if self.transform:
                     image = self.transform(image)
                 return image, idx
@@ -153,8 +150,6 @@ class ImageFolderDataset(Dataset):
                     logger.error(
                         _("Error loading image {img_path}, using another image in its place "
                           "(reported once per run): {e}").format(img_path=img_path, e=e))
-                else:
-                    logger.debug("Unreadable image replaced again: %s: %s", img_path, e)
                 idx = random.randrange(len(self.samples))
         raise RuntimeError(
             _("Could not load any of {n} images in a row: {paths}").format(

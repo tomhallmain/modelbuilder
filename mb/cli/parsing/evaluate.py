@@ -206,6 +206,15 @@ def register(subparsers) -> None:
         help=_("Optional CSV path (still prints a summary to stdout)"),
     )
     evaluate_misclassified_parser.add_argument(
+        "--snapshot",
+        type=Path,
+        default=None,
+        help=_(
+            "Snapshot JSON that supplies the CSV's original_path and converted_path columns "
+            "(default: the latest snapshot_*.json in the --data-dir folder's parent)"
+        ),
+    )
+    evaluate_misclassified_parser.add_argument(
         "--dry-run",
         action="store_true",
         help=_("Validate arguments and exit without running inference"),

@@ -11,7 +11,7 @@ from __future__ import annotations
 import csv
 from argparse import Namespace
 from pathlib import Path
-from typing import Optional
+from typing import Any, Callable, Dict, Optional, Tuple
 
 from mb.evaluate._contracts import MisclassifiedListing, MetricsRequest
 from mb.evaluate.metrics import build_metrics_request
@@ -63,13 +63,86 @@ def format_misclassified_listing(listing: MisclassifiedListing) -> str:
     return "\n".join(lines)
 
 
-def _write_misclassified_csv(path: Path, listing: MisclassifiedListing) -> None:
+OriginLookup = Callable[[str], Tuple[str, str]]
+
+
+def snapshot_origin_lookup(snapshot: Any, data_dir: Path) -> OriginLookup:
+    """
+    Map an image under *data_dir* (a split folder such as ``dataset/test``) to its original
+    and converted files, using the snapshot record with the matching dataset path.
+
+    The snapshot stores dataset paths relative to the split's parent (``test/<class>/<file>``),
+    and original and converted paths relative to its raw data directory, against which they
+    are resolved here. An image without a record maps to two empty strings.
+    """
+    dataset_root = Path(data_dir).resolve().parent
+    raw_dir = getattr(snapshot, "raw_data_directory", None)
+    raw_root = Path(raw_dir) if raw_dir else None
+
+    def stage_path(record: Dict[str, Any], stage: str) -> str:
+        info = record.get(stage)
+        rel = info.get("path") if isinstance(info, dict) else None
+        if not rel:
+            return ""
+        rel_path = Path(str(rel).replace("\\", "/"))
+        return str(raw_root / rel_path) if raw_root else str(rel_path)
+
+    def lookup(image_path: str) -> Tuple[str, str]:
+        try:
+            rel = Path(image_path).resolve().relative_to(dataset_root).as_posix()
+        except ValueError:
+            return "", ""
+        record = snapshot.record_for_dataset_path(rel)
+        if not isinstance(record, dict):
+            return "", ""
+        return stage_path(record, "original"), stage_path(record, "converted")
+
+    return lookup
+
+
+def load_origin_lookup(data_dir: Path, snapshot_path: Optional[Path]) -> Optional[OriginLookup]:
+    """
+    Origin lookup from *snapshot_path*, or from the latest ``snapshot_*.json`` in the dataset
+    folder (*data_dir*'s parent, where create-dataset saves it). ``None`` when none loads.
+    """
+    from mb.utils.snapshot import UnifiedSnapshot, find_unified_snapshot
+
+    if snapshot_path is not None:
+        snapshot = UnifiedSnapshot.load(Path(snapshot_path).expanduser().resolve(), silent=True)
+        if snapshot is None:
+            logger.warning(
+                _("Could not load snapshot {path}; the CSV will have no original or converted "
+                  "paths").format(path=snapshot_path))
+            return None
+    else:
+        dataset_root = Path(data_dir).resolve().parent
+        snapshot = find_unified_snapshot([dataset_root], run_id=None, logger=None)
+        if snapshot is None:
+            logger.warning(
+                _("No snapshot found in {path}; the CSV will have no original or converted "
+                  "paths (pass --snapshot to choose one)").format(path=dataset_root))
+            return None
+    logger.info(_("Original and converted paths from snapshot run {run_id}").format(
+        run_id=snapshot.run_id))
+    return snapshot_origin_lookup(snapshot, data_dir)
+
+
+def _write_misclassified_csv(
+    path: Path, listing: MisclassifiedListing, origins: Optional[OriginLookup] = None
+) -> None:
+    """Write the listing; *origins* adds ``original_path`` and ``converted_path`` columns."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["path", "true_label", "predicted_label", "confidence"])
+        header = ["path", "true_label", "predicted_label", "confidence"]
+        if origins is not None:
+            header += ["original_path", "converted_path"]
+        w.writerow(header)
         for s in listing.samples:
-            w.writerow([s.path, s.true_label, s.predicted_label, f"{s.confidence:.6f}"])
+            row = [s.path, s.true_label, s.predicted_label, f"{s.confidence:.6f}"]
+            if origins is not None:
+                row += list(origins(s.path))
+            w.writerow(row)
 
 
 def run_evaluate_misclassified_cli(args: Namespace) -> int:
@@ -138,7 +211,8 @@ def run_evaluate_misclassified_cli(args: Namespace) -> int:
         return 1
 
     if out_path:
-        _write_misclassified_csv(Path(out_path).expanduser().resolve(), listing)
+        origins = load_origin_lookup(req.data_dir, getattr(args, "snapshot", None))
+        _write_misclassified_csv(Path(out_path).expanduser().resolve(), listing, origins)
         logger.info(_("Wrote {n} rows to {path}").format(n=len(listing.samples), path=out_path))
     print(format_misclassified_listing(listing))
     return 0

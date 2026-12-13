@@ -420,6 +420,10 @@ class UnifiedSnapshot:
         found = self._find_by_dataset_path(path)
         return found[1] if found else None
 
+    def record_for_dataset_path(self, path: Optional[str]) -> Optional[Dict[str, Any]]:
+        """Image record whose dataset path (``train|test/<class>/<file>``) is *path*."""
+        return self._get_image_record_by_dataset_path(path)
+
     def _find_by_dataset_path(self, path: Optional[str]) -> Optional[Tuple[str, Dict[str, Any]]]:
         """``(original_hash, record)`` whose dataset path is *path*, or ``None``."""
         key = _posix_rel(path)
