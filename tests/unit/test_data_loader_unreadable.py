@@ -60,3 +60,28 @@ def test_only_unreadable_files_raises(tmp_path: Path) -> None:
     ds = _dataset(tmp_path, {"a/junk1.jpg": _junk, "b/junk2.jpg": _junk})
     with pytest.raises(RuntimeError):
         ds[0]
+
+
+def test_damaged_files_are_reported_once_per_dataset(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ds = _dataset(tmp_path, {
+        "a/good.jpg": _good, "b/cut.jpg": write_truncated_jpeg, "c/junk.jpg": _junk,
+    })
+    idx = {p.name: i for i, (p, _) in enumerate(ds.samples)}
+    monkeypatch.setattr(data_loader.random, "randrange", lambda n: idx["good.jpg"])
+    warnings, errors = [], []
+    monkeypatch.setattr(data_loader.logger, "warning", lambda msg, *a: warnings.append(msg))
+    monkeypatch.setattr(data_loader.logger, "error", lambda msg, *a: errors.append(msg))
+
+    for _epoch in range(3):
+        ds[idx["cut.jpg"]]
+        ds[idx["junk.jpg"]]
+
+    assert len(warnings) == 1 and "cut.jpg" in warnings[0]
+    assert len(errors) == 1 and "junk.jpg" in errors[0]
+
+
+def test_report_flags_are_in_shared_memory_for_loader_workers(tmp_path: Path) -> None:
+    ds = _dataset(tmp_path, {"a/good.jpg": _good})
+    assert ds._reported.is_shared()

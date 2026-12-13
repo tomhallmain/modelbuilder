@@ -26,21 +26,40 @@ logger = get_logger(__name__)
 
 
 class SingleLabelAccuracy:
-    """Top-1 accuracy over mutually exclusive classes, as a percentage."""
+    """Top-1 accuracy over mutually exclusive classes, as a percentage.
+
+    Also counts a confusion matrix (rows = true class, columns = predicted), sized from
+    the first batch's logits.
+    """
 
     name = "accuracy"
 
     def __init__(self) -> None:
         self.correct = 0
         self.total = 0
+        self._confusion: Optional[torch.Tensor] = None
+        self._num_classes = 0
 
     def update(self, outputs: torch.Tensor, targets: torch.Tensor) -> None:
         _, predicted = outputs.max(1)
         self.total += int(targets.size(0))
         self.correct += int(predicted.eq(targets).sum().item())
+        n = int(outputs.size(1))
+        if self._confusion is None:
+            self._num_classes = n
+            self._confusion = torch.zeros(n * n, dtype=torch.long, device=outputs.device)
+        cells = targets.long() * n + predicted.long()
+        self._confusion += torch.bincount(cells, minlength=n * n)[: n * n]
 
     def value(self) -> float:
         return 100.0 * self.correct / max(self.total, 1)
+
+    def confusion_matrix(self) -> Optional[List[List[int]]]:
+        """Counts as nested lists, or None before the first update."""
+        if self._confusion is None:
+            return None
+        n = self._num_classes
+        return self._confusion.view(n, n).cpu().tolist()
 
 
 class MultiLabelF1:

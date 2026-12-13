@@ -10,6 +10,8 @@ Prefer typed accessors, e.g. ``get_application_config().gui.toasts_persist_secon
 from __future__ import annotations
 
 import copy
+import logging
+import multiprocessing
 import os
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -30,6 +32,22 @@ LEGACY_DEFAULT_YAML = RESOURCE_ROOT / "configs" / "default.yaml"
 _APPLICATION_KEYS = frozenset({"gui", "app"})
 
 _global_application: Optional["ApplicationConfig"] = None
+
+
+# The settings printout covers desktop-shell options (toasts), so only the GUI turns it on.
+_print_settings_on_load = False
+
+
+def enable_settings_printout() -> None:
+    """Log the active application settings on each load (``app.print_settings`` permitting)."""
+    global _print_settings_on_load
+    _print_settings_on_load = True
+
+
+def _in_child_process() -> bool:
+    """True in a multiprocessing child such as a DataLoader worker, which loads this config
+    again on spawn and would repeat the startup log lines once per worker."""
+    return multiprocessing.parent_process() is not None
 
 
 class GuiConfig:
@@ -205,7 +223,11 @@ class ApplicationConfig:
                 for deprecated in ("always_open_new_windows", "enable_videos"):
                     gui.pop(deprecated, None)
             self._active_path = config_path
-            logger.info("Loaded application configuration from %s", config_path)
+            logger.log(
+                logging.DEBUG if _in_child_process() else logging.INFO,
+                "Loaded application configuration from %s",
+                config_path,
+            )
         except Exception:
             logger.exception("Failed to load application config from %s", config_path)
             self._config = self._deep_merge({}, self._defaults)
@@ -275,7 +297,7 @@ class ApplicationConfig:
             self.set("gui.locale", loc)
         os.environ["LANG"] = str(loc)
 
-        if self.app.print_settings:
+        if _print_settings_on_load and self.app.print_settings and not _in_child_process():
             self.print_config_settings()
 
     def print_config_settings(self) -> None:

@@ -8,6 +8,10 @@ import sys
 
 
 def main() -> int:
+    from utils.config import enable_settings_printout
+
+    enable_settings_printout()
+
     try:
         from PySide6.QtWidgets import QApplication
     except ImportError:

@@ -272,7 +272,7 @@ msgstr "Nicht unterstützte Architektur: {arch}"
 
 #: mb/cli/__init__.py:521
 msgid "Training failed: {err}"
-msgstr "Training verwarf sich: {err}"
+msgstr "Training fehlgeschlagen: {err}"
 
 #: mb/cli/__init__.py:532 mb/cli/__init__.py:653
 msgid "Input model file not found: {path}"
@@ -977,7 +977,7 @@ msgstr "Quadratische Eingabegröße (Standard: 224)"
 #: mb/cli/parsing/evaluate.py:82 mb/cli/parsing/evaluate.py:175
 #: mb/cli/parsing/evaluate.py:282
 msgid "Batch size (default: 32)"
-msgstr "Batchesize (Standard: 32)"
+msgstr "Stapelgröße (Standard: 32)"
 
 #: mb/cli/parsing/evaluate.py:88 mb/cli/parsing/evaluate.py:181
 #: mb/cli/parsing/evaluate.py:288
@@ -4618,7 +4618,7 @@ msgstr "Rahmenwerk"
 #: ui/pages/pipeline_config_page.py:571 ui/pages/train_page.py:107
 #: ui/pages/train_page.py:254
 msgid "Batch size"
-msgstr "Losgröße"
+msgstr "Stapelgröße"
 
 #: ui/pages/evaluate_page.py:115 ui/pages/evaluate_page.py:161
 #: ui/pages/pipeline_config_page.py:222 ui/pages/pipeline_config_page.py:513
@@ -5370,7 +5370,7 @@ msgstr "Bildergöße (Pixel)"
 
 #: ui/pages/pipeline_config_page.py:470
 msgid "Training batch size"
-msgstr "Training Batch Größe"
+msgstr "Stapelgröße für das Training"
 
 #: ui/pages/pipeline_config_page.py:471
 msgid "Image file extensions (one per line)"
@@ -7252,11 +7252,11 @@ msgstr "Keras‑Datengeneratoren erstellt:"
 
 #: mb/models/frameworks/keras/data_loader.py:91
 msgid "  Train: {samples} samples, {n_train_generator} batches"
-msgstr "  Training: {samples} Beispiele, {n_train_generator} Batches"
+msgstr "  Training: {samples} Beispiele, {n_train_generator} Stapel"
 
 #: mb/models/frameworks/keras/data_loader.py:95
 msgid "  Val: {samples} samples, {n_val_generator} batches"
-msgstr "  Val: {samples} Stichproben, {n_val_generator} Batches"
+msgstr "  Validierung: {samples} Beispiele, {n_val_generator} Stapel"
 
 #: mb/models/frameworks/keras/data_loader.py:97
 msgid "  Classes: {class_indices}"
@@ -7353,11 +7353,11 @@ msgstr "Datenlader erstellt:"
 
 #: mb/models/frameworks/pytorch/data_loader.py:346
 msgid "  Train: {n_train_dataset} samples, {n_train_loader} batches"
-msgstr "  Training: {n_train_dataset} Beispiele, {n_train_loader} Batches"
+msgstr "  Training: {n_train_dataset} Beispiele, {n_train_loader} Stapel"
 
 #: mb/models/frameworks/pytorch/data_loader.py:350
 msgid "  Val: {n_val_dataset} samples, {n_val_loader} batches"
-msgstr "  Validierung: {n_val_dataset} Stichproben, {n_val_loader} Batches"
+msgstr "  Validierung: {n_val_dataset} Beispiele, {n_val_loader} Stapel"
 
 #: mb/models/frameworks/pytorch/data_loader.py:352
 msgid "  Classes: {classes}"
@@ -7487,7 +7487,7 @@ msgstr "Auflösung: {resolution}"
 
 #: mb/training/lora_diffusion_trainer.py:559
 msgid "Batch size: {batch_size}"
-msgstr "Batchgröße: {batch_size}"
+msgstr "Stapelgröße: {batch_size}"
 
 #: mb/training/lora_diffusion_trainer.py:560
 msgid "Learning rate: {learning_rate}"

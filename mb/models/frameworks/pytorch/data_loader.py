@@ -25,8 +25,9 @@ logger = get_logger(__name__)
 
 # Unreadable files in a row before loading gives up; past this the data itself is broken.
 _MAX_LOAD_ATTEMPTS = 10
-# Truncated files already reported by this process (each DataLoader worker is one).
-_warned_truncated: set = set()
+# Bits in ImageFolderDataset._reported: which problem with a sample was already logged.
+_REPORTED_TRUNCATED = 1
+_REPORTED_UNREADABLE = 2
 
 
 class ImageFolderDataset(Dataset):
@@ -91,6 +92,19 @@ class ImageFolderDataset(Dataset):
         
         if len(self.samples) == 0:
             logger.warning(_("No images found in {root}").format(root=root))
+
+        # A damaged file stays damaged, so each problem is logged once per dataset and
+        # repeats go to debug. The flags live in shared memory so that DataLoader workers,
+        # which are separate processes, see each other's reports and keep them across epochs.
+        self._reported = torch.zeros(len(self.samples), dtype=torch.uint8).share_memory_()
+
+    def _first_report(self, idx: int, flag: int) -> bool:
+        """Mark *flag* as reported for sample *idx*; True if it was not already."""
+        current = int(self._reported[idx])
+        if current & flag:
+            return False
+        self._reported[idx] = current | flag
+        return True
     
     def __len__(self) -> int:
         """Return the number of samples."""
@@ -124,18 +138,23 @@ class ImageFolderDataset(Dataset):
             tried.append(idx)
             try:
                 image, truncated = open_rgb_tolerating_truncation(img_path)
-                if truncated and img_path not in _warned_truncated:
-                    _warned_truncated.add(img_path)
-                    logger.warning(
-                        _("Image {img_path} is truncated; using the part that could be decoded")
-                        .format(img_path=img_path))
+                if truncated:
+                    if self._first_report(idx, _REPORTED_TRUNCATED):
+                        logger.warning(
+                            _("Image {img_path} is truncated; using the part that could be "
+                              "decoded (reported once per run)").format(img_path=img_path))
+                    else:
+                        logger.debug("Truncated image loaded again: %s", img_path)
                 if self.transform:
                     image = self.transform(image)
                 return image, idx
             except Exception as e:
-                logger.error(
-                    _("Error loading image {img_path}, using another image in its place: {e}")
-                    .format(img_path=img_path, e=e))
+                if self._first_report(idx, _REPORTED_UNREADABLE):
+                    logger.error(
+                        _("Error loading image {img_path}, using another image in its place "
+                          "(reported once per run): {e}").format(img_path=img_path, e=e))
+                else:
+                    logger.debug("Unreadable image replaced again: %s: %s", img_path, e)
                 idx = random.randrange(len(self.samples))
         raise RuntimeError(
             _("Could not load any of {n} images in a row: {paths}").format(
@@ -342,14 +361,17 @@ def create_data_loaders(
             ).format(train_classes=train_dataset.classes, val_classes=val_dataset.classes)
         )
     
-    # Create data loaders
+    # Workers stay alive between epochs: on Windows each one is a spawned process that
+    # re-imports the package, which takes seconds per worker at every epoch start.
+    persistent = num_workers > 0
     train_loader = DataLoader(
         train_dataset,
         batch_size=batch_size,
         shuffle=True,
         num_workers=num_workers,
         pin_memory=pin_memory,
-        drop_last=False
+        drop_last=False,
+        persistent_workers=persistent,
     )
     
     val_loader = DataLoader(
@@ -358,7 +380,8 @@ def create_data_loaders(
         shuffle=False,
         num_workers=num_workers,
         pin_memory=pin_memory,
-        drop_last=False
+        drop_last=False,
+        persistent_workers=persistent,
     )
     
     logger.info(_("Created data loaders:"))

@@ -20,6 +20,13 @@ from mb.cancellation import check_cancel_event
 from mb.models.base import FrameworkTrainer
 from mb.training.gui_progress import subepoch_progress_emit
 from mb.models.frameworks.pytorch.data_loader import create_data_loaders
+from mb.models.frameworks.pytorch.epoch_metrics import (
+    EPOCH_METRICS_FILENAME,
+    append_epoch_record,
+    build_epoch_record,
+    format_confusion_matrix,
+    format_recall_line,
+)
 from mb.models.frameworks.pytorch.architectures import create_resnet, create_efficientnet
 from mb.models.frameworks.pytorch.optimization import (
     autocast_context,
@@ -231,6 +238,14 @@ class PyTorchTrainer(FrameworkTrainer):
         make_accumulator = objective.make_accumulator
         logger.info("Objective: %s, tracking %s", objective.label_mode.value, objective.primary_metric)
 
+        # A resumed run appends to the epochs it already recorded; a fresh run starts over.
+        metrics_path = output_dir / EPOCH_METRICS_FILENAME
+        if resume_state is None:
+            metrics_path.unlink(missing_ok=True)
+        class_names = getattr(getattr(val_loader, "dataset", None), "classes", None)
+        logger.info(_("Per-epoch validation metrics will be written to {path}").format(
+            path=metrics_path))
+
         settings = resolve_optimization_settings(hyperparams)
         autocast_dtype = resolve_autocast_dtype(settings.mixed_precision, self.device)
         accum = settings.grad_accum_steps
@@ -338,6 +353,12 @@ class PyTorchTrainer(FrameworkTrainer):
                 
                 logger.info(f"  Train Loss: {train_loss:.4f}, Train Acc: {train_acc:.4f}")
                 logger.info(f"  Val Loss: {val_loss:.4f}, Val Acc: {val_acc:.4f}")
+                self._record_epoch(
+                    metrics_path, class_names,
+                    epoch=epoch_num, phase='frozen', phase_epoch=epoch_num,
+                    train_loss=train_loss, train_metric=train_acc,
+                    val_loss=val_loss, val_metric=val_acc,
+                )
                 
                 frozen_epochs_completed += 1
                 if settings.restore_best and val_acc > best_val_acc:
@@ -464,6 +485,12 @@ class PyTorchTrainer(FrameworkTrainer):
                 logger.info(f"  Train Loss: {train_loss:.4f}, Train Acc: {train_acc:.4f}")
                 logger.info(f"  Val Loss: {val_loss:.4f}, Val Acc: {val_acc:.4f}")
                 logger.info(f"  LR: {scheduler.get_last_lr()[-1]:.6f}")
+                self._record_epoch(
+                    metrics_path, class_names,
+                    epoch=frozen_epochs + epoch_num, phase='unfrozen', phase_epoch=epoch_num,
+                    train_loss=train_loss, train_metric=train_acc,
+                    val_loss=val_loss, val_metric=val_acc,
+                )
                 
                 unfrozen_epochs_completed += 1
                 if settings.restore_best and val_acc > best_val_acc:
@@ -833,10 +860,15 @@ class PyTorchTrainer(FrameworkTrainer):
         make_accumulator: Optional[Callable[[], Any]] = None,
         autocast_dtype: Optional[torch.dtype] = None,
     ) -> Tuple[float, float]:
-        """Validate the model (under autocast when *autocast_dtype* is set)."""
+        """Validate the model (under autocast when *autocast_dtype* is set).
+
+        The finished metric accumulator is kept in ``_last_val_metric`` for
+        :meth:`_record_epoch`.
+        """
         model.eval()
         running_loss = 0.0
         metric = (make_accumulator or SingleLabelAccuracy)()
+        self._last_val_metric = None
 
         step = train_step_count
         with torch.no_grad():
@@ -861,8 +893,36 @@ class PyTorchTrainer(FrameworkTrainer):
 
         epoch_loss = running_loss / max(len(val_loader), 1)
         epoch_acc = metric.value()
+        self._last_val_metric = metric
 
         return epoch_loss, epoch_acc
+
+    def _record_epoch(
+        self,
+        metrics_path: Path,
+        class_names: Optional[list],
+        **fields: Any,
+    ) -> None:
+        """Log per-class recall and append the epoch's record to *metrics_path*.
+
+        The confusion matrix comes from the last :meth:`_validate` call; accumulators
+        without one (multi-label F1) record losses and the metric only.
+        """
+        metric = getattr(self, "_last_val_metric", None)
+        confusion_fn = getattr(metric, "confusion_matrix", None)
+        confusion = confusion_fn() if callable(confusion_fn) else None
+        record = build_epoch_record(confusion=confusion, class_names=class_names, **fields)
+        if confusion:
+            logger.info(format_recall_line(record))
+            logger.debug(
+                "Validation confusion matrix (rows: true, columns: predicted):\n%s",
+                format_confusion_matrix(record),
+            )
+        try:
+            append_epoch_record(metrics_path, record)
+        except OSError as e:
+            logger.warning(_("Could not write epoch metrics to {path}: {e}").format(
+                path=metrics_path, e=e))
     
     def _save_checkpoint(
         self,
