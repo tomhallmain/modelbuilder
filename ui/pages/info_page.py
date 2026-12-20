@@ -49,7 +49,7 @@ class InfoPage(QWidget):
         self.retranslate_ui()
 
     def retranslate_ui(self) -> None:
-        self._head.setText(f"<h2>{_('Info')}</h2>")
+        self._head.setText("<h2>{}</h2>".format(_("Info")))
         self._intro.setText(_("Inspect model metadata and dataset structure/statistics."))
         self._tabs.setTabText(0, _("Model"))
         self._tabs.setTabText(1, _("Dataset"))

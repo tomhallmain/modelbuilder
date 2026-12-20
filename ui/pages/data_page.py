@@ -152,7 +152,7 @@ class DataPage(QWidget):
         self._sync_data_tab_run_without_log()
 
     def retranslate_ui(self, *, refresh_output: bool = True) -> None:
-        self._title.setText(f"<h2>{_('Data')}</h2>")
+        self._title.setText("<h2>{}</h2>".format(_("Data")))
         self._intro.setText(
             _(
                 "Typical order: Gather → Convert → Deduplicate (optional) → Upscale (optional) → Create Dataset. "

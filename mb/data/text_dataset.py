@@ -380,11 +380,15 @@ def _count_tsv_rows(path: Path) -> int:
     return sum(1 for _ in iter_tsv(path)) - 1
 
 
+def _expected_found(expected: object, found: object) -> str:
+    return _("expected {expected}, found {found}").format(expected=expected, found=found)
+
+
 def _compare_counts(report: TextVerifyReport, name: str, expected: Mapping, actual: Mapping) -> None:
     exp = {str(k): v for k, v in expected.items()}
     act = {str(k): v for k, v in actual.items()}
     diffs = [
-        f"{k}: {_('expected')} {exp.get(k, 0)}, {_('found')} {act.get(k, 0)}"
+        f"{k}: {_expected_found(exp.get(k, 0), act.get(k, 0))}"
         for k in sorted(set(exp) | set(act))
         if exp.get(k, 0) != act.get(k, 0)
     ]
@@ -450,7 +454,7 @@ def verify_text_dataset(
             report.file_sha256[name] = digest
             want = str((meta or {}).get("sha256", ""))
             ok = digest == want
-            detail = "" if ok else f"{_('expected')} {want}, {_('found')} {digest}"
+            detail = "" if ok else _expected_found(want, digest)
             want_bytes = (meta or {}).get("bytes")
             if want_bytes is not None and path.stat().st_size != int(want_bytes):
                 ok = False
@@ -482,7 +486,7 @@ def verify_text_dataset(
             report.add(
                 _("row count"),
                 len(ds) == int(manifest["dataset_rows"]),
-                f"{_('expected')} {manifest['dataset_rows']}, {_('found')} {len(ds)}",
+                _expected_found(manifest['dataset_rows'], len(ds)),
             )
         if "labels" in manifest:
             n1 = int(ds.labels.sum())
@@ -514,14 +518,14 @@ def verify_text_dataset(
             report.add(
                 _("group count"),
                 n_groups == int(manifest["groups"]),
-                f"{_('expected')} {manifest['groups']}, {_('found')} {n_groups}",
+                _expected_found(manifest['groups'], n_groups),
             )
         if "conflict_groups" in manifest and (data_dir / CONFLICTS_FILE).is_file():
             n_conf = len(load_conflict_groups(data_dir))
             report.add(
                 _("conflict group count"),
                 n_conf == int(manifest["conflict_groups"]),
-                f"{_('expected')} {manifest['conflict_groups']}, {_('found')} {n_conf}",
+                _expected_found(manifest['conflict_groups'], n_conf),
             )
         unlabeled_key = Path(unlabeled_file).stem
         if unlabeled_key in manifest and (data_dir / unlabeled_file).is_file():
@@ -529,7 +533,7 @@ def verify_text_dataset(
             report.add(
                 _("unlabeled rows"),
                 n_unlabeled == int(manifest[unlabeled_key]),
-                f"{_('expected')} {manifest[unlabeled_key]}, {_('found')} {n_unlabeled}",
+                _expected_found(manifest[unlabeled_key], n_unlabeled),
             )
 
     check_cancel_event(cancel_event)

@@ -115,7 +115,7 @@ class ConvertPage(QWidget):
         self.retranslate_ui(refresh_output=False)
 
     def retranslate_ui(self, *, refresh_output: bool = True) -> None:
-        self._head.setText(f"<h2>{_('Convert')}</h2>")
+        self._head.setText("<h2>{}</h2>".format(_("Convert")))
         self._intro.setText(_("Prepare conversion jobs for ONNX and SafeTensors targets."))
         apply_qform_label_column(
             self._main_form,

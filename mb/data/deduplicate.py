@@ -745,7 +745,7 @@ class ImageDeduplicator:
             )
         if list_only:
             logger.info(
-                _("\nList-only mode: still removes tiny images and duplicates *within* each "
+                "\n" + _("List-only mode: still removes tiny images and duplicates *within* each "
                 "CONVERTED folder; only *cross-class* duplicate groups are kept for review.")
             )
             logger.info("\nStep 0: Processing small images...")

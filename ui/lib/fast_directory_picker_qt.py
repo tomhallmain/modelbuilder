@@ -296,7 +296,7 @@ class _DirectoryPickerCache:
 
                 is_network = fs in {"nfs", "cifs", "smbfs", "sshfs"} or "://" in device
                 if is_network:
-                    label = f"{mountpoint} ({_('Network')})"
+                    label = "{} ({})".format(mountpoint, _("Network"))
                 else:
                     label = mountpoint
                 add_root(mountpoint, label)

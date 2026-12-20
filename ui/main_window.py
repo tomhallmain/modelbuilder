@@ -356,13 +356,17 @@ class MainWindow(QMainWindow):
         self._apply_workspace_to_ui()
 
     def _show_about(self) -> None:
+        title = _("Model Builder")
+        blurb = _("Desktop UI (PySide6) for the <code>mb</code> CLI and library.")
+        version_label = _("Version:")
+        cli_label = _("CLI:")
         QMessageBox.about(
             self,
             _("About Model Builder"),
-            f"<h3>{_('Model Builder')}</h3>"
-            f"<p>{_('Desktop UI (PySide6) for the <code>mb</code> CLI and library.')}</p>"
-            f"<p><b>{_('Version:')}</b> {MB_VERSION}</p>"
-            f"<p>{_('CLI:')} <code>mb --help</code></p>",
+            f"<h3>{title}</h3>"
+            f"<p>{blurb}</p>"
+            f"<p><b>{version_label}</b> {MB_VERSION}</p>"
+            f"<p>{cli_label} <code>mb --help</code></p>",
         )
 
     def closeEvent(self, event) -> None:

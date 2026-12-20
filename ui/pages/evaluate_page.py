@@ -140,7 +140,7 @@ class EvaluatePage(QWidget):
         self.retranslate_ui(refresh_output=False)
 
     def retranslate_ui(self, *, refresh_output: bool = True) -> None:
-        self._head.setText(f"<h2>{_('Evaluate')}</h2>")
+        self._head.setText("<h2>{}</h2>".format(_("Evaluate")))
         self._intro.setText(
             _(
                 "Score checkpoints on a labeled split, list disagreements with folder labels, "

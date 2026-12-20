@@ -7,14 +7,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: APPLICATION 1.0\n"
 "Report-Msgid-Bugs-To: Translator Name <translator@example.com>\n"
-"POT-Creation-Date: 2026-11-09 19:12-0500\n"
-"PO-Revision-Date: 2026-11-09 19:12-0500\n"
+"POT-Creation-Date: 2026-12-19 23:25-0500\n"
+"PO-Revision-Date: 2026-12-19 23:25-0500\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.17.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: mb/info_inspect.py:43
 msgid "ONNX details unavailable (install onnx: pip install onnx)."
@@ -128,7 +128,7 @@ msgstr ""
 msgid "Detected framework/type: {fw}"
 msgstr ""
 
-#: mb/info_inspect.py:233 ui/pages/convert_page.py:276
+#: mb/info_inspect.py:233 scripts/key_material.py:93 scripts/key_material.py:135 ui/pages/convert_page.py:278
 msgid "unknown"
 msgstr ""
 
@@ -136,7 +136,7 @@ msgstr ""
 msgid "Registered architectures:"
 msgstr ""
 
-#: mb/info_inspect.py:256
+#: mb/info_inspect.py:256 scripts/key_material.py:259
 msgid "(none)"
 msgstr ""
 
@@ -156,43 +156,43 @@ msgstr ""
 msgid "  total: {n}"
 msgstr ""
 
-#: mb/pipeline_config.py:116
+#: mb/pipeline_config.py:178
 msgid "Pipeline config file not found: %s, using defaults"
 msgstr ""
 
-#: mb/pipeline_config.py:140
+#: mb/pipeline_config.py:202
 msgid "Invalid data.test_per_class %r; using default %s"
 msgstr ""
 
-#: mb/pipeline_config.py:158
+#: mb/pipeline_config.py:220
 msgid "Invalid data.test_small_class_threshold %r; using null"
 msgstr ""
 
-#: mb/pipeline_config.py:169
+#: mb/pipeline_config.py:231
 msgid "Invalid data.seed %r; using null"
 msgstr ""
 
-#: mb/pipeline_config.py:177
+#: mb/pipeline_config.py:239
 msgid "Invalid data.image_size %r; using default %s"
 msgstr ""
 
-#: mb/pipeline_config.py:188
+#: mb/pipeline_config.py:250
 msgid "Invalid data.batch_size %r; using null"
 msgstr ""
 
-#: mb/pipeline_config.py:268
+#: mb/pipeline_config.py:340
 msgid "Loaded pipeline configuration from %s"
 msgstr ""
 
-#: mb/pipeline_config.py:270
+#: mb/pipeline_config.py:342
 msgid "Failed to load pipeline config from %s"
 msgstr ""
 
-#: mb/pipeline_config.py:609
+#: mb/pipeline_config.py:710
 msgid "Could not read existing pipeline file %s"
 msgstr ""
 
-#: mb/pipeline_config.py:621
+#: mb/pipeline_config.py:722
 msgid "Saved pipeline configuration to %s"
 msgstr ""
 
@@ -212,317 +212,317 @@ msgstr ""
 msgid "Convert space estimate: {msg}"
 msgstr ""
 
-#: mb/cli/__init__.py:58
+#: mb/cli/__init__.py:74
 msgid "Model Builder - A unified CLI for building ML models"
 msgstr ""
 
-#: mb/cli/__init__.py:70
+#: mb/cli/__init__.py:86
 msgid "Path to configuration file (YAML)"
 msgstr ""
 
-#: mb/cli/__init__.py:75
+#: mb/cli/__init__.py:91
 msgid "Enable verbose logging"
 msgstr ""
 
-#: mb/cli/__init__.py:79
+#: mb/cli/__init__.py:95
 msgid "Available commands"
 msgstr ""
 
-#: mb/cli/__init__.py:92
+#: mb/cli/__init__.py:117
 msgid "Please specify valid subdirectories using --subdirs argument"
 msgstr ""
 
-#: mb/cli/__init__.py:101
+#: mb/cli/__init__.py:126
 msgid "Invalid weight format: {pair}. Expected format: subdir:weight"
 msgstr ""
 
-#: mb/cli/__init__.py:111
+#: mb/cli/__init__.py:136
 msgid "Weight must be non-negative: {subdir}={weight}"
 msgstr ""
 
-#: mb/cli/__init__.py:122
+#: mb/cli/__init__.py:147
 msgid "Subdirectories in weights not found in --subdirs: {weights}"
 msgstr ""
 
-#: mb/cli/__init__.py:148
+#: mb/cli/__init__.py:184
 msgid "Configuration error: {e}"
 msgstr ""
 
-#: mb/cli/__init__.py:151
+#: mb/cli/__init__.py:187
 msgid "Error in data gather: {e}"
 msgstr ""
 
-#: mb/cli/__init__.py:169
+#: mb/cli/__init__.py:206
 msgid "Error in data convert: {e}"
 msgstr ""
 
-#: mb/cli/__init__.py:185
+#: mb/cli/__init__.py:224
 msgid "Error in data deduplicate: {e}"
 msgstr ""
 
-#: mb/cli/__init__.py:202
+#: mb/cli/__init__.py:243
 msgid "Error in data upscale: {e}"
 msgstr ""
 
-#: mb/cli/__init__.py:220
+#: mb/cli/__init__.py:262
 msgid "Image generation dataset creation is not implemented yet."
 msgstr ""
 
-#: mb/cli/__init__.py:226
+#: mb/cli/__init__.py:268
 msgid ""
 "Text classification datasets are prepared outside mb as a dataset.tsv with a fixed split column; check one with `mb "
 "text verify`."
 msgstr ""
 
-#: mb/cli/__init__.py:239
+#: mb/cli/__init__.py:281
 msgid "Process terminated due to external storage detection."
 msgstr ""
 
-#: mb/cli/__init__.py:252
+#: mb/cli/__init__.py:294
 msgid "Using random seed: %s"
 msgstr ""
 
-#: mb/cli/__init__.py:269
+#: mb/cli/__init__.py:312
 msgid "Error in data create-dataset: {e}"
 msgstr ""
 
-#: mb/cli/__init__.py:288
+#: mb/cli/__init__.py:331
 msgid "--pillow and --quiet require --dry-run"
 msgstr ""
 
-#: mb/cli/__init__.py:291
+#: mb/cli/__init__.py:334
 msgid "--pillow requires --json"
 msgstr ""
 
-#: mb/cli/__init__.py:317
+#: mb/cli/__init__.py:360
 msgid "Error in data fix-jpeg-extension-mismatch: {e}"
 msgstr ""
 
-#: mb/cli/__init__.py:334
+#: mb/cli/__init__.py:378
 msgid "--data-dir is required when operation is create-dataset"
 msgstr ""
 
-#: mb/cli/__init__.py:343
+#: mb/cli/__init__.py:387
 msgid "Error in data estimate-space: {e}"
 msgstr ""
 
-#: mb/cli/__init__.py:366 mb/cli/__init__.py:418
+#: mb/cli/__init__.py:410 mb/cli/__init__.py:462
 msgid "Image generation training is not implemented yet."
 msgstr ""
 
-#: mb/cli/__init__.py:369
+#: mb/cli/__init__.py:413
 msgid "Image generation LoRA training is not implemented yet."
 msgstr ""
 
-#: mb/cli/__init__.py:372
+#: mb/cli/__init__.py:416
 msgid "Unsupported model type from config: {t}"
 msgstr ""
 
-#: mb/cli/__init__.py:377 mb/cli/__init__.py:443 mb/training/lora_diffusion_trainer.py:597
+#: mb/cli/__init__.py:421 mb/cli/__init__.py:487 mb/training/lora_diffusion_trainer.py:601
 msgid "Data directory does not exist: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:389 mb/cli/__init__.py:486
+#: mb/cli/__init__.py:433 mb/cli/__init__.py:541
 msgid "Architecture '{arch}' not supported for framework '{fw}'"
 msgstr ""
 
-#: mb/cli/__init__.py:395 mb/cli/__init__.py:492
+#: mb/cli/__init__.py:439 mb/cli/__init__.py:547
 msgid "Supported architectures: {supported_archs}"
 msgstr ""
 
-#: mb/cli/__init__.py:400
+#: mb/cli/__init__.py:444
 msgid "Starting training from JSON ({framework}/{architecture})"
 msgstr ""
 
-#: mb/cli/__init__.py:405 mb/cli/__init__.py:516
+#: mb/cli/__init__.py:449 mb/cli/__init__.py:571
 msgid "Training completed successfully. Model saved to: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:413 ui/controllers/train_page_controller.py:121
+#: mb/cli/__init__.py:457 ui/controllers/train_page_controller.py:131
 msgid "Unsupported framework: {fw}"
 msgstr ""
 
-#: mb/cli/__init__.py:429
+#: mb/cli/__init__.py:473
 msgid "Unsupported model type: {t}"
 msgstr ""
 
-#: mb/cli/__init__.py:437
+#: mb/cli/__init__.py:481
 msgid "Unsupported architecture: {arch}"
 msgstr ""
 
-#: mb/cli/__init__.py:497
+#: mb/cli/__init__.py:552
 msgid "Starting training with {framework}/{architecture}"
 msgstr ""
 
-#: mb/cli/__init__.py:521
+#: mb/cli/__init__.py:576
 msgid "Training failed: {err}"
 msgstr ""
 
-#: mb/cli/__init__.py:532 mb/cli/__init__.py:653
+#: mb/cli/__init__.py:587 mb/cli/__init__.py:708
 msgid "Input model file not found: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:540
+#: mb/cli/__init__.py:595
 msgid ""
 "{path} looks like a LoRA adapter (from `mb train --model-type image_generation_lora`), not a full model checkpoint — "
 "`mb convert` doesn't apply to it. It's already a portable safetensors artifact, usable directly (e.g. a diffusers "
 "pipeline's load_lora_weights())."
 msgstr ""
 
-#: mb/cli/__init__.py:554
+#: mb/cli/__init__.py:609
 msgid "Could not detect source framework. Please specify --framework"
 msgstr ""
 
-#: mb/cli/__init__.py:560
+#: mb/cli/__init__.py:615
 msgid "PyTorch -> ONNX conversion requires --architecture and --num-classes"
 msgstr ""
 
-#: mb/cli/__init__.py:567
+#: mb/cli/__init__.py:622
 msgid "Converting {input} ({source_framework}) -> {output} ({target})"
 msgstr ""
 
-#: mb/cli/__init__.py:588
+#: mb/cli/__init__.py:643
 msgid "Conversion completed successfully: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:594
+#: mb/cli/__init__.py:649
 msgid "--quantize applies to --target onnx only; skipping quantization."
 msgstr ""
 
-#: mb/cli/__init__.py:602
+#: mb/cli/__init__.py:657
 msgid "Only {n} of {total} quantized variants were written."
 msgstr ""
 
-#: mb/cli/__init__.py:608
+#: mb/cli/__init__.py:663
 msgid "Wrote quantized variant: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:611 ui/pages/convert_page.py:344
+#: mb/cli/__init__.py:666 ui/pages/convert_page.py:346
 msgid "Conversion failed"
 msgstr ""
 
-#: mb/cli/__init__.py:615
+#: mb/cli/__init__.py:670
 msgid "Conversion error: {err}"
 msgstr ""
 
-#: mb/cli/__init__.py:624 ui/pages/info_page.py:184
+#: mb/cli/__init__.py:679 ui/pages/info_page.py:184
 msgid "Model path not found: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:638 mb/cli/__init__.py:736 mb/evaluate/compare.py:157 mb/evaluate/compare.py:193
-#: mb/evaluate/metrics.py:162 mb/evaluate/metrics.py:182 mb/evaluate/misclassified.py:84 mb/evaluate/misclassified.py:104
-#: ui/pages/info_page.py:198 ui/pages/text_page.py:320
+#: mb/cli/__init__.py:693 mb/cli/__init__.py:792 mb/evaluate/compare.py:170 mb/evaluate/compare.py:206
+#: mb/evaluate/metrics.py:177 mb/evaluate/metrics.py:197 mb/evaluate/misclassified.py:157 mb/evaluate/misclassified.py:177
+#: ui/pages/info_page.py:198 ui/pages/text_page.py:323
 msgid "Data directory not found: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:661
+#: mb/cli/__init__.py:716
 msgid ""
 "{path} looks like a LoRA adapter (from `mb train --model-type image_generation_lora`), not a full model checkpoint — "
 "`mb export bundle` doesn't apply to it. It's already a portable safetensors artifact, usable directly (e.g. a "
 "diffusers pipeline's load_lora_weights())."
 msgstr ""
 
-#: mb/cli/__init__.py:686
+#: mb/cli/__init__.py:741
 msgid "Bundle export completed: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:687 ui/pages/export_page.py:338
+#: mb/cli/__init__.py:742 ui/pages/export_page.py:342
 msgid "Weights: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:688 ui/pages/export_page.py:339
+#: mb/cli/__init__.py:743 ui/pages/export_page.py:343
 msgid "Manifest: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:690 ui/pages/export_page.py:342
+#: mb/cli/__init__.py:745 ui/pages/export_page.py:346
 msgid "Architecture stub: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:693
+#: mb/cli/__init__.py:748
 msgid "Export failed: {err}"
 msgstr ""
 
-#: mb/cli/__init__.py:757 ui/pages/text_page.py:361
+#: mb/cli/__init__.py:813 ui/pages/text_page.py:364
 msgid "Test gold AP: {g} — full AP: {f} — decision threshold: {t:.4f}"
 msgstr ""
 
-#: mb/cli/__init__.py:763 ui/pages/text_page.py:364
+#: mb/cli/__init__.py:819 ui/pages/text_page.py:367
 msgid "Wrote {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:772
+#: mb/cli/__init__.py:828
 msgid "Input file not found: {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:780 ui/pages/text_page.py:383
+#: mb/cli/__init__.py:836 ui/pages/text_page.py:386
 msgid "Scored {n} lines -> {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:797
+#: mb/cli/__init__.py:853
 msgid "Skipped (no metrics.json): {path}"
 msgstr ""
 
-#: mb/cli/__init__.py:799 tests/ui/test_text_page.py:44 ui/pages/text_page.py:422
+#: mb/cli/__init__.py:855 tests/ui/test_text_page.py:44 ui/pages/text_page.py:425
 msgid "No run directories with metrics.json were found."
 msgstr ""
 
-#: mb/cli/__init__.py:842
+#: mb/cli/__init__.py:898
 msgid "Config file not found: {path} (relative paths resolve from {cwd})"
 msgstr ""
 
-#: mb/cli/__init__.py:857
+#: mb/cli/__init__.py:916
 msgid "No data subcommand specified"
 msgstr ""
 
-#: mb/cli/__init__.py:862
+#: mb/cli/__init__.py:921
 msgid "Unknown data subcommand: {cmd}"
 msgstr ""
 
-#: mb/cli/__init__.py:884
+#: mb/cli/__init__.py:943
 msgid "No info subcommand specified"
 msgstr ""
 
-#: mb/cli/__init__.py:888
+#: mb/cli/__init__.py:947
 msgid "Unknown info subcommand: {cmd}"
 msgstr ""
 
-#: mb/cli/__init__.py:897
+#: mb/cli/__init__.py:956
 msgid "No export subcommand specified"
 msgstr ""
 
-#: mb/cli/__init__.py:901
+#: mb/cli/__init__.py:960
 msgid "Unknown export subcommand: {cmd}"
 msgstr ""
 
-#: mb/cli/__init__.py:905
+#: mb/cli/__init__.py:964
 msgid "Unhandled export subcommand: {cmd}"
 msgstr ""
 
-#: mb/cli/__init__.py:911
+#: mb/cli/__init__.py:970
 msgid "No evaluate subcommand specified"
 msgstr ""
 
-#: mb/cli/__init__.py:915
+#: mb/cli/__init__.py:974
 msgid "Unknown evaluate subcommand: {cmd}"
 msgstr ""
 
-#: mb/cli/__init__.py:922
+#: mb/cli/__init__.py:981
 msgid "No text subcommand specified"
 msgstr ""
 
-#: mb/cli/__init__.py:926
+#: mb/cli/__init__.py:985
 msgid "Unknown text subcommand: {cmd}"
 msgstr ""
 
-#: mb/cli/__init__.py:931 ui/pages/data_page.py:1270 ui/pages/data_page.py:1500
+#: mb/cli/__init__.py:990 ui/pages/data_page.py:1287 ui/pages/data_page.py:1518
 msgid "Unknown command: {cmd}"
 msgstr ""
 
-#: mb/cli/__init__.py:935
+#: mb/cli/__init__.py:994
 msgid "Interrupted by user"
 msgstr ""
 
-#: mb/cli/__init__.py:938
+#: mb/cli/__init__.py:997
 msgid "Error: {err}"
 msgstr ""
 
@@ -596,8 +596,8 @@ msgid ""
 "to prevent memory issues."
 msgstr ""
 
-#: mb/cli/parsing/data.py:107 mb/cli/parsing/data.py:194 mb/cli/parsing/data.py:220 mb/cli/parsing/data.py:413
-msgid "Raw data directory (default: raw_data)"
+#: mb/cli/parsing/data.py:107 mb/cli/parsing/data.py:195 mb/cli/parsing/data.py:221 mb/cli/parsing/data.py:423
+msgid "Raw data directory (default: data.raw_data_dir in pipeline config)"
 msgstr ""
 
 #: mb/cli/parsing/data.py:114
@@ -636,96 +636,102 @@ msgstr ""
 
 #: mb/cli/parsing/data.py:159
 msgid ""
-"Root raw data directory containing class subdirectories (default: raw_data). Typical layouts include multiple class "
-"folders under this root."
+"Root raw data directory containing class subdirectories (default: data.raw_data_dir in pipeline config). Typical "
+"layouts include multiple class folders under this root."
 msgstr ""
 
-#: mb/cli/parsing/data.py:167
+#: mb/cli/parsing/data.py:168
 msgid "Scan and print duplicate groups as indented JSON (no removals). Useful for manual review workflows."
 msgstr ""
 
-#: mb/cli/parsing/data.py:176
+#: mb/cli/parsing/data.py:177
 msgid ""
 "Optional unified snapshot run ID to update with deduplication metadata. If omitted, the latest loadable snapshot "
 "under raw data is used when available."
 msgstr ""
 
-#: mb/cli/parsing/data.py:184
+#: mb/cli/parsing/data.py:185
 msgid "Upscale small images"
 msgstr ""
 
-#: mb/cli/parsing/data.py:186
+#: mb/cli/parsing/data.py:187
 msgid ""
 "Upscale images that are smaller than a minimum dimension threshold. Small images are moved to a review directory for "
 "manual inspection before upscaling."
 msgstr ""
 
-#: mb/cli/parsing/data.py:200
+#: mb/cli/parsing/data.py:201
 msgid ""
 "Review directory containing small images to upscale (default: <raw-data-dir>/small_images_review). Upscaled outputs "
 "go under <review-dir>/upscaled_small_images."
 msgstr ""
 
-#: mb/cli/parsing/data.py:209
+#: mb/cli/parsing/data.py:210
 msgid "Create train/test dataset splits"
 msgstr ""
 
-#: mb/cli/parsing/data.py:211
+#: mb/cli/parsing/data.py:212
 msgid ""
 "Create training and test dataset splits from raw data. Validates images, removes corrupted files, filters by size, "
 "and creates balanced train/test splits with hash-based filenames."
 msgstr ""
 
-#: mb/cli/parsing/data.py:226
-msgid "Output data directory (default: data)"
+#: mb/cli/parsing/data.py:227
+msgid "Output data directory (default: data.data_dir in pipeline config)"
 msgstr ""
 
-#: mb/cli/parsing/data.py:233
+#: mb/cli/parsing/data.py:234
 msgid ""
 "Number of items per class in the test split when mode is fixed; also the anchor for dataset-weighted mode (default: "
 "data.test_per_class from pipeline YAML)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:242
+#: mb/cli/parsing/data.py:243
 msgid ""
 "fixed = test_per_class images per class; dataset-weighted = modulated counts from class size vs total (default: "
 "data.test_split_mode in pipeline YAML, else fixed)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:251
+#: mb/cli/parsing/data.py:252
 msgid ""
 "With dataset-weighted mode: classes with fewer images than this use a proportional test count; larger classes use "
 "anchor + anchor×(class_share). Omit to use --test-per-class as the threshold (default: pipeline "
 "data.test_small_class_threshold)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:261
+#: mb/cli/parsing/data.py:262
 msgid "Random seed for reproducibility (default: data.seed from pipeline YAML when set, else non-deterministic)"
 msgstr ""
 
-#: mb/cli/parsing/data.py:267 mb/cli/parsing/train.py:231
+#: mb/cli/parsing/data.py:268 mb/cli/parsing/train.py:294
 msgid "Run ID of unified snapshot to update (auto-detects latest if not provided)"
 msgstr ""
 
-#: mb/cli/parsing/data.py:273
+#: mb/cli/parsing/data.py:274
+msgid ""
+"Clear the snapshot's dataset and training data (per-image records, step errors, training timing) from earlier runs "
+"before recording this one; gather, convert and deduplicate data are kept."
+msgstr ""
+
+#: mb/cli/parsing/data.py:283
 msgid "Balance the training set to the smallest class size (default: off, keeps natural proportions)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:280
+#: mb/cli/parsing/data.py:290
 msgid "Maximum training items per class (no limit if omitted; keeps natural proportions below the cap)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:286
+#: mb/cli/parsing/data.py:296
 msgid "Allow running on external/removable storage (not recommended)"
 msgstr ""
 
-#: mb/cli/parsing/data.py:292
+#: mb/cli/parsing/data.py:302
 msgid ""
 "Allow create-dataset even if the output data drive appears to have insufficient free space (heuristic estimate; not "
 "recommended)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:301
+#: mb/cli/parsing/data.py:311
 msgid ""
 "Pipeline model type (default: model.default_type). image_classification builds train/test ImageFolder splits from "
 "class subdirectories (all other options above apply); image_generation_lora instead copies every image directly under"
@@ -733,78 +739,78 @@ msgid ""
 "LoRA fine-tuning of an image-generation model."
 msgstr ""
 
-#: mb/cli/parsing/data.py:312
+#: mb/cli/parsing/data.py:322
 msgid "Rename mislabeled .jpg sources and rebuild CONVERTED JPEGs"
 msgstr ""
 
-#: mb/cli/parsing/data.py:314
+#: mb/cli/parsing/data.py:324
 msgid ""
 "Finds non-JPEG bytes under .jpg/.jpeg names in class source trees (same discovery as convert), writes corrected "
 "JPEGs, and removes stale copies under CONVERTED and small_images_review only after a successful write. Animated GIFs "
 "use the same random-frame + visual_media_review layout as convert when the model type is image_classification."
 msgstr ""
 
-#: mb/cli/parsing/data.py:325
+#: mb/cli/parsing/data.py:335
 msgid ""
 "Raw data directory (default: data.raw_data_dir from the pipeline config after --config; same as gather/convert when "
 "omitted)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:332
+#: mb/cli/parsing/data.py:342
 msgid "Log planned repairs only; do not rename files or write outputs."
 msgstr ""
 
-#: mb/cli/parsing/data.py:339
+#: mb/cli/parsing/data.py:349
 msgid ""
 "Print newline-delimited JSON (stdout): dry-run or live repair. By default only actionable mismatches are listed; use "
 "-v to include policy-skipped PNG/WebP/BMP/TIFF under .jpg. Live repair emits one line per successful fix when "
 "applicable."
 msgstr ""
 
-#: mb/cli/parsing/data.py:348
+#: mb/cli/parsing/data.py:358
 msgid "With --dry-run and --json: include Pillow format and GIF metadata in each JSON object."
 msgstr ""
 
-#: mb/cli/parsing/data.py:355
+#: mb/cli/parsing/data.py:365
 msgid "With --dry-run: omit verbose per-file log lines (use with --json for machine-readable output only)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:364
+#: mb/cli/parsing/data.py:374
 msgid ""
 "With --json: include policy-skipped static-format mismatches in JSON output. In text mode: log each policy-skipped "
 "file and class progress for every folder; with live repair, log each skipped file. Useless with --quiet. Separate "
 "from top-level mb -v (global logging)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:374
+#: mb/cli/parsing/data.py:384
 msgid ""
 "Also rename/repair mislabeled .jpg/.jpeg whose bytes are PNG, WebP, BMP, or TIFF. By default those are counted and "
 "summarized per class only (GIF and animated-IC cases are always repaired)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:382
+#: mb/cli/parsing/data.py:392
 msgid "Pipeline model type (default: model.default_type)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:388
+#: mb/cli/parsing/data.py:398
 msgid "RNG seed for random GIF frame selection (optional)."
 msgstr ""
 
-#: mb/cli/parsing/data.py:394
+#: mb/cli/parsing/data.py:404
 msgid "Estimate disk space needed for convert or create-dataset"
 msgstr ""
 
-#: mb/cli/parsing/data.py:396
+#: mb/cli/parsing/data.py:406
 msgid ""
 "Walks source files (same rules as convert/dataset) and compares a rough byte estimate to free space on the target "
 "volume. Exits non-zero if the estimate exceeds free space."
 msgstr ""
 
-#: mb/cli/parsing/data.py:407
+#: mb/cli/parsing/data.py:417
 msgid "Which step to estimate for"
 msgstr ""
 
-#: mb/cli/parsing/data.py:418
+#: mb/cli/parsing/data.py:428
 msgid "Output data directory (required when operation is create-dataset)"
 msgstr ""
 
@@ -832,120 +838,130 @@ msgid ""
 "images). PyTorch requires --architecture and a .pth/.pt file."
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:40 mb/cli/parsing/evaluate.py:133
+#: mb/cli/parsing/evaluate.py:40 mb/cli/parsing/evaluate.py:136
 msgid "Path to trained model file (.pth / .pt / .h5 / .keras)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:46 mb/cli/parsing/evaluate.py:139 mb/cli/parsing/evaluate.py:234
+#: mb/cli/parsing/evaluate.py:46 mb/cli/parsing/evaluate.py:142 mb/cli/parsing/evaluate.py:249
 msgid "ImageFolder root (e.g. .../test with one subfolder per class)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:52 mb/cli/parsing/evaluate.py:145
+#: mb/cli/parsing/evaluate.py:52 mb/cli/parsing/evaluate.py:148
 msgid "Training framework (default: infer from file extension)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:58 mb/cli/parsing/evaluate.py:151
+#: mb/cli/parsing/evaluate.py:58 mb/cli/parsing/evaluate.py:154
 msgid "Model architecture id (required for PyTorch .pth checkpoints, e.g. resnet34)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:64 mb/cli/parsing/evaluate.py:157 mb/cli/parsing/evaluate.py:264
+#: mb/cli/parsing/evaluate.py:64 mb/cli/parsing/evaluate.py:160 mb/cli/parsing/evaluate.py:279
 msgid "Override class count (default: infer from directory layout)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:70 mb/cli/parsing/evaluate.py:163 mb/cli/parsing/evaluate.py:270
+#: mb/cli/parsing/evaluate.py:70 mb/cli/parsing/evaluate.py:166 mb/cli/parsing/evaluate.py:285
 msgid "Pipeline model type (default: image_classification)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:76 mb/cli/parsing/evaluate.py:169 mb/cli/parsing/evaluate.py:276
-msgid "Square input size (default: 224)"
+#: mb/cli/parsing/evaluate.py:77 mb/cli/parsing/evaluate.py:173 mb/cli/parsing/evaluate.py:292
+msgid "Square input size (default: the architecture's native size for fixed-resolution backbones such as siglip2_*, else 224)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:82 mb/cli/parsing/evaluate.py:175 mb/cli/parsing/evaluate.py:282
+#: mb/cli/parsing/evaluate.py:85 mb/cli/parsing/evaluate.py:181 mb/cli/parsing/evaluate.py:309
 msgid "Batch size (default: 32)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:88 mb/cli/parsing/evaluate.py:181 mb/cli/parsing/evaluate.py:288
+#: mb/cli/parsing/evaluate.py:91 mb/cli/parsing/evaluate.py:187 mb/cli/parsing/evaluate.py:315
 msgid "DataLoader workers for PyTorch (default: 0)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:94 mb/cli/parsing/evaluate.py:187 mb/cli/parsing/evaluate.py:294
+#: mb/cli/parsing/evaluate.py:97 mb/cli/parsing/evaluate.py:193 mb/cli/parsing/evaluate.py:321
 msgid "PyTorch device override, e.g. cuda or cpu (default: auto)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:101
+#: mb/cli/parsing/evaluate.py:104
 msgid ""
 "How the model's output is interpreted (default: single_label). multi_label reads label_schema.json beside the dataset"
 " and reports per-label metrics instead of accuracy and a confusion matrix."
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:110
+#: mb/cli/parsing/evaluate.py:113
 msgid ""
 "--label-mode multi_label only: pick the per-label threshold that maximizes each label's F1 on this split and write it"
 " back to label_schema.json. A post-hoc calibration step — never run this on the training split."
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:118 mb/cli/parsing/evaluate.py:205 mb/cli/parsing/evaluate.py:315
+#: mb/cli/parsing/evaluate.py:121 mb/cli/parsing/evaluate.py:220 mb/cli/parsing/evaluate.py:342
 msgid "Validate arguments and exit without running inference"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:123
+#: mb/cli/parsing/evaluate.py:126
 msgid "List images whose predicted class differs from the folder label"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:125
+#: mb/cli/parsing/evaluate.py:128
 msgid ""
 "Compares model predictions to ImageFolder-style on-disk class folders to surface label noise and borderline samples. "
 "Image classification only."
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:194
+#: mb/cli/parsing/evaluate.py:200
 msgid "Cap printed / exported misclassified rows (default: no cap; totals still full)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:200
+#: mb/cli/parsing/evaluate.py:206
 msgid "Optional CSV path (still prints a summary to stdout)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:210
+#: mb/cli/parsing/evaluate.py:213
+msgid ""
+"Snapshot JSON that supplies the CSV's original_path and converted_path columns (default: the latest snapshot_*.json "
+"in the --data-dir folder's parent)"
+msgstr ""
+
+#: mb/cli/parsing/evaluate.py:225
 msgid "Compare two models on the same labeled split (paired outcomes & disagreements)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:212
+#: mb/cli/parsing/evaluate.py:227
 msgid ""
 "Runs both checkpoints on the same ImageFolder split in lockstep: top-1 accuracy each, a 2×2-style breakdown (both "
 "correct, only A, only B, both wrong vs folder labels), and how often A and B disagree on the predicted class. PyTorch"
 " and Keras supported when both files use the same framework."
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:222
+#: mb/cli/parsing/evaluate.py:237
 msgid "Path to first model file (.pth / .pt / .h5 / .keras)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:228
+#: mb/cli/parsing/evaluate.py:243
 msgid "Path to second model file (.pth / .pt / .h5 / .keras)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:240
+#: mb/cli/parsing/evaluate.py:255
 msgid "Training framework hint for both models (default: infer from each file)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:246
+#: mb/cli/parsing/evaluate.py:261
 msgid "Optional framework hint for model B only (default: same as --framework)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:252
+#: mb/cli/parsing/evaluate.py:267
 msgid "Model architecture id for PyTorch model A (e.g. resnet34)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:258
+#: mb/cli/parsing/evaluate.py:273
 msgid "Architecture for PyTorch model B when it differs from model A (default: --architecture)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:302
+#: mb/cli/parsing/evaluate.py:301
+msgid "Input size for model B (default: --image-size, or B's native size when B is a different fixed-resolution architecture)"
+msgstr ""
+
+#: mb/cli/parsing/evaluate.py:329
 msgid "Cap printed / exported rows where A and B disagree on class (default: no cap; totals still full)"
 msgstr ""
 
-#: mb/cli/parsing/evaluate.py:310
+#: mb/cli/parsing/evaluate.py:337
 msgid "Optional TSV path for disagreement rows (summary still prints to stdout)"
 msgstr ""
 
@@ -989,19 +1005,21 @@ msgstr ""
 msgid "Optional data dir to infer class names from train/"
 msgstr ""
 
-#: mb/cli/parsing/export.py:36
-msgid "Expected input image size (defaults to pipeline)"
+#: mb/cli/parsing/export.py:40
+msgid ""
+"Expected input image size (default: the architecture's native size for fixed-resolution backbones such as siglip2_*, "
+"else data.image_size)"
 msgstr ""
 
-#: mb/cli/parsing/export.py:37
+#: mb/cli/parsing/export.py:44
 msgid "Optional snapshot JSON path"
 msgstr ""
 
-#: mb/cli/parsing/export.py:41
+#: mb/cli/parsing/export.py:48
 msgid "Do not emit model_architecture.py stub"
 msgstr ""
 
-#: mb/cli/parsing/export.py:43
+#: mb/cli/parsing/export.py:50
 msgid "Optional run ID to include in manifest"
 msgstr ""
 
@@ -1079,17 +1097,19 @@ msgstr ""
 msgid "Number of output classes (required for PyTorch -> ONNX conversion)"
 msgstr ""
 
-#: mb/cli/parsing/model_convert.py:57
-msgid "Input image size (default: 224, used for ONNX conversion)"
+#: mb/cli/parsing/model_convert.py:58
+msgid ""
+"Input image size for ONNX conversion (default: the architecture's native size for fixed-resolution backbones such as "
+"siglip2_*, else 224)"
 msgstr ""
 
-#: mb/cli/parsing/model_convert.py:63
+#: mb/cli/parsing/model_convert.py:66
 msgid ""
 "Class names in output-index order, recorded in the ONNX file's metadata so consumers do not have to be told the label"
 " order separately"
 msgstr ""
 
-#: mb/cli/parsing/model_convert.py:72
+#: mb/cli/parsing/model_convert.py:75
 msgid ""
 "Also write quantized ONNX variants alongside the output (e.g. --quantize fp16 int8). Smaller and faster at some cost "
 "in accuracy — score them before deploying."
@@ -1175,129 +1195,167 @@ msgstr ""
 msgid "Run directories or wildcard patterns"
 msgstr ""
 
-#: mb/cli/parsing/train.py:17
+#: mb/cli/parsing/train.py:24
 msgid "Train a model"
 msgstr ""
 
-#: mb/cli/parsing/train.py:19
+#: mb/cli/parsing/train.py:26
 msgid ""
 "Train a machine learning model using the specified framework and architecture. Supports transfer learning with "
 "frozen/unfrozen training phases."
 msgstr ""
 
-#: mb/cli/parsing/train.py:27
+#: mb/cli/parsing/train.py:34
 msgid "Model type (default: model.default_type from config, else image_classification)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:32
+#: mb/cli/parsing/train.py:39
 msgid "Framework to use (default: from config)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:37
+#: mb/cli/parsing/train.py:44
 msgid ""
 "Model architecture (e.g., resnet34). For --model-type image_generation_lora, this instead names the base image-"
 "generation model to fine-tune (a local path or hub id, e.g. a Stable Diffusion checkpoint)."
 msgstr ""
 
-#: mb/cli/parsing/train.py:46
+#: mb/cli/parsing/train.py:53
 msgid ""
 "Data directory (default: from config). For --model-type text_classification, the directory holding dataset.tsv "
 "(default: text_classification.data_dir)."
 msgstr ""
 
-#: mb/cli/parsing/train.py:54
+#: mb/cli/parsing/train.py:61
 msgid ""
 "Output directory for models (default: from config). For --model-type text_classification, the parent of the run "
 "directory (default: text_classification.runs_dir)."
 msgstr ""
 
-#: mb/cli/parsing/train.py:62
+#: mb/cli/parsing/train.py:69
 msgid "Number of frozen training epochs (default: from config)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:67
+#: mb/cli/parsing/train.py:74
 msgid "Number of unfrozen training epochs (default: from config)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:72
+#: mb/cli/parsing/train.py:79
 msgid "Learning rate for frozen phase (default: from config)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:77
+#: mb/cli/parsing/train.py:84
 msgid "Maximum learning rate for unfrozen phase (default: from config)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:82
+#: mb/cli/parsing/train.py:89
 msgid "Minimum learning rate for unfrozen phase (default: from config)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:88
+#: mb/cli/parsing/train.py:95
 msgid ""
 "Batch size (default: from config or auto-detect). For --model-type text_classification, overrides "
 "text_classification.optim.batch_size."
 msgstr ""
 
-#: mb/cli/parsing/train.py:96
+#: mb/cli/parsing/train.py:103
 msgid ""
 "Image size (default: 224). For --model-type image_generation_lora, this is the training resolution instead (default: "
 "512)."
 msgstr ""
 
-#: mb/cli/parsing/train.py:103
+#: mb/cli/parsing/train.py:110
 msgid "Number of data loading workers (default: from config)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:109
+#: mb/cli/parsing/train.py:116
 msgid ""
 "Whether an image carries one class or several (image_classification only; default: from config, which ships as "
 "single_label). multi_label reads label_schema.json and labels.jsonl beside the dataset and trains independent per-"
 "label sigmoids. PyTorch only."
 msgstr ""
 
-#: mb/cli/parsing/train.py:119
+#: mb/cli/parsing/train.py:126
 msgid ""
 "Train at --image-size even when the architecture expects a different one. Only affects backbones with a fixed input "
 "resolution (e.g. siglip2_*), where a mismatch means the pretrained position embeddings no longer line up."
 msgstr ""
 
-#: mb/cli/parsing/train.py:128
+#: mb/cli/parsing/train.py:135
 msgid ""
 "Compensate an imbalanced training set by weighting the training loss (image_classification only; default: from "
 "config). Validation loss stays unweighted so it remains comparable across settings."
 msgstr ""
 
-#: mb/cli/parsing/train.py:137
+#: mb/cli/parsing/train.py:144
 msgid "Ceiling on any single class weight (--class-weighting inverse_frequency only; default: from config)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:145
+#: mb/cli/parsing/train.py:151
+msgid "Optimizer (PyTorch image_classification only; default: from config, adam)"
+msgstr ""
+
+#: mb/cli/parsing/train.py:157
+msgid ""
+"Weight decay, not applied to biases or normalization scales (PyTorch image_classification only; default: from config,"
+" 0)"
+msgstr ""
+
+#: mb/cli/parsing/train.py:165
+msgid ""
+"Layer-wise learning-rate decay in (0, 1] for the fine-tuning phase; 1 disables. Affects plain transformer encoders "
+"such as siglip2_* and vit_* only (default: from config, 1)"
+msgstr ""
+
+#: mb/cli/parsing/train.py:174
+msgid ""
+"Batches per optimizer step; the effective batch size is --batch-size times this (PyTorch image_classification only; "
+"default: from config, 1)"
+msgstr ""
+
+#: mb/cli/parsing/train.py:182
+msgid ""
+"Autocast precision (PyTorch image_classification only; default: from config, none). fp16 needs CUDA; bf16 needs a GPU"
+" that supports it."
+msgstr ""
+
+#: mb/cli/parsing/train.py:191
+msgid "Recompute activations during the backward pass to reduce memory (Hugging Face backbones only)"
+msgstr ""
+
+#: mb/cli/parsing/train.py:200
+msgid ""
+"Use the best-validating epoch's weights as the final model instead of the last epoch's (PyTorch image_classification "
+"only)"
+msgstr ""
+
+#: mb/cli/parsing/train.py:208
 msgid ""
 "Random seed. Consumed by --model-type image_generation_lora (reproducible LoRA weight init and noise sampling) and "
 "text_classification (overrides text_classification.seed)."
 msgstr ""
 
-#: mb/cli/parsing/train.py:153
+#: mb/cli/parsing/train.py:216
 msgid "LoRA adapter rank (--model-type image_generation_lora only; default: 16)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:159
+#: mb/cli/parsing/train.py:222
 msgid "LoRA adapter alpha scaling (--model-type image_generation_lora only; default: same as --lora-rank)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:167
+#: mb/cli/parsing/train.py:230
 msgid ""
 "Learning rate for the LoRA adapter parameters (--model-type image_generation_lora; default: 1e-4), or "
 "text_classification.optim.lr (--model-type text_classification). Unrelated to --frozen-lr/--unfrozen-lr-* "
 "(image_classification only)."
 msgstr ""
 
-#: mb/cli/parsing/train.py:177
+#: mb/cli/parsing/train.py:240
 msgid ""
 "Total optimizer steps to train (--model-type image_generation_lora only; default: 1000). LoRA training here is step-"
 "based, not epoch-based."
 msgstr ""
 
-#: mb/cli/parsing/train.py:186
+#: mb/cli/parsing/train.py:249
 msgid ""
 "--model-type image_generation_lora only: the base model's architecture (different architectures load different "
 "components and LoRA target layers). Auto-detected from a local checkpoint's model_index.json when omitted; required "
@@ -1306,31 +1364,31 @@ msgid ""
 "stable_diffusion_3, and z_image_turbo are recognized but not yet supported."
 msgstr ""
 
-#: mb/cli/parsing/train.py:200
+#: mb/cli/parsing/train.py:263
 msgid "--model-type text_classification only: model family (default: text_classification.backend)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:209
+#: mb/cli/parsing/train.py:272
 msgid ""
 "--model-type text_classification only: Hugging Face id or local path of the model within the family (default: "
 "text_classification.model_id, else the backend's default)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:219
+#: mb/cli/parsing/train.py:282
 msgid ""
 "--model-type text_classification only: maximum training epochs (default: text_classification.optim.epochs, else the "
 "backend's default)"
 msgstr ""
 
-#: mb/cli/parsing/train.py:226
+#: mb/cli/parsing/train.py:289
 msgid "Path to checkpoint to resume training from"
 msgstr ""
 
-#: mb/cli/parsing/train.py:236
+#: mb/cli/parsing/train.py:299
 msgid "Skip updating the unified snapshot with training data"
 msgstr ""
 
-#: mb/cli/parsing/train.py:243
+#: mb/cli/parsing/train.py:306
 msgid "Load TrainingRunArgs from JSON (see mb.training.run_args); other train flags are ignored"
 msgstr ""
 
@@ -1414,39 +1472,39 @@ msgstr ""
 msgid "Failed to convert Keras model to ONNX: {e}"
 msgstr ""
 
-#: mb/conversion/converters.py:502
+#: mb/conversion/converters.py:503
 msgid "Input model file not found: {input_path}"
 msgstr ""
 
-#: mb/conversion/converters.py:511
+#: mb/conversion/converters.py:512
 msgid "Could not detect framework for {input_path}"
 msgstr ""
 
-#: mb/conversion/converters.py:515
+#: mb/conversion/converters.py:516
 msgid "Detected source framework: {source_framework}"
 msgstr ""
 
-#: mb/conversion/converters.py:520
+#: mb/conversion/converters.py:521
 msgid "Unsupported target format: {target_format}"
 msgstr ""
 
-#: mb/conversion/converters.py:521
+#: mb/conversion/converters.py:522
 msgid "Supported formats: onnx, safetensors"
 msgstr ""
 
-#: mb/conversion/converters.py:529
+#: mb/conversion/converters.py:530
 msgid "Architecture and num_classes are required for PyTorch -> ONNX conversion"
 msgstr ""
 
-#: mb/conversion/converters.py:549
+#: mb/conversion/converters.py:554
 msgid "Keras -> SafeTensors conversion not supported"
 msgstr ""
 
-#: mb/conversion/converters.py:550
+#: mb/conversion/converters.py:555
 msgid "SafeTensors is primarily for PyTorch models"
 msgstr ""
 
-#: mb/conversion/converters.py:556
+#: mb/conversion/converters.py:561
 msgid "Unsupported source framework: {source_framework}"
 msgstr ""
 
@@ -1474,433 +1532,425 @@ msgstr ""
 msgid "Wrote %s variant: %s (%.1f MB)"
 msgstr ""
 
-#: mb/data/convert.py:136
+#: mb/data/convert.py:139
 msgid "Raw data path is not a directory: {raw_data_dir}"
 msgstr ""
 
-#: mb/data/convert.py:148
+#: mb/data/convert.py:151
 msgid "Cannot write to raw data directory {raw_data_dir}: {e}"
 msgstr ""
 
-#: mb/data/convert.py:203
+#: mb/data/convert.py:206
 msgid "Permission denied accessing {class_dir}: {e}"
 msgstr ""
 
-#: mb/data/convert.py:206
+#: mb/data/convert.py:209
 msgid "Error scanning {class_dir}: {e}"
 msgstr ""
 
-#: mb/data/convert.py:216 mb/data/convert.py:280 mb/data/gather.py:640 mb/data/upscale.py:113
+#: mb/data/convert.py:221 mb/data/convert.py:287 mb/data/gather.py:640 mb/data/upscale.py:113
 msgid "Source file does not exist: {source_path}"
 msgstr ""
 
-#: mb/data/convert.py:220 mb/data/gather.py:644
+#: mb/data/convert.py:225 mb/data/gather.py:644
 msgid "Source path is not a file: {source_path}"
 msgstr ""
 
-#: mb/data/convert.py:248 mb/data/gather.py:661
+#: mb/data/convert.py:253 mb/data/gather.py:661
 msgid "Failed to save converted image: {target_path}"
 msgstr ""
 
-#: mb/data/convert.py:255 mb/data/gather.py:668 mb/data/upscale.py:195
+#: mb/data/convert.py:260 mb/data/gather.py:668 mb/data/upscale.py:195
 msgid "Cannot identify image format: {source_path}"
 msgstr ""
 
-#: mb/data/convert.py:262 mb/data/convert.py:325
+#: mb/data/convert.py:267 mb/data/convert.py:332
 msgid "Image too large (decompression bomb protection): {source_path}"
 msgstr ""
 
-#: mb/data/convert.py:264 mb/data/convert.py:327
+#: mb/data/convert.py:269 mb/data/convert.py:334
 msgid "  Error: {error_msg}"
 msgstr ""
 
-#: mb/data/convert.py:265
+#: mb/data/convert.py:270
 msgid "  Consider increasing Image.MAX_IMAGE_PIXELS or skipping this file"
 msgstr ""
 
-#: mb/data/convert.py:269 mb/data/gather.py:671
+#: mb/data/convert.py:274 mb/data/gather.py:671
 msgid "OS error converting {source_path}: {e}"
 msgstr ""
 
-#: mb/data/convert.py:273 mb/data/gather.py:674
+#: mb/data/convert.py:278 mb/data/gather.py:674
 msgid "Error converting {source_path}: {e}"
 msgstr ""
 
-#: mb/data/convert.py:308
+#: mb/data/convert.py:315
 msgid "Failed to process file: {target_path}"
 msgstr ""
 
-#: mb/data/convert.py:316 mb/data/gather.py:703
+#: mb/data/convert.py:323 mb/data/gather.py:703
 msgid "Permission error copying {source_path}: {e}"
 msgstr ""
 
-#: mb/data/convert.py:330 mb/data/gather.py:708
+#: mb/data/convert.py:337 mb/data/gather.py:708
 msgid "OS error copying {source_path}: {e}"
 msgstr ""
 
-#: mb/data/convert.py:336 mb/data/gather.py:714
+#: mb/data/convert.py:343 mb/data/gather.py:714
 msgid "Unexpected error copying {source_path}: {e}"
 msgstr ""
 
-#: mb/data/convert.py:531
+#: mb/data/convert.py:539
 msgid "Could not extract a frame from video (install imageio + imageio-ffmpeg?): {source_path}"
 msgstr ""
 
-#: mb/data/convert.py:541
+#: mb/data/convert.py:549
 msgid "Could not extract a frame from GIF: {source_path}"
 msgstr ""
 
-#: mb/data/convert.py:560
+#: mb/data/convert.py:569
 msgid "Could not copy review JPEG {review_path}: {e}"
 msgstr ""
 
-#: mb/data/convert.py:571
+#: mb/data/convert.py:580
 msgid "CONVERSION SUMMARY"
 msgstr ""
 
-#: mb/data/convert.py:573 mb/data/dataset.py:1020 mb/data/deduplicate.py:853 mb/data/deduplicate.py:907
+#: mb/data/convert.py:582 mb/data/dataset.py:1030 mb/data/deduplicate.py:853 mb/data/deduplicate.py:907
 msgid "Raw data directory: {raw_data_dir}"
 msgstr ""
 
-#: mb/data/convert.py:576
+#: mb/data/convert.py:585
 msgid "Total files found: {total_files_found}"
 msgstr ""
 
-#: mb/data/convert.py:580
+#: mb/data/convert.py:589
 msgid "Files converted to JPEG: {files_converted}"
 msgstr ""
 
-#: mb/data/convert.py:582
+#: mb/data/convert.py:591
 msgid "JPEG files copied: {files_copied}"
 msgstr ""
 
-#: mb/data/convert.py:586
+#: mb/data/convert.py:595
 msgid "Random frames from video/GIF (JPEG): {files_visual_extracted}"
 msgstr ""
 
-#: mb/data/convert.py:590
-msgid "Files skipped (errors): {files_skipped}"
+#: mb/data/convert.py:599
+msgid "Files skipped (already converted): {files_skipped}"
 msgstr ""
 
-#: mb/data/convert.py:594 mb/data/gather.py:1069 mb/data/upscale.py:306
-msgid ""
-"\n"
-"ERRORS ENCOUNTERED:"
+#: mb/data/convert.py:601
+msgid "Files failed: {files_failed}"
 msgstr ""
 
-#: mb/data/convert.py:599 mb/data/gather.py:1073
+#: mb/data/convert.py:604 mb/data/gather.py:1070 mb/data/upscale.py:306
+msgid "ERRORS ENCOUNTERED:"
+msgstr ""
+
+#: mb/data/convert.py:609 mb/data/gather.py:1074
 msgid "  {error_type}: {n_errors} errors"
 msgstr ""
 
-#: mb/data/convert.py:604 mb/data/gather.py:1078 mb/data/upscale.py:316
+#: mb/data/convert.py:614 mb/data/gather.py:1079 mb/data/upscale.py:316
 msgid "    ... and {n_more} more"
 msgstr ""
 
-#: mb/data/convert.py:609
+#: mb/data/convert.py:619
 msgid "Legacy hash-named JPEGs renamed to plain stem.jpg: {files_promoted_to_plain}"
 msgstr ""
 
-#: mb/data/convert.py:618
-msgid ""
-"\n"
-"Total files processed: {total_processed}"
+#: mb/data/convert.py:628
+msgid "Total files processed: {total_processed}"
 msgstr ""
 
-#: mb/data/convert.py:659
+#: mb/data/convert.py:669
 msgid "No unified snapshot found for run_id %r under %s (expected snapshot_%s.json)."
 msgstr ""
 
-#: mb/data/convert.py:668
+#: mb/data/convert.py:678
 msgid "Loaded unified snapshot for run_id %s — will update the same snapshot file"
 msgstr ""
 
-#: mb/data/convert.py:680
+#: mb/data/convert.py:690
 msgid ""
 "Insufficient disk space for convert (heuristic). Free space or use skip_space_check / --skip-space-check if you "
 "accept the risk."
 msgstr ""
 
-#: mb/data/convert.py:691
+#: mb/data/convert.py:701
 msgid "Creating new unified snapshot with run_id: {run_id}"
 msgstr ""
 
-#: mb/data/convert.py:714 mb/data/find_jpeg_extension_mismatches.py:393
+#: mb/data/convert.py:724 mb/data/find_jpeg_extension_mismatches.py:393
 msgid "No class directories found under %s"
 msgstr ""
 
-#: mb/data/convert.py:724
+#: mb/data/convert.py:734
 msgid "Class directory does not exist: {class_dir}"
 msgstr ""
 
-#: mb/data/convert.py:736
+#: mb/data/convert.py:746
 msgid "No image files found in {class_name}"
 msgstr ""
 
-#: mb/data/convert.py:758
+#: mb/data/convert.py:768
 msgid "No image files found in any class directory"
 msgstr ""
 
-#: mb/data/convert.py:770
+#: mb/data/convert.py:780
 msgid "Run ID for this pipeline: {run_id}"
 msgstr ""
 
-#: mb/data/convert.py:772
+#: mb/data/convert.py:782
 msgid "Subsequent jobs should use this run ID to update the same snapshot file"
 msgstr ""
 
-#: mb/data/dataset.py:287
+#: mb/data/dataset.py:291
 msgid "No class directories found under %s (check data.class_names / data.class_qualifying_subdir)"
 msgstr ""
 
-#: mb/data/dataset.py:291
+#: mb/data/dataset.py:295
 msgid "Class folders for dataset creation: %s"
 msgstr ""
 
-#: mb/data/dataset.py:322
+#: mb/data/dataset.py:332
 msgid "Raw data directory for class '{class_name}' does not exist: {raw_class_dir}"
 msgstr ""
 
-#: mb/data/dataset.py:332
+#: mb/data/dataset.py:342
 msgid "No image source directory for class '%s' (expected layout under %s); skipping"
 msgstr ""
 
-#: mb/data/dataset.py:359
+#: mb/data/dataset.py:369
 msgid "Failed to calculate hash for {image_file}, skipping"
 msgstr ""
 
-#: mb/data/dataset.py:458
+#: mb/data/dataset.py:468
 msgid "Image %s in class '%s' is %s, moving to review directory"
 msgstr ""
 
-#: mb/data/dataset.py:584
+#: mb/data/dataset.py:594
 msgid "Limiting each class to {target_count} images (max_train_per_class)"
 msgstr ""
 
-#: mb/data/dataset.py:592
+#: mb/data/dataset.py:602
 msgid "Balancing training set to smallest class size: {target_count} images per class"
 msgstr ""
 
-#: mb/data/dataset.py:601
+#: mb/data/dataset.py:611
 msgid "Cannot balance: no images found in any class"
 msgstr ""
 
-#: mb/data/dataset.py:641
+#: mb/data/dataset.py:651
 msgid "Class '{class_name}' has only {current_count} images, cannot reach target of {target_count}"
 msgstr ""
 
-#: mb/data/dataset.py:656
+#: mb/data/dataset.py:666
 msgid "Balancing complete: removed {total_removed} images total"
 msgstr ""
 
-#: mb/data/dataset.py:658
+#: mb/data/dataset.py:668
 msgid "Final balanced training set distribution:"
 msgstr ""
 
-#: mb/data/dataset.py:665
+#: mb/data/dataset.py:675
 msgid "  {class_name}: {final_count} images"
 msgstr ""
 
-#: mb/data/dataset.py:668
+#: mb/data/dataset.py:678
 msgid "No balancing needed - all classes already balanced"
 msgstr ""
 
-#: mb/data/dataset.py:781
+#: mb/data/dataset.py:791
 msgid "Creating test dataset (dataset_weighted: anchor=%s, small_class_threshold=%s, n_total=%s, mean_class_size=%s)..."
 msgstr ""
 
-#: mb/data/dataset.py:790
+#: mb/data/dataset.py:800
 msgid "dataset_weighted: no training images found; skipping test split"
 msgstr ""
 
-#: mb/data/dataset.py:797
+#: mb/data/dataset.py:807
 msgid "Train directory for class '%s' does not exist"
 msgstr ""
 
-#: mb/data/dataset.py:824
+#: mb/data/dataset.py:834
 msgid "Not enough images in class '%s': %s available, %s needed"
 msgstr ""
 
-#: mb/data/dataset.py:842
+#: mb/data/dataset.py:852
 msgid "Moved %s images to test set for class '%s'"
 msgstr ""
 
-#: mb/data/dataset.py:848
+#: mb/data/dataset.py:858
 msgid "Creating test dataset (fixed: %s items per class)..."
 msgstr ""
 
-#: mb/data/dataset.py:857
+#: mb/data/dataset.py:867
 msgid "Train directory for class '{class_name}' does not exist"
 msgstr ""
 
-#: mb/data/dataset.py:872
+#: mb/data/dataset.py:882
 msgid "Not enough images in class '{class_name}': {n_train_images} available, {anchor} needed"
 msgstr ""
 
-#: mb/data/dataset.py:895
+#: mb/data/dataset.py:905
 msgid "Moved {n_selected_images} images to test set for class '{class_name}'"
 msgstr ""
 
-#: mb/data/dataset.py:918
+#: mb/data/dataset.py:928
 msgid "Unified snapshot updated with dataset creation data (run_id: {run_id})"
 msgstr ""
 
-#: mb/data/dataset.py:944
+#: mb/data/dataset.py:954
 msgid "DATASET CREATION SUMMARY"
 msgstr ""
 
-#: mb/data/dataset.py:947
-msgid ""
-"\n"
-"RAW DATA STATISTICS:"
-msgstr ""
-
-#: mb/data/dataset.py:950
-msgid "  {class_name}: {count} files found"
-msgstr ""
-
-#: mb/data/dataset.py:952
-msgid ""
-"\n"
-"PROCESSING STATISTICS:"
+#: mb/data/dataset.py:957
+msgid "RAW DATA STATISTICS:"
 msgstr ""
 
 #: mb/data/dataset.py:960
+msgid "  {class_name}: {count} files found"
+msgstr ""
+
+#: mb/data/dataset.py:962
+msgid "PROCESSING STATISTICS:"
+msgstr ""
+
+#: mb/data/dataset.py:970
 msgid ""
 "  {class_name}: {copied} copied, {corrupted} corrupted removed, {invalid_size} invalid file size + {invalid_dims} "
 "invalid dimensions moved to review"
 msgstr ""
 
-#: mb/data/dataset.py:972
-msgid ""
-"\n"
-"TEST SET CREATION:"
+#: mb/data/dataset.py:982
+msgid "TEST SET CREATION:"
 msgstr ""
 
-#: mb/data/dataset.py:977
+#: mb/data/dataset.py:987
 msgid "  {class_name}: {moved} files moved to test set"
 msgstr ""
 
-#: mb/data/dataset.py:980
-msgid ""
-"\n"
-"FINAL DATASET COUNTS:"
+#: mb/data/dataset.py:990
+msgid "FINAL DATASET COUNTS:"
 msgstr ""
 
-#: mb/data/dataset.py:981
+#: mb/data/dataset.py:991
 msgid "Training set:"
 msgstr ""
 
-#: mb/data/dataset.py:984 mb/data/dataset.py:989
+#: mb/data/dataset.py:994 mb/data/dataset.py:999
 msgid "  {class_name}: {count} files"
 msgstr ""
 
-#: mb/data/dataset.py:986
+#: mb/data/dataset.py:996
 msgid "Test set:"
 msgstr ""
 
-#: mb/data/dataset.py:994
-msgid ""
-"\n"
-"TOTALS:"
+#: mb/data/dataset.py:1004
+msgid "TOTALS:"
 msgstr ""
 
-#: mb/data/dataset.py:995
+#: mb/data/dataset.py:1005
 msgid "  Training set: {total_train} files"
 msgstr ""
 
-#: mb/data/dataset.py:996
+#: mb/data/dataset.py:1006
 msgid "  Test set: {total_test} files"
 msgstr ""
 
-#: mb/data/dataset.py:997
+#: mb/data/dataset.py:1007
 msgid "  Combined: {total} files"
 msgstr ""
 
-#: mb/data/dataset.py:999
-msgid ""
-"\n"
-"Directories created:"
+#: mb/data/dataset.py:1009
+msgid "Directories created:"
 msgstr ""
 
-#: mb/data/dataset.py:1000
+#: mb/data/dataset.py:1010
 msgid "  Training: {train_dir}"
 msgstr ""
 
-#: mb/data/dataset.py:1001
+#: mb/data/dataset.py:1011
 msgid "  Test: {test_dir}"
 msgstr ""
 
-#: mb/data/dataset.py:1021
+#: mb/data/dataset.py:1031
 msgid "Output data directory: {data_dir}"
 msgstr ""
 
-#: mb/data/dataset.py:1023
+#: mb/data/dataset.py:1033
 msgid "Test split: mode=%s, anchor (test_per_class)=%s"
 msgstr ""
 
-#: mb/data/dataset.py:1034 mb/data/deduplicate.py:919
+#: mb/data/dataset.py:1044 mb/data/deduplicate.py:919
 msgid "Raw data directory does not exist: {raw_data_dir}"
 msgstr ""
 
-#: mb/data/dataset.py:1051
+#: mb/data/dataset.py:1061
 msgid "Loaded unified snapshot with run_id: {run_id}"
 msgstr ""
 
-#: mb/data/dataset.py:1057
+#: mb/data/dataset.py:1069
+msgid "Cleared earlier dataset and training data from {n} snapshot record(s)"
+msgstr ""
+
+#: mb/data/dataset.py:1071
 msgid "No unified snapshot found! Run ``mb data convert`` (or equivalent) first to create a snapshot."
 msgstr ""
 
-#: mb/data/dataset.py:1058
+#: mb/data/dataset.py:1072
 msgid "Or provide a valid --run-id if the snapshot exists elsewhere."
 msgstr ""
 
-#: mb/data/dataset.py:1072
+#: mb/data/dataset.py:1086
 msgid ""
 "Insufficient disk space on the output data directory (heuristic). Free space or pass skip_space_check / --skip-space-"
 "check if you accept the risk."
 msgstr ""
 
-#: mb/data/dataset.py:1130
+#: mb/data/dataset.py:1144
 msgid "Source and target directories are on the same drive."
 msgstr ""
 
-#: mb/data/dataset.py:1132
+#: mb/data/dataset.py:1146
 msgid "The script will use copy operations (not move) to preserve source files."
 msgstr ""
 
-#: mb/data/dataset.py:1151
+#: mb/data/dataset.py:1165
 msgid "Source drive {drive} is the system drive. Proceeding without confirmation."
 msgstr ""
 
-#: mb/data/dataset.py:1161
+#: mb/data/dataset.py:1175
 msgid "NOTE: Source drive {src} is different from system drive {sys}."
 msgstr ""
 
-#: mb/data/dataset.py:1167
+#: mb/data/dataset.py:1181
 msgid "This may indicate an external drive that failed detection. Consider whether to proceed."
 msgstr ""
 
-#: mb/data/dataset.py:1173
+#: mb/data/dataset.py:1187
 msgid "NOTE: Unable to determine system drive. If this is not your main system drive,"
 msgstr ""
 
-#: mb/data/dataset.py:1178
+#: mb/data/dataset.py:1192
 msgid "it may indicate an external drive that failed detection. Consider whether to proceed."
 msgstr ""
 
-#: mb/data/dataset.py:1183
+#: mb/data/dataset.py:1197
 msgid "NOTE: If this is not your main system drive, it may indicate an external drive"
 msgstr ""
 
-#: mb/data/dataset.py:1185
+#: mb/data/dataset.py:1199
 msgid "that failed detection. Consider whether to proceed."
 msgstr ""
 
-#: mb/data/dataset.py:1187
+#: mb/data/dataset.py:1201
 msgid "Continue with same-drive operation? (y/N): "
 msgstr ""
 
-#: mb/data/dataset.py:1189
+#: mb/data/dataset.py:1203
 msgid "Operation cancelled by user."
 msgstr ""
 
@@ -1920,20 +1970,20 @@ msgstr ""
 msgid "Error calculating file hash for {image_path}: {e}"
 msgstr ""
 
-#: mb/data/deduplicate.py:424 mb/data/gather.py:843
+#: mb/data/deduplicate.py:424 mb/data/gather.py:844
 msgid "Error calculating PIL hash for {image_path}: {e}"
 msgstr ""
 
-#: mb/data/deduplicate.py:442 mb/data/deduplicate.py:479 mb/data/deduplicate.py:558 mb/data/gather.py:860
-#: mb/data/gather.py:897
+#: mb/data/deduplicate.py:442 mb/data/deduplicate.py:479 mb/data/deduplicate.py:558 mb/data/gather.py:861
+#: mb/data/gather.py:898
 msgid "Directory does not exist: {directory}"
 msgstr ""
 
-#: mb/data/deduplicate.py:530 mb/data/gather.py:951
+#: mb/data/deduplicate.py:530 mb/data/gather.py:952
 msgid "Error removing duplicate {file_path}: {e}"
 msgstr ""
 
-#: mb/data/deduplicate.py:537 mb/data/gather.py:957
+#: mb/data/deduplicate.py:537 mb/data/gather.py:958
 msgid "Removed {removed_count} duplicate files from {directory}"
 msgstr ""
 
@@ -1961,7 +2011,7 @@ msgstr ""
 msgid "Updated snapshot with deduplication results: %s"
 msgstr ""
 
-#: mb/data/deduplicate.py:723 mb/data/gather.py:982
+#: mb/data/deduplicate.py:723 mb/data/gather.py:983
 msgid "STARTING DEDUPLICATION PROCESS"
 msgstr ""
 
@@ -1971,9 +2021,7 @@ msgstr ""
 
 #: mb/data/deduplicate.py:748
 msgid ""
-"\n"
-"List-only mode: still removes tiny images and duplicates *within* each CONVERTED folder; only *cross-class* duplicate"
-" groups are kept for review."
+"List-only mode: still removes tiny images and duplicates *within* each CONVERTED folder; only *cross-class* duplicate groups are kept for review."
 msgstr ""
 
 #: mb/data/deduplicate.py:790
@@ -1984,7 +2032,7 @@ msgstr ""
 msgid "Found {n_all_duplicates} duplicate groups across all directories"
 msgstr ""
 
-#: mb/data/deduplicate.py:845 mb/data/gather.py:1010
+#: mb/data/deduplicate.py:845 mb/data/gather.py:1011
 msgid "DEDUPLICATION PROCESS COMPLETED"
 msgstr ""
 
@@ -2164,137 +2212,119 @@ msgstr ""
 msgid "Reached target limit of {target_count} files. Stopping processing."
 msgstr ""
 
-#: mb/data/gather.py:814
+#: mb/data/gather.py:815
 msgid "Error calculating hash for {image_path}: {e}"
 msgstr ""
 
-#: mb/data/gather.py:916
+#: mb/data/gather.py:917
 msgid "Found {n_duplicates} duplicate groups across all directories"
 msgstr ""
 
-#: mb/data/gather.py:986
+#: mb/data/gather.py:987
 msgid "No class/staging directories found for deduplication"
 msgstr ""
 
-#: mb/data/gather.py:1016
+#: mb/data/gather.py:1017
 msgid "OPERATION SUMMARY"
 msgstr ""
 
-#: mb/data/gather.py:1018 mb/data/gather.py:1137
+#: mb/data/gather.py:1019 mb/data/gather.py:1138
 msgid "Run ID: {run_id}"
 msgstr ""
 
-#: mb/data/gather.py:1021 mb/data/gather.py:1129
+#: mb/data/gather.py:1022 mb/data/gather.py:1130
 msgid "Run-specific target directory: {run_target_dir}"
 msgstr ""
 
-#: mb/data/gather.py:1026 mb/data/gather.py:1134
+#: mb/data/gather.py:1027 mb/data/gather.py:1135
 msgid "Rejected directory (flat): {rejected_dir}"
 msgstr ""
 
-#: mb/data/gather.py:1031
-msgid ""
-"\n"
-"Total unprocessed files found: {total_files_found}"
+#: mb/data/gather.py:1032
+msgid "Total unprocessed files found: {total_files_found}"
 msgstr ""
 
-#: mb/data/gather.py:1035
+#: mb/data/gather.py:1036
 msgid "Already-processed files (excluded): {already_processed_count}"
 msgstr ""
 
-#: mb/data/gather.py:1039
+#: mb/data/gather.py:1040
 msgid "Files processed this run: {files_processed}"
 msgstr ""
 
-#: mb/data/gather.py:1043
+#: mb/data/gather.py:1044
 msgid "Files successfully copied this run: {files_copied}"
 msgstr ""
 
-#: mb/data/gather.py:1047
+#: mb/data/gather.py:1048
 msgid "Files skipped (already existed): {n_skipped_files}"
 msgstr ""
 
-#: mb/data/gather.py:1054
-msgid ""
-"\n"
-"Total files in target directory (all runs): {total_in_target}"
+#: mb/data/gather.py:1055
+msgid "Total files in target directory (all runs): {total_in_target}"
 msgstr ""
 
-#: mb/data/gather.py:1056 mb/data/gather.py:1087 mb/data/gather.py:1136
+#: mb/data/gather.py:1057 mb/data/gather.py:1088 mb/data/gather.py:1137
 msgid "Target limit: {target_count}"
 msgstr ""
 
-#: mb/data/gather.py:1057
+#: mb/data/gather.py:1058
 msgid "Remaining capacity: {max}"
 msgstr ""
 
-#: mb/data/gather.py:1061
-msgid ""
-"\n"
-"Duplicates removed: {duplicates_removed}"
-msgstr ""
-
-#: mb/data/gather.py:1065
+#: mb/data/gather.py:1066
 msgid "Duplicate groups found: {duplicates_found}"
 msgstr ""
 
-#: mb/data/gather.py:1083
-msgid ""
-"\n"
-"Skipped files (already existed): {n_skipped_files}"
+#: mb/data/gather.py:1084
+msgid "Skipped files (already existed): {n_skipped_files}"
 msgstr ""
 
-#: mb/data/gather.py:1086
-msgid ""
-"\n"
-"Target directory: {target_dir}"
-msgstr ""
-
-#: mb/data/gather.py:1090
+#: mb/data/gather.py:1091
 msgid "Files copied this run: {files_copied}"
 msgstr ""
 
-#: mb/data/gather.py:1096
+#: mb/data/gather.py:1097
 msgid "Target limit reached! Total: {total_in_target}/{target_count}"
 msgstr ""
 
-#: mb/data/gather.py:1101
+#: mb/data/gather.py:1102
 msgid "Target limit not yet reached. Current: {total_in_target}/{target_count}"
 msgstr ""
 
-#: mb/data/gather.py:1106
+#: mb/data/gather.py:1107
 msgid "Added {files_copied} files this run."
 msgstr ""
 
-#: mb/data/gather.py:1119
+#: mb/data/gather.py:1120
 msgid "Source directory: {source_dir}"
 msgstr ""
 
-#: mb/data/gather.py:1120
+#: mb/data/gather.py:1121
 msgid "Valid subdirectories: {valid_subdirs}"
 msgstr ""
 
-#: mb/data/gather.py:1124
+#: mb/data/gather.py:1125
 msgid "Subdirectory weights: {subdir_weights}"
 msgstr ""
 
-#: mb/data/gather.py:1126
+#: mb/data/gather.py:1127
 msgid "Target directory: {target_dir}"
 msgstr ""
 
-#: mb/data/gather.py:1152
+#: mb/data/gather.py:1153
 msgid "No unprocessed image files found in the specified subdirectories"
 msgstr ""
 
-#: mb/data/gather.py:1156
+#: mb/data/gather.py:1157
 msgid "Target limit already reached. No action needed."
 msgstr ""
 
-#: mb/data/gather.py:1163
+#: mb/data/gather.py:1164
 msgid "No files available to process and target limit not reached"
 msgstr ""
 
-#: mb/data/gather.py:1173
+#: mb/data/gather.py:1174
 msgid "No files were selected for processing (target limit may already be reached)"
 msgstr ""
 
@@ -2387,7 +2417,8 @@ msgid "Loaded %d manifest entries from %s"
 msgstr ""
 
 #: mb/data/label_schema.py:354
-msgid "%d manifest entr%s name files that do not exist under %s; their labels are not applied. First few: %s"
+msgid ""
+"Manifest entries naming files that do not exist under %s: %d; their labels are not applied. First few: %s"
 msgstr ""
 
 #: mb/data/label_schema.py:413
@@ -2398,7 +2429,7 @@ msgstr ""
 msgid "Raw data directory does not exist: {path}"
 msgstr ""
 
-#: mb/data/lora_dataset.py:118 mb/evaluate/classification/image_compare.py:186
+#: mb/data/lora_dataset.py:118 mb/evaluate/classification/image_compare.py:202
 #: mb/evaluate/classification/image_metrics.py:52 mb/evaluate/classification/image_metrics.py:163
 #: mb/evaluate/classification/image_misclassified.py:117 mb/evaluate/classification/image_multilabel_metrics.py:70
 msgid "No images found under {path}"
@@ -2633,9 +2664,7 @@ msgid "Target minimum dimension: {MIN_DIMENSION_TARGET}px"
 msgstr ""
 
 #: mb/data/upscale.py:286
-msgid ""
-"\n"
-"Total images found: {total_found}"
+msgid "Total images found: {total_found}"
 msgstr ""
 
 #: mb/data/upscale.py:287
@@ -2647,9 +2676,7 @@ msgid "Total images skipped: {total_skipped}"
 msgstr ""
 
 #: mb/data/upscale.py:290
-msgid ""
-"\n"
-"Per-category breakdown:"
+msgid "Per-category breakdown:"
 msgstr ""
 
 #: mb/data/upscale.py:299
@@ -2684,180 +2711,180 @@ msgstr ""
 msgid "Unrecognized PyTorch checkpoint layout (expected state_dict keys or model_state_dict)."
 msgstr ""
 
-#: mb/evaluate/compare.py:34
+#: mb/evaluate/compare.py:36
 msgid "Object detection compare is not implemented yet."
 msgstr ""
 
-#: mb/evaluate/compare.py:35
+#: mb/evaluate/compare.py:37
 msgid "Unsupported model type for compare: {t}"
 msgstr ""
 
-#: mb/evaluate/compare.py:42
+#: mb/evaluate/compare.py:44
 msgid "Model A: {path} ({fw})"
 msgstr ""
 
-#: mb/evaluate/compare.py:43
+#: mb/evaluate/compare.py:45
 msgid "Model B: {path} ({fw})"
 msgstr ""
 
-#: mb/evaluate/classification/image_multilabel_metrics.py:249 mb/evaluate/compare.py:44 mb/evaluate/metrics.py:70
+#: mb/evaluate/classification/image_multilabel_metrics.py:249 mb/evaluate/compare.py:46 mb/evaluate/metrics.py:71
 #: mb/evaluate/misclassified.py:49
 msgid "Data: {path}"
 msgstr ""
 
-#: mb/evaluate/classification/image_multilabel_metrics.py:251 mb/evaluate/compare.py:45 mb/evaluate/metrics.py:72
+#: mb/evaluate/classification/image_multilabel_metrics.py:251 mb/evaluate/compare.py:47 mb/evaluate/metrics.py:73
 msgid "Samples: {n}"
 msgstr ""
 
-#: mb/evaluate/compare.py:46
+#: mb/evaluate/compare.py:48
 msgid "Top-1 accuracy A: {acc:.2f}%"
 msgstr ""
 
-#: mb/evaluate/compare.py:47
+#: mb/evaluate/compare.py:49
 msgid "Top-1 accuracy B: {acc:.2f}%"
 msgstr ""
 
-#: mb/evaluate/compare.py:50
+#: mb/evaluate/compare.py:52
 msgid "Average loss A: {loss:.4f}"
 msgstr ""
 
-#: mb/evaluate/compare.py:52
+#: mb/evaluate/compare.py:54
 msgid "Average loss B: {loss:.4f}"
 msgstr ""
 
-#: mb/evaluate/compare.py:54
+#: mb/evaluate/compare.py:56
 msgid "Paired outcomes vs folder label (each row is one image):"
 msgstr ""
 
-#: mb/evaluate/compare.py:56
+#: mb/evaluate/compare.py:58
 msgid "  both correct: {n} ({pct:.1f}%)"
 msgstr ""
 
-#: mb/evaluate/compare.py:59
+#: mb/evaluate/compare.py:61
 msgid "  only A correct: {n} ({pct:.1f}%)"
 msgstr ""
 
-#: mb/evaluate/compare.py:64
+#: mb/evaluate/compare.py:66
 msgid "  only B correct: {n} ({pct:.1f}%)"
 msgstr ""
 
-#: mb/evaluate/compare.py:69
+#: mb/evaluate/compare.py:71
 msgid "  both wrong: {n} ({pct:.1f}%)"
 msgstr ""
 
-#: mb/evaluate/compare.py:73
+#: mb/evaluate/compare.py:75
 msgid "Prediction disagreement (A class ≠ B class): {n} ({pct:.1f}%)"
 msgstr ""
 
-#: mb/evaluate/compare.py:79
+#: mb/evaluate/compare.py:81
 msgid ""
 "Note: disagreement counts images where A and B pick different classes; when both match the folder label, that still "
 "counts as both correct above."
 msgstr ""
 
-#: mb/evaluate/compare.py:84
+#: mb/evaluate/compare.py:86
 msgid "Disagreement rows printed: {k}"
 msgstr ""
 
-#: mb/evaluate/compare.py:87
+#: mb/evaluate/compare.py:89
 msgid "(Use --max-disagreement-report to print more; counts above are for the full split.)"
 msgstr ""
 
-#: mb/evaluate/compare.py:151 mb/evaluate/compare.py:187
+#: mb/evaluate/compare.py:164 mb/evaluate/compare.py:200
 msgid "Model A file not found: {path}"
 msgstr ""
 
-#: mb/evaluate/compare.py:154 mb/evaluate/compare.py:190
+#: mb/evaluate/compare.py:167 mb/evaluate/compare.py:203
 msgid "Model B file not found: {path}"
 msgstr ""
 
-#: mb/evaluate/compare.py:164
+#: mb/evaluate/compare.py:177
 msgid "--architecture is required for PyTorch model A in dry-run validation."
 msgstr ""
 
-#: mb/evaluate/compare.py:170
+#: mb/evaluate/compare.py:183
 msgid "Model B is PyTorch: provide --architecture-b or share --architecture in dry-run."
 msgstr ""
 
-#: mb/evaluate/compare.py:174
+#: mb/evaluate/compare.py:187
 msgid "Dry-run OK: would compare models {a} and {b} on {data} (frameworks {fa}/{fb})"
 msgstr ""
 
-#: mb/evaluate/compare.py:182
+#: mb/evaluate/compare.py:195
 msgid "--max-disagreement-report must be at least 1 when provided."
 msgstr ""
 
-#: mb/evaluate/compare.py:197
+#: mb/evaluate/compare.py:210
 msgid ""
 "Compare evaluation failed for model type {mt} (subcommand {sub}). Use two checkpoints of the same framework on the "
 "same ImageFolder split; PyTorch needs --architecture (A) and optionally --architecture-b. Underlying error: {err}"
 msgstr ""
 
-#: mb/evaluate/compare.py:214
+#: mb/evaluate/compare.py:227
 msgid "Import error during compare: {err}"
 msgstr ""
 
-#: mb/evaluate/compare.py:227
+#: mb/evaluate/compare.py:240
 msgid "Wrote {n} disagreement rows to {path}"
 msgstr ""
 
-#: mb/evaluate/metrics.py:51
+#: mb/evaluate/metrics.py:52
 msgid "Object detection metrics are not implemented yet."
 msgstr ""
 
-#: mb/evaluate/metrics.py:52
+#: mb/evaluate/metrics.py:53
 msgid "Unsupported model type for metrics: {t}"
 msgstr ""
 
-#: mb/evaluate/classification/image_multilabel_metrics.py:248 mb/evaluate/metrics.py:69 mb/evaluate/misclassified.py:48
+#: mb/evaluate/classification/image_multilabel_metrics.py:248 mb/evaluate/metrics.py:70 mb/evaluate/misclassified.py:48
 msgid "Model: {path}"
 msgstr ""
 
-#: mb/evaluate/classification/image_multilabel_metrics.py:250 mb/evaluate/metrics.py:71 mb/evaluate/misclassified.py:50
+#: mb/evaluate/classification/image_multilabel_metrics.py:250 mb/evaluate/metrics.py:72 mb/evaluate/misclassified.py:50
 msgid "Framework: {fw}"
 msgstr ""
 
-#: mb/evaluate/metrics.py:73
+#: mb/evaluate/metrics.py:74
 msgid "Top-1 accuracy: {acc:.2f}%"
 msgstr ""
 
-#: mb/evaluate/classification/image_multilabel_metrics.py:256 mb/evaluate/metrics.py:76
+#: mb/evaluate/classification/image_multilabel_metrics.py:256 mb/evaluate/metrics.py:77
 msgid "Average loss: {loss:.4f}"
 msgstr ""
 
-#: mb/evaluate/metrics.py:83
+#: mb/evaluate/metrics.py:84
 msgid "Classification report:"
 msgstr ""
 
-#: mb/evaluate/metrics.py:108
+#: mb/evaluate/metrics.py:109
 msgid "Averages exclude {n} class(es) with no samples in this split."
 msgstr ""
 
-#: mb/evaluate/metrics.py:113
+#: mb/evaluate/metrics.py:114
 msgid "Per-class correct / total:"
 msgstr ""
 
-#: mb/evaluate/metrics.py:118
+#: mb/evaluate/metrics.py:119
 msgid "Confusion matrix (rows=true class, cols=predicted):"
 msgstr ""
 
-#: mb/evaluate/metrics.py:158 mb/evaluate/metrics.py:179 mb/evaluate/misclassified.py:80 mb/evaluate/misclassified.py:101
+#: mb/evaluate/metrics.py:173 mb/evaluate/metrics.py:194 mb/evaluate/misclassified.py:153 mb/evaluate/misclassified.py:174
 msgid "Model file not found: {path}"
 msgstr ""
 
-#: mb/evaluate/metrics.py:168 mb/evaluate/misclassified.py:90
+#: mb/evaluate/metrics.py:183 mb/evaluate/misclassified.py:163
 msgid "--architecture is required for PyTorch models in dry-run validation."
 msgstr ""
 
-#: mb/evaluate/metrics.py:171
+#: mb/evaluate/metrics.py:186
 msgid "Dry-run OK: would score model {model} on {data} (framework={fw})"
 msgstr ""
 
-#: mb/evaluate/metrics.py:194
+#: mb/evaluate/metrics.py:209
 msgid "Import error during evaluation: {err}"
 msgstr ""
 
-#: mb/evaluate/metrics.py:197
+#: mb/evaluate/metrics.py:212
 msgid "Evaluation failed: {err}"
 msgstr ""
 
@@ -2885,53 +2912,69 @@ msgstr ""
 msgid "(Increase --max-report to print more rows; totals above are for the full split.)"
 msgstr ""
 
-#: mb/evaluate/misclassified.py:93
+#: mb/evaluate/misclassified.py:114
+msgid "Could not load snapshot {path}; the CSV will have no original or converted paths"
+msgstr ""
+
+#: mb/evaluate/misclassified.py:122
+msgid "No snapshot found in {path}; the CSV will have no original or converted paths (pass --snapshot to choose one)"
+msgstr ""
+
+#: mb/evaluate/misclassified.py:125
+msgid "Original and converted paths from snapshot run {run_id}"
+msgstr ""
+
+#: mb/evaluate/misclassified.py:166
 msgid "Dry-run OK: would list misclassified for model {model} on {data} (framework={fw})"
 msgstr ""
 
-#: mb/evaluate/misclassified.py:110
+#: mb/evaluate/misclassified.py:183
 msgid "--max-report must be at least 1 when provided."
 msgstr ""
 
-#: mb/evaluate/misclassified.py:114
+#: mb/evaluate/misclassified.py:187
 msgid ""
 "Misclassified evaluation failed for model type {mt} (subcommand {sub}). This flow only supports image classification "
 "checkpoints that match the dataset layout, --architecture (PyTorch), and class counts. Underlying error: {err}"
 msgstr ""
 
-#: mb/evaluate/misclassified.py:131
+#: mb/evaluate/misclassified.py:204
 msgid "Import error during misclassified evaluation: {err}"
 msgstr ""
 
-#: mb/evaluate/misclassified.py:142
+#: mb/evaluate/misclassified.py:216
 msgid "Wrote {n} rows to {path}"
 msgstr ""
 
-#: mb/evaluate/classification/image_compare.py:29
+#: mb/evaluate/classification/image_compare.py:30
 msgid ""
 "Compare requires both checkpoints to use the same framework (got {a} vs {b}). Mixed PyTorch / Keras is not supported "
 "yet."
 msgstr ""
 
-#: mb/evaluate/classification/image_compare.py:45
+#: mb/evaluate/classification/image_compare.py:46
 msgid "--architecture is required for PyTorch compare (model A)."
 msgstr ""
 
-#: mb/evaluate/classification/image_compare.py:48
+#: mb/evaluate/classification/image_compare.py:49
 msgid "Model B needs --architecture-b or the same --architecture when B is PyTorch."
 msgstr ""
 
-#: mb/evaluate/classification/image_compare.py:58 mb/evaluate/classification/image_compare.py:192
+#: mb/evaluate/classification/image_compare.py:64
+msgid "Model A and model B see different files under {path}"
+msgstr ""
+
+#: mb/evaluate/classification/image_compare.py:70 mb/evaluate/classification/image_compare.py:208
 #: mb/evaluate/classification/image_metrics.py:94 mb/evaluate/classification/image_metrics.py:169
 #: mb/evaluate/classification/image_misclassified.py:39 mb/evaluate/classification/image_misclassified.py:123
 msgid "--num-classes ({n}) does not match directory class count ({c})."
 msgstr ""
 
-#: mb/evaluate/classification/image_compare.py:175
+#: mb/evaluate/classification/image_compare.py:191
 msgid "TensorFlow is required for Keras compare: {err}"
 msgstr ""
 
-#: mb/evaluate/classification/image_compare.py:283
+#: mb/evaluate/classification/image_compare.py:299
 msgid "Unsupported framework for compare: {fw}"
 msgstr ""
 
@@ -3089,157 +3132,279 @@ msgstr ""
 msgid "ECE"
 msgstr ""
 
-#: mb/models/preprocessing.py:256
+#: mb/export/bundle.py:445
+msgid ""
+"Recording {size}x{size} input for {arch}, whose native size is {native}x{native}. This is only correct if the model "
+"was trained with --allow-resolution-mismatch at {size}."
+msgstr ""
+
+#: mb/models/preprocessing.py:258
 msgid ""
 "Architecture {arch} expects {native}x{native} input; {requested} was requested. Pass --allow-resolution-mismatch to "
 "train at a different size anyway."
 msgstr ""
 
-#: mb/models/preprocessing.py:261
+#: mb/models/preprocessing.py:263
 msgid "Training %s at %dx%d instead of its native %dx%d"
 msgstr ""
 
-#: mb/models/frameworks/keras/architectures.py:25
+#: mb/models/preprocessing.py:296
+msgid ""
+"Using {arch}'s native input size {native}x{native}; the configured default {configured} applies only to architectures"
+" that accept other sizes. Pass --image-size to override."
+msgstr ""
+
+#: mb/models/frameworks/keras/architectures.py:30
 msgid "TensorFlow not available. Keras architectures will not work."
 msgstr ""
 
-#: mb/models/frameworks/keras/data_loader.py:24
+#: mb/models/frameworks/keras/data_loader.py:29
 msgid "TensorFlow not available. Keras data loaders will not work."
 msgstr ""
 
-#: mb/models/frameworks/keras/data_loader.py:88
+#: mb/models/frameworks/keras/data_loader.py:93
 msgid "Created Keras data generators:"
 msgstr ""
 
-#: mb/models/frameworks/keras/data_loader.py:91
+#: mb/models/frameworks/keras/data_loader.py:96
 msgid "  Train: {samples} samples, {n_train_generator} batches"
 msgstr ""
 
-#: mb/models/frameworks/keras/data_loader.py:95
+#: mb/models/frameworks/keras/data_loader.py:100
 msgid "  Val: {samples} samples, {n_val_generator} batches"
 msgstr ""
 
-#: mb/models/frameworks/keras/data_loader.py:97
+#: mb/models/frameworks/keras/data_loader.py:102
 msgid "  Classes: {class_indices}"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:30
+#: mb/models/frameworks/keras/trainer.py:36
 msgid "TensorFlow not available. Keras trainer will not work."
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:109 mb/models/frameworks/pytorch/trainer.py:103
+#: mb/models/frameworks/keras/trainer.py:114 mb/models/frameworks/pytorch/trainer.py:125
 msgid "Created {arch_s} model with {num_classes} classes"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:198
+#: mb/models/frameworks/keras/trainer.py:207
 msgid ""
 "Resumed from checkpoint: frozen={frozen_epochs_completed}/{frozen_epochs}, "
 "unfrozen={unfrozen_epochs_completed}/{unfrozen_epochs}"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:235 mb/models/frameworks/pytorch/trainer.py:219
+#: mb/models/frameworks/keras/trainer.py:244 mb/models/frameworks/pytorch/trainer.py:281
 msgid "Phase 1: Training with frozen backbone ({frozen_epochs} epochs)"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:288 mb/models/frameworks/pytorch/trainer.py:301
+#: mb/models/frameworks/keras/trainer.py:297 mb/models/frameworks/pytorch/trainer.py:382
 msgid "Frozen phase already completed, skipping"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:294 mb/models/frameworks/pytorch/trainer.py:307
+#: mb/models/frameworks/keras/trainer.py:303 mb/models/frameworks/pytorch/trainer.py:388
 msgid "Phase 2: Fine-tuning all layers ({unfrozen_epochs} epochs)"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:359 mb/models/frameworks/pytorch/trainer.py:377
+#: mb/models/frameworks/keras/trainer.py:368 mb/models/frameworks/pytorch/trainer.py:517
 msgid "Unfrozen phase already completed, skipping"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:361
+#: mb/models/frameworks/keras/trainer.py:370
 msgid "Training completed"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:431
+#: mb/models/frameworks/keras/trainer.py:440
 msgid "Saved Keras model to {path}"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:434
+#: mb/models/frameworks/keras/trainer.py:443
 msgid "Saved Keras model (SavedModel format) to {path}"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:465
+#: mb/models/frameworks/keras/trainer.py:474
 msgid "Loaded Keras model from {path}"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:471
+#: mb/models/frameworks/keras/trainer.py:480
 msgid "Could not load model directly, rebuilding architecture: {architecture}"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:475
+#: mb/models/frameworks/keras/trainer.py:484
 msgid "Loaded Keras model weights from {path}"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:494
+#: mb/models/frameworks/keras/trainer.py:503
 msgid "Could not load model weights: {e}"
 msgstr ""
 
-#: mb/models/frameworks/keras/trainer.py:497
+#: mb/models/frameworks/keras/trainer.py:506
 msgid "Failed to load checkpoint metadata: {e}"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/data_loader.py:85
+#: mb/models/frameworks/pytorch/data_loader.py:94
 msgid "No images found in {root}"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/data_loader.py:115
-msgid "Error loading image {img_path}: {e}"
+#: mb/models/frameworks/pytorch/data_loader.py:143
+msgid "Image {img_path} is truncated; using the part that could be decoded (reported once per run)"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/data_loader.py:320
+#: mb/models/frameworks/pytorch/data_loader.py:151
+msgid "Error loading image {img_path}, using another image in its place (reported once per run): {e}"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/data_loader.py:155
+msgid "Could not load any of {n} images in a row: {paths}"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/data_loader.py:355
 msgid "Class mismatch: train={train_classes}, val={val_classes}"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/data_loader.py:343
+#: mb/models/frameworks/pytorch/data_loader.py:382
 msgid "Created data loaders:"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/data_loader.py:346
+#: mb/models/frameworks/pytorch/data_loader.py:385
 msgid "  Train: {n_train_dataset} samples, {n_train_loader} batches"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/data_loader.py:350
+#: mb/models/frameworks/pytorch/data_loader.py:389
 msgid "  Val: {n_val_dataset} samples, {n_val_loader} batches"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/data_loader.py:352
+#: mb/models/frameworks/pytorch/data_loader.py:391
 msgid "  Classes: {classes}"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/hf_architectures.py:206
+#: mb/models/frameworks/pytorch/hf_architectures.py:248
 msgid "transformers>={version} is required for Hugging Face backbones. Install it with: pip install -e \".[transformers]\""
 msgstr ""
 
-#: mb/models/frameworks/pytorch/trainer.py:194
+#: mb/models/frameworks/pytorch/optimization.py:66
+msgid "Ignoring invalid {key}={value!r}; using {default}"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/optimization.py:81
+msgid "Unknown optimizer {value!r}; using {default}"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/optimization.py:88
+msgid "Unknown mixed_precision {value!r}; using {default}"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/optimization.py:95
+msgid "weight_decay must be >= 0; using 0"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/optimization.py:100
+msgid "layer_decay must be in (0, 1]; using 1.0 (disabled)"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/optimization.py:109
+msgid "grad_accum_steps must be >= 1; using 1"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/optimization.py:201
+msgid ""
+"layer_decay is set but this architecture has no recognizable encoder blocks; training with one learning rate for all "
+"layers"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/optimization.py:243
+msgid "fp16 mixed precision needs CUDA; training in fp32"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/optimization.py:247
+msgid "This GPU does not support bf16; training in fp32. Try fp16 instead."
+msgstr ""
+
+#: mb/models/frameworks/pytorch/optimization.py:306
+msgid ""
+"unfrozen_lr_min={min_lr!r} must be > 0 and below unfrozen_lr_max={max_lr}; ending the schedule at the library default"
+" instead"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:220
 msgid ""
 "Resumed from checkpoint: epoch {start_epoch}, frozen={frozen_epochs_completed}/{frozen_epochs}, "
 "unfrozen={unfrozen_epochs_completed}/{unfrozen_epochs}"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/trainer.py:381
+#: mb/models/frameworks/pytorch/trainer.py:246
+msgid "Per-epoch validation metrics will be written to {path}"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:254
+msgid ""
+"Optimization: optimizer={optimizer}, weight_decay={wd}, layer_decay={ld}, grad_accum_steps={accum}, "
+"mixed_precision={precision}"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:266
+msgid "Gradient checkpointing enabled"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:269
+msgid "Gradient checkpointing is not supported by this architecture; ignoring"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:441
+msgid "Resumed the learning-rate schedule at step {step}/{total}"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:445
+msgid "The saved learning-rate schedule does not match this run; restarting it over the remaining {n} epochs"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:521
 msgid "Training completed. Best validation accuracy: {best_val_acc:.4f}"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/trainer.py:470
+#: mb/models/frameworks/pytorch/trainer.py:547
+msgid "Could not restore optimizer state from the checkpoint ({err}); continuing with a fresh optimizer"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:555
+msgid "Could not restore the fp16 loss scaler ({err})"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:567
+msgid "New best validation metric {metric:.4f} at epoch {epoch}; saved {path}"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:580
+msgid "No best-epoch weights at {path}; keeping the final epoch's weights"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:588
+msgid "Best-epoch weights at {path} record {stored:.4f}, not this run's best {best:.4f}; keeping the final epoch's weights"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:594
+msgid "Restored best-epoch weights (epoch {epoch}, metric {metric:.4f})"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:681
 msgid "Saved PyTorch model to {path}"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/trainer.py:476
+#: mb/models/frameworks/pytorch/trainer.py:694
 msgid "Exported model to ONNX: {path}"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/trainer.py:504
+#: mb/models/frameworks/pytorch/trainer.py:722
 msgid "Loaded model from {path}"
 msgstr ""
 
-#: mb/models/frameworks/pytorch/trainer.py:714
+#: mb/models/frameworks/pytorch/trainer.py:924
+msgid "Could not write epoch metrics to {path}: {e}"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:1005
+msgid "Could not remove previous checkpoint {path}: {err}"
+msgstr ""
+
+#: mb/models/frameworks/pytorch/trainer.py:1021
 msgid "Failed to load checkpoint: {e}"
 msgstr ""
 
@@ -3263,7 +3428,7 @@ msgstr ""
 msgid "Unknown backend_options for {backend}: {bad} (allowed: {allowed})"
 msgstr ""
 
-#: mb/models/text_backends/base.py:99
+#: mb/models/text_backends/base.py:99 scripts/restore_small_review_images_to_dataset.py:218
 msgid "none"
 msgstr ""
 
@@ -3387,77 +3552,77 @@ msgstr ""
 msgid "Base architecture '{arch}' is recognized but not implemented yet — implemented architectures today: {implemented}."
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:191
+#: mb/training/lora_diffusion_trainer.py:195
 msgid "No prepared images found under {path}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:278 mb/training/lora_diffusion_trainer.py:411
+#: mb/training/lora_diffusion_trainer.py:282 mb/training/lora_diffusion_trainer.py:415
 msgid "Loading base model components ({architecture}) from: {base_model}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:318 mb/training/lora_diffusion_trainer.py:465
+#: mb/training/lora_diffusion_trainer.py:322 mb/training/lora_diffusion_trainer.py:469
 msgid "Training on {n_dataset} images, batch_size={batch_size}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:362 mb/training/lora_diffusion_trainer.py:538
+#: mb/training/lora_diffusion_trainer.py:366 mb/training/lora_diffusion_trainer.py:542
 msgid "LoRA adapter saved to: {output_dir}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:544
+#: mb/training/lora_diffusion_trainer.py:548
 msgid ""
 "Image-generation LoRA training requires the 'lora' extras: pip install -e \".[lora]\" (diffusers, peft, "
 "transformers). Underlying error: {err}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:551
+#: mb/training/lora_diffusion_trainer.py:555
 msgid "LORA TRAINING STARTUP"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:553
+#: mb/training/lora_diffusion_trainer.py:557
 msgid "Base model: {base_model}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:554
+#: mb/training/lora_diffusion_trainer.py:558
 msgid "Base architecture: {architecture}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:555
+#: mb/training/lora_diffusion_trainer.py:559
 msgid "Data dir: {data_dir}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:556
+#: mb/training/lora_diffusion_trainer.py:560
 msgid "Output dir: {output_dir}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:557
+#: mb/training/lora_diffusion_trainer.py:561
 msgid "Rank/alpha: {rank}/{alpha}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:558
+#: mb/training/lora_diffusion_trainer.py:562
 msgid "Resolution: {resolution}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:559
+#: mb/training/lora_diffusion_trainer.py:563
 msgid "Batch size: {batch_size}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:560
+#: mb/training/lora_diffusion_trainer.py:564
 msgid "Learning rate: {learning_rate}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:561
+#: mb/training/lora_diffusion_trainer.py:565
 msgid "Max train steps: {max_train_steps}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:574
+#: mb/training/lora_diffusion_trainer.py:578
 msgid "--model-type image_generation_lora only supports --framework pytorch (got: {fw})."
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:613
+#: mb/training/lora_diffusion_trainer.py:617
 msgid "LoRA training failed: {err}"
 msgstr ""
 
-#: mb/training/lora_diffusion_trainer.py:618
+#: mb/training/lora_diffusion_trainer.py:622
 msgid "Training completed successfully. Adapter saved to: {path}"
 msgstr ""
 
@@ -3611,51 +3776,55 @@ msgstr ""
 msgid "Training completed successfully. Run directory: {path}"
 msgstr ""
 
-#: mb/training/trainer.py:130
+#: mb/training/trainer.py:126 tests/unit/test_trainer_resume_from_validation.py:49
+msgid "Checkpoint to resume from not found: {path}"
+msgstr ""
+
+#: mb/training/trainer.py:139
 msgid "Multi-label training is implemented for PyTorch only; --framework {fw} would silently train a single-label model."
 msgstr ""
 
-#: mb/training/trainer.py:158
+#: mb/training/trainer.py:167
 msgid "Number of classes: {num_classes}"
 msgstr ""
 
-#: mb/training/trainer.py:196
+#: mb/training/trainer.py:214
 msgid "Hyperparameters:"
 msgstr ""
 
-#: mb/training/trainer.py:270
+#: mb/training/trainer.py:288
 msgid "No unified snapshot found. Training will proceed without snapshot update."
 msgstr ""
 
-#: mb/training/trainer.py:271
+#: mb/training/trainer.py:289
 msgid "Run data conversion and dataset creation first to create a snapshot."
 msgstr ""
 
-#: mb/training/trainer.py:302
+#: mb/training/trainer.py:320
 msgid "Starting training..."
 msgstr ""
 
-#: mb/training/trainer.py:318
+#: mb/training/trainer.py:336
 msgid "Evaluating model..."
 msgstr ""
 
-#: mb/training/trainer.py:327
+#: mb/training/trainer.py:345
 msgid "Evaluation metrics:"
 msgstr ""
 
-#: mb/training/trainer.py:371
+#: mb/training/trainer.py:389
 msgid "Unified snapshot updated: {train_total} train, {test_total} test images"
 msgstr ""
 
-#: mb/training/trainer.py:389
+#: mb/training/trainer.py:407
 msgid "Model saved to: {model_path}"
 msgstr ""
 
-#: mb/utils/constants.py:84
+#: mb/utils/constants.py:89
 msgid "System"
 msgstr ""
 
-#: mb/utils/constants.py:103
+#: mb/utils/constants.py:108
 msgid "Access Password Administration"
 msgstr ""
 
@@ -3682,19 +3851,35 @@ msgstr ""
 msgid "fail"
 msgstr ""
 
-#: mb/utils/snapshot.py:273
+#: mb/utils/sleep_prevention.py:141
+msgid "sleep_prevention could not resolve APP_IDENTIFIER (%s); filing state under %r"
+msgstr ""
+
+#: mb/utils/sleep_prevention.py:1050
+msgid "sleep_prevention: exiting with local SYSTEM=%s DISPLAY=%s; clearing hooks + file row"
+msgstr ""
+
+#: mb/utils/smoke_test.py:179 ui/app.py:36 ui/main_window.py:88 ui/main_window.py:124
+msgid "Model Builder"
+msgstr ""
+
+#: mb/utils/snapshot.py:277
 msgid "File not found (deleted?): {file_path}"
 msgstr ""
 
-#: mb/utils/snapshot.py:278
+#: mb/utils/snapshot.py:282
 msgid "Permission denied reading file: {file_path}"
 msgstr ""
 
-#: mb/utils/snapshot.py:283
+#: mb/utils/snapshot.py:287
 msgid "Error calculating hash for {file_path}: {e}"
 msgstr ""
 
-#: mb/utils/snapshot.py:979
+#: mb/utils/snapshot.py:816
+msgid "Could not save unified snapshot to {path}: {e}"
+msgstr ""
+
+#: mb/utils/snapshot.py:1084
 msgid "Unified snapshot saved to: {snapshot_path}"
 msgstr ""
 
@@ -3744,89 +3929,854 @@ msgstr ""
 msgid "Different drives detected but override flag used. Using copy operations."
 msgstr ""
 
-#: ui/app.py:28 ui/main_window.py:87 ui/main_window.py:123
-msgid "Model Builder"
+#: mb/utils/version.py:144
+msgid "Source checkout {repo} not found; cannot compare it with this build."
 msgstr ""
 
-#: ui/main_window.py:268
-msgid "File"
+#: mb/utils/version.py:148
+msgid "Commit unknown for this build or for {repo}; cannot compare."
+msgstr ""
+
+#: mb/utils/version.py:151
+msgid "This build matches the source checkout {repo} ({commit})."
+msgstr ""
+
+#: mb/utils/version.py:153
+msgid "The source checkout {repo} is at this build's commit {commit}, but its uncommitted changes differ from the build's."
+msgstr ""
+
+#: mb/utils/version.py:161
+msgid "This build matches the source checkout {repo}: its commit {current} has the same files as this build's commit {built}."
+msgstr ""
+
+#: mb/utils/version.py:170
+msgid "this build's commit is not in its history, so the two cannot be compared"
+msgstr ""
+
+#: mb/utils/version.py:172
+msgid "a different commit"
+msgstr ""
+
+#: mb/utils/version.py:174
+msgid "{n} commit(s) not in this build"
+msgstr ""
+
+#: mb/utils/version.py:176
+msgid ", and lacks {n} commit(s) this build has"
+msgstr ""
+
+#: mb/utils/version.py:177
+msgid "This build is from commit {built}; the source checkout {repo} is at {current}: {detail}."
+msgstr ""
+
+#: scripts/key_material.py:112
+msgid "{name} ({count} chunks)"
+msgstr ""
+
+#: scripts/key_material.py:119
+msgid "No key material found for this identifier."
+msgstr ""
+
+#: scripts/key_material.py:124
+msgid "key store"
+msgstr ""
+
+#: scripts/key_material.py:127
+msgid "MISSING or unreadable -- the app will refuse to generate new keys and ask you to restore a backup."
+msgstr ""
+
+#: scripts/key_material.py:132
+msgid "present, {size} bytes, modified {mtime}"
+msgstr ""
+
+#: scripts/key_material.py:135
+msgid "encryptor"
+msgstr ""
+
+#: scripts/key_material.py:136
+msgid "passwords"
+msgstr ""
+
+#: scripts/key_material.py:136
+msgid "(none stored)"
+msgstr ""
+
+#: scripts/key_material.py:139
+msgid "passphrase"
+msgstr ""
+
+#: scripts/key_material.py:140
+msgid "present in keychain"
+msgstr ""
+
+#: scripts/key_material.py:141
+msgid "ABSENT"
+msgstr ""
+
+#: scripts/key_material.py:146 scripts/key_material.py:152
+msgid "legacy items"
+msgstr ""
+
+#: scripts/key_material.py:148
+msgid "migration has not completed for this identifier; starting the app should finish it."
+msgstr ""
+
+#: scripts/key_material.py:152
+msgid "none (migration complete)"
+msgstr ""
+
+#: scripts/key_material.py:156 scripts/key_material.py:158 scripts/key_material.py:164
+msgid "backup"
+msgstr ""
+
+#: scripts/key_material.py:156
+msgid "no destination -- nothing is being backed up"
+msgstr ""
+
+#: scripts/key_material.py:160
+msgid "NOT YET WRITTEN (auto-backup runs on the next key store write; 'backup' below writes one now)"
+msgstr ""
+
+#: scripts/key_material.py:165
+msgid "written {mtime}"
+msgstr ""
+
+#: scripts/key_material.py:170
+msgid "up to date with the key store"
+msgstr ""
+
+#: scripts/key_material.py:173
+msgid "PREDATES MIGRATION (holds legacy items, not a key store) -- still restorable, but stale"
+msgstr ""
+
+#: scripts/key_material.py:177
+msgid "STALE -- differs from the current key store"
+msgstr ""
+
+#: scripts/key_material.py:179
+msgid "could not be read back: {error}"
+msgstr ""
+
+#: scripts/key_material.py:183 scripts/key_material.py:210
+msgid "Service: {name}"
+msgstr ""
+
+#: scripts/key_material.py:184
+msgid "Auto-backup: {state}"
+msgstr ""
+
+#: scripts/key_material.py:185
+msgid "on"
+msgstr ""
+
+#: scripts/key_material.py:185
+msgid "off"
+msgstr ""
+
+#: scripts/key_material.py:190
+msgid "External drives: {drives}"
+msgstr ""
+
+#: scripts/key_material.py:191
+msgid "(none detected)"
+msgstr ""
+
+#: scripts/key_material.py:215
+msgid "No key material found; nothing to back up."
+msgstr ""
+
+#: scripts/key_material.py:225
+msgid "No external drive detected and no -o given. Re-run with -o <path on another drive>, or --stdout to print instead."
+msgstr ""
+
+#: scripts/key_material.py:239
+msgid "WARNING: {path} did not read back intact -- do not rely on it."
+msgstr ""
+
+#: scripts/key_material.py:245
+msgid "Verified backups written:"
+msgstr ""
+
+#: scripts/key_material.py:248
+msgid "Each contains the keychain passphrase in the clear. Restore with:"
+msgstr ""
+
+#: scripts/key_material.py:258
+msgid "Also cover legacy identifiers: {identifiers}"
+msgstr ""
+
+#: scripts/key_material.py:262
+msgid "Report state; prints no secrets."
+msgstr ""
+
+#: scripts/key_material.py:266
+msgid "Write a full copy, passphrase included."
+msgstr ""
+
+#: scripts/key_material.py:268
+msgid "File to write. Omit for the detected drive."
+msgstr ""
+
+#: scripts/key_material.py:270
+msgid "Print instead of writing."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:161
+msgid "identical copy of {other}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:165
+msgid "could not read {path} or {other} to compare them"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:167
+msgid "differs from {other}, which has the same converted file or destination"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:288
+msgid "snapshot: converted as {name}, which is in no converted folder now"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:291
+msgid "snapshot: no record for this path"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:299 scripts/relabel_sources_from_converted.py:304
+msgid "same bytes as {twin}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:301
+msgid "snapshot by MD5: converted as {name}, which is in no converted folder now"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:306
+msgid "snapshot: no record for its MD5"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:606
+msgid "no converted file of its own; identical copy of {other}, which has one"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:609
+msgid "identical copy of {other}, which has no converted file either"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:626
+msgid "  WARNING: {root}: no folder {folder} for class {cls}; use --class-map if it has another name there"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:638
+msgid "  {root} / {folder} ({cls}): {n} source file(s)"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:653 scripts/relabel_sources_supplement_move_stale_seed_files.py:155
+msgid "destination also planned for {other}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:718
+msgid "seed folder of {cls} holds {name}, but its original moves to {target}; move it by hand"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:732
+msgid "{name} is also a converted file of {classes}, which share this seed folder; left in place"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:738
+msgid "original {name} is already in the seed folder; {seed} left in place"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:745
+msgid "could not read {src} to check it is a single frame; {seed} left in place"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:754
+msgid "{other} would also be copied to {dst}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:763
+msgid "copy of {src}; {seed} goes to {quarantine}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:802
+msgid "the file at its destination"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:806
+msgid "identical to {other}, which does not remain in the right class; left in place"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:862 scripts/relabel_sources_from_converted.py:875
+msgid "source missing"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:864 scripts/relabel_sources_from_converted.py:877
+msgid "destination exists"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:891
+msgid "copy or original missing"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:893
+msgid "copy no longer matches the original's size"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:921
+msgid "name taken by another file"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:958
+msgid "--class-map needs a root and at least one CLASS=FOLDER pair"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:961
+msgid "--class-map cannot rename classes of --converted-root, whose folder names define the classes"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:964
+msgid "--class-map root {root} is not a --source-root or --alt-source-root"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:971
+msgid "--class-map pair {pair!r} is not CLASS=FOLDER"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:973
+msgid "--class-map class {cls!r} is not one of: {classes}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:978
+msgid "--class-map for {root} maps two classes to the same folder"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:991
+msgid "--seed-map pair {pair!r} is not CLASS=FOLDER"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:993
+msgid "--seed-map class {cls!r} is not one of: {classes}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:997
+msgid "--seed-map lists class {cls} twice"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1000 scripts/relabel_sources_from_converted.py:1309
+msgid "folder not found: {path}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1022
+msgid "ERROR: no class folders with converted files under {root}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1029 scripts/relabel_sources_supplement_move_stale_seed_files.py:231
+msgid "ERROR: {e}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1035
+msgid "[{mode}] converted root {root}; classes: {classes}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1036 scripts/relabel_sources_from_converted.py:1121
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:235
+msgid "APPLY"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1036 scripts/relabel_sources_from_converted.py:1121
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:235
+msgid "DRY RUN"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1039
+msgid "Indexed {n} converted file name(s)"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1043
+msgid "Loaded snapshot {path}: {n_path} path link(s), {n_md5} MD5 record(s)"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1046
+msgid "Note: --no-hash: the snapshot is used through path links only"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1058
+msgid "Converted files no source in {root} maps to: {n}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1086
+msgid "{root}: {counts}; moves not verified by snapshot: {n}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1089
+msgid "Converted files whose name the next convert run would not find: {n}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1091
+msgid "  Pass --sync-converted-names to rename them; otherwise convert re-creates them."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1094
+msgid "Seed folders: {counts}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1096
+msgid "Plan written to {path}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1099
+msgid "Dry run: nothing changed. Review the plan, then rerun with --apply."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1112 scripts/relabel_sources_from_converted.py:1136
+msgid "  {action} {status}: {n}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1113
+msgid "Applied log written to {path} (reverse it with the undo command)"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1120
+msgid "[{mode}] reversing {n} completed step(s) from {path}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1198
+msgid "WARNING: {path}: MOVED: block without a 'to <class>/CONVERTED' line"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1289
+msgid "Checked {n} expectation(s): {counts}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1292
+msgid "Against the plan: {counts}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1294
+msgid "Audit written to {path}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1302
+msgid "file not found: {path}"
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1315
+msgid "Move raw source files into the class their converted JPEG now lives in."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1320
+msgid "Raw data folder whose <class>/CONVERTED folders hold the correct labels."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1322
+msgid "Class folder names (default: every folder with converted files)."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1324
+msgid "Folder for the plan, log and audit CSVs (default: current folder)."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1327
+msgid "Plan, and with --apply perform, the source moves."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1329
+msgid "A folder with the same <class>/... layout holding source files to move; repeatable (default: --converted-root)."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1332
+msgid "Another path the sources were converted from (e.g. the target of a linked raw data folder); repeatable."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1335
+msgid ""
+"ROOT CLASS=FOLDER [CLASS=FOLDER ...]: in the --source-root or --alt-source-root ROOT, class CLASS (named as under "
+"--converted-root) is the folder FOLDER; unlisted classes keep their name. Repeatable, once per root."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1340
+msgid ""
+"CLASS=FOLDER [CLASS=FOLDER ...]: the flat generation seed folder for CLASS, holding copies of converted files; the "
+"class an original moves into gets it in place of its converted copy (single-frame originals other than JPEG only), "
+"the class it leaves is only reported. Classes may share a folder. Repeatable."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1346
+msgid ""
+"Unified snapshot JSON (snapshot_<run_id>.json) for matching and verifying sources by recorded path (and by MD5 unless"
+" --no-hash)."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1349
+msgid ""
+"Use --snapshot through its path links only, without hashing sources for MD5 lookup or verification. Sources that "
+"share a converted file or destination are still compared by MD5."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1353
+msgid "Still-image extensions (default: the default pipeline's data.image_types)."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1355
+msgid "Video extensions (default: the default pipeline's data.video_types)."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1357
+msgid "Subfolder for a top-level source moved into a class read from subfolders."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1359
+msgid "What to do with sources that have no converted file (default: leave)."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1361
+msgid "Rename converted files to the names convert expects after the moves."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1363
+msgid ""
+"Also write the audit-notes report for these notes files / action CSVs, with each note checked against what the plan "
+"does to its sources (plan, plan_check columns)."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1367
+msgid "Also list sources that stay where they are in the plan CSV."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1369
+msgid "Make the changes; without it, only write the plan."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1372
+msgid "Reverse an applied log."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1373
+msgid "relabel_applied_<time>.csv to reverse."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1375
+msgid "Make the changes; without it, only count them."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1379
+msgid "Compare hand-kept notes / action CSVs with the converted folders."
+msgstr ""
+
+#: scripts/relabel_sources_from_converted.py:1381
+msgid "Notes files (free-form text) and file-action history CSVs."
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:83
+msgid "{path} is not a relabel plan CSV (missing columns: {cols})"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:109
+msgid "class {target} has no --seed-map folder"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:113
+msgid "already in the seed folder of {target}"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:134
+msgid "matches the generated-file names of several seeds: {seeds}"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:150
+msgid "its seed is not moved"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:153
+msgid "source missing (moved already?)"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:161
+msgid "destination exists with different content: {dst}"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:192
+msgid "left in place: {why}"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:195
+msgid "to overwrite identical file"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:195
+msgid "to move"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:202
+msgid "overwrote identical file"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:202
+msgid "moved"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:203
+msgid "seed"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:203
+msgid "generated"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:207
+msgid "WARNING: generated file is not a PNG"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:213
+msgid ""
+"Move seed files reported as seed_needs_move, and the files generated from them, into the seed folder of the class "
+"their original moved to."
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:216
+msgid "relabel_plan_<time>.csv from the relabel sync run."
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:218
+msgid "Raw data folder whose class folders name the classes (as for the relabel sync)."
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:220
+msgid "CLASS=FOLDER [CLASS=FOLDER ...]: each class's seed folder, as for the relabel sync. Repeatable."
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:223
+msgid "Move the files; without it, only report what would move."
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:234
+msgid "[{mode}] {n} seed_needs_move row(s) in {path}"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:245
+msgid "{cls} -> {target}"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:249
+msgid "no generated files found"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:256
+msgid "Seeds: {counts}"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:258
+msgid "Generated files: {counts}"
+msgstr ""
+
+#: scripts/relabel_sources_supplement_move_stale_seed_files.py:261
+msgid "Dry run: nothing changed. Rerun with --apply to move the files marked 'to move' or 'to overwrite'."
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:62
+msgid "Restore images kept in small_images_review into an existing dataset."
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:65
+msgid "Pipeline config YAML; its data paths and image size override the --raw-data-dir, --data-dir and --image-size options."
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:68
+msgid "Raw data folder holding <class>/CONVERTED and <class>/small_images_review."
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:70
+msgid "Dataset folder holding train/ and test/ and the dataset snapshot."
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:72
+msgid "The pipeline's data.image_size; sets the tiny-geometry floor (default 320)."
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:74
+msgid "Snapshot run ID in --data-dir (default: the latest snapshot there)."
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:76
+msgid "Make the changes; without it, only report what would happen."
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:84
+msgid "ERROR: pass --config, or both --raw-data-dir and --data-dir"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:87
+msgid "ERROR: config not found: {path}"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:90
+msgid "ERROR: data.class_qualifying_subdir is set; this script only handles the raw_data/<class>/CONVERTED layout"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:101
+msgid "Note: {name} {given} ignored; the config gives {used}"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:133 scripts/restore_small_review_images_to_dataset.py:141
+msgid "unreadable"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:136
+msgid "file size out of range"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:143
+msgid "too small"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:152
+msgid "ERROR: no train/ folder in {data_dir}"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:157
+msgid "ERROR: no unified snapshot found in {data_dir}"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:169
+msgid "[{mode}] raw data {raw}; dataset {data}; image size {size}"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:171
+msgid "Snapshot run_id {run_id}; classes: {classes}"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:182
+msgid "not a JPEG"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:190
+msgid "already in {where}"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:194
+msgid "name taken in CONVERTED"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:217
+msgid "  {class_name}: added {n}; skipped {skipped}"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:220
+msgid "Total added to train: {total}"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:228
+msgid "ERROR: images were added but the updated snapshot could not be saved"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:230
+msgid "Updated snapshot written to: {out}"
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:231
+msgid "The original snapshot is unchanged. After checking the copy, replace {original} with it."
+msgstr ""
+
+#: scripts/restore_small_review_images_to_dataset.py:234
+msgid "Nothing was changed. Rerun with --apply to add these images."
+msgstr ""
+
+#: tests/unit/test_encryptor.py:499 utils/encryptor.py:411
+msgid "KEY MATERIAL RECOVERY DUMP -- migration did not complete."
+msgstr ""
+
+#: tests/unit/test_encryptor.py:553 utils/encryptor.py:1100
+msgid "Off-drive backup written to {path} (contains the passphrase in the clear)"
+msgstr ""
+
+#: tests/unit/test_encryptor.py:569 utils/encryptor.py:269
+msgid ""
+"No external drive found for an automatic key backup. Set {env_var} to a path on another drive; until then the key "
+"store is the only copy of the private key."
+msgstr ""
+
+#: tests/unit/test_encryptor.py:618 utils/encryptor.py:281
+msgid "Automatic key backup failed ({error}); the key store was still written."
 msgstr ""
 
 #: ui/main_window.py:269
+msgid "File"
+msgstr ""
+
+#: ui/main_window.py:270
 msgid "Set workspace folder…"
 msgstr ""
 
-#: ui/main_window.py:272
+#: ui/main_window.py:273
 msgid "Set config file…"
 msgstr ""
 
-#: ui/main_window.py:275
+#: ui/main_window.py:276
 msgid "Open application settings (YAML)…"
 msgstr ""
 
-#: ui/main_window.py:279
+#: ui/main_window.py:280
 msgid ""
 "Desktop shell options (toasts, cache interval, …); see mb/config/application.example.yaml. Reload the app or use Set "
 "config file for pipeline YAML."
 msgstr ""
 
-#: ui/main_window.py:285
+#: ui/main_window.py:286
 msgid "Exit"
 msgstr ""
 
-#: ui/main_window.py:290
+#: ui/main_window.py:291
 msgid "Help"
 msgstr ""
 
-#: ui/main_window.py:291 ui/main_window.py:359
+#: ui/main_window.py:292 ui/main_window.py:361
 msgid "About Model Builder"
 msgstr ""
 
-#: ui/main_window.py:303
+#: ui/main_window.py:304
 msgid " | Config: {path}"
 msgstr ""
 
-#: ui/main_window.py:307
+#: ui/main_window.py:308
 msgid "Workspace: {root}{cfg}"
 msgstr ""
 
-#: ui/main_window.py:308
+#: ui/main_window.py:309
 msgid "No workspace folder set — use File → Set workspace folder"
 msgstr ""
 
-#: ui/main_window.py:319
+#: ui/main_window.py:320
 msgid "Application settings"
 msgstr ""
 
-#: ui/main_window.py:320
+#: ui/main_window.py:321
 msgid ""
 "File not found:\n"
 "{path}"
 msgstr ""
 
-#: ui/main_window.py:329
+#: ui/main_window.py:330
 msgid "Workspace root folder"
 msgstr ""
 
-#: ui/main_window.py:345
+#: ui/main_window.py:347
 msgid "Optional YAML config"
 msgstr ""
 
-#: ui/main_window.py:347
+#: ui/main_window.py:349
 msgid "YAML (*.yaml *.yml);;All files (*.*)"
 msgstr ""
 
-#: ui/main_window.py:371
+#: ui/main_window.py:373
 msgid "Background task"
 msgstr ""
 
-#: ui/main_window.py:373
+#: ui/main_window.py:375
 msgid ""
 "A background task is still running. Closing now may leave partial outputs (checkpoints, datasets, copies). Exit "
 "anyway?"
 msgstr ""
 
-#: ui/task_runner.py:87
+#: ui/task_runner.py:90
 msgid "Background task failed"
 msgstr ""
 
@@ -3846,51 +4796,51 @@ msgstr ""
 msgid "Failed to persist app info cache: %s"
 msgstr ""
 
-#: ui/controllers/notification_controller.py:160
+#: ui/controllers/notification_controller.py:176
 msgid "Alert - Title: \"%s\" Message: %s"
 msgstr ""
 
-#: ui/controllers/notification_controller.py:175
+#: ui/controllers/notification_controller.py:191
 msgid "Error"
 msgstr ""
 
-#: ui/controllers/train_page_controller.py:94
+#: ui/controllers/train_page_controller.py:102
 msgid "Seed must be an integer."
 msgstr ""
 
-#: ui/controllers/train_page_controller.py:111
+#: ui/controllers/train_page_controller.py:121
 msgid "No {file} in the data directory: {path}"
 msgstr ""
 
-#: ui/controllers/train_page_controller.py:124
+#: ui/controllers/train_page_controller.py:134
 msgid "Architecture is required."
 msgstr ""
 
-#: ui/controllers/train_page_controller.py:127
+#: ui/controllers/train_page_controller.py:137
 msgid "Unknown architecture: {a}"
 msgstr ""
 
-#: ui/controllers/train_page_controller.py:129 ui/controllers/train_page_controller.py:184
+#: ui/controllers/train_page_controller.py:139 ui/controllers/train_page_controller.py:194
 msgid "Data directory does not exist."
 msgstr ""
 
-#: ui/controllers/train_page_controller.py:133
+#: ui/controllers/train_page_controller.py:143
 msgid "Resume checkpoint path does not exist."
 msgstr ""
 
-#: ui/controllers/train_page_controller.py:171
+#: ui/controllers/train_page_controller.py:181
 msgid "Image-generation LoRA training only supports the PyTorch framework (got: {fw})."
 msgstr ""
 
-#: ui/controllers/train_page_controller.py:179
+#: ui/controllers/train_page_controller.py:189
 msgid "Base model (a local checkpoint path or hub id) is required for image-generation LoRA."
 msgstr ""
 
-#: ui/controllers/train_page_controller.py:193
+#: ui/controllers/train_page_controller.py:203
 msgid "Could not determine the base model's architecture from {path}. Select one explicitly."
 msgstr ""
 
-#: ui/controllers/train_page_controller.py:199
+#: ui/controllers/train_page_controller.py:209
 msgid "Base architecture '{arch}' is recognized but not implemented yet."
 msgstr ""
 
@@ -3904,16 +4854,16 @@ msgstr ""
 msgid "OK"
 msgstr ""
 
-#: ui/lib/directory_line_edit_row.py:29 ui/pages/convert_page.py:201 ui/pages/data_page.py:985
-#: ui/pages/evaluate_page.py:389 ui/pages/export_page.py:197 ui/pages/info_page.py:152 ui/pages/text_page.py:174
-#: ui/pages/train_page.py:539
+#: ui/lib/directory_line_edit_row.py:29 ui/pages/convert_page.py:203 ui/pages/data_page.py:1001
+#: ui/pages/evaluate_page.py:393 ui/pages/export_page.py:199 ui/pages/info_page.py:152 ui/pages/text_page.py:174
+#: ui/pages/train_page.py:541
 msgid "Select directory"
 msgstr ""
 
-#: ui/lib/directory_line_edit_row.py:30 ui/pages/convert_page.py:142 ui/pages/convert_page.py:190 ui/pages/data_page.py:327
-#: ui/pages/data_page.py:974 ui/pages/evaluate_page.py:212 ui/pages/evaluate_page.py:373 ui/pages/export_page.py:129
-#: ui/pages/export_page.py:181 ui/pages/info_page.py:67 ui/pages/info_page.py:141 ui/pages/text_page.py:165
-#: ui/pages/text_page.py:223 ui/pages/train_page.py:325 ui/pages/train_page.py:481
+#: ui/lib/directory_line_edit_row.py:30 ui/pages/convert_page.py:144 ui/pages/convert_page.py:192 ui/pages/data_page.py:327
+#: ui/pages/data_page.py:990 ui/pages/evaluate_page.py:214 ui/pages/evaluate_page.py:377 ui/pages/export_page.py:131
+#: ui/pages/export_page.py:183 ui/pages/info_page.py:67 ui/pages/info_page.py:141 ui/pages/text_page.py:165
+#: ui/pages/text_page.py:223 ui/pages/train_page.py:327 ui/pages/train_page.py:483
 msgid "Browse..."
 msgstr ""
 
@@ -4136,7 +5086,7 @@ msgid "output.onnx"
 msgstr ""
 
 #: ui/lib/fast_directory_picker_qt.py:1000 ui/pages/config_page.py:82 ui/pages/config_page.py:160
-#: ui/pages/pipeline_config_page.py:257
+#: ui/pages/pipeline_config_page.py:270
 msgid "Save"
 msgstr ""
 
@@ -4221,7 +5171,7 @@ msgstr ""
 msgid "Cancelling…"
 msgstr ""
 
-#: ui/pages/config_page.py:80 ui/pages/config_page.py:159 ui/pages/pipeline_config_page.py:255
+#: ui/pages/config_page.py:80 ui/pages/config_page.py:159 ui/pages/pipeline_config_page.py:268
 msgid "Reload from disk"
 msgstr ""
 
@@ -4350,7 +5300,7 @@ msgstr ""
 msgid "Default main window size must look like WIDTHxHEIGHT (e.g. 1200x960)."
 msgstr ""
 
-#: ui/pages/config_page.py:390 ui/pages/pipeline_config_page.py:1024
+#: ui/pages/config_page.py:390 ui/pages/pipeline_config_page.py:1093
 msgid ""
 "Could not write:\n"
 "{path}\n"
@@ -4358,13 +5308,13 @@ msgid ""
 "{err}"
 msgstr ""
 
-#: ui/pages/config_page.py:401 ui/pages/pipeline_config_page.py:1039
+#: ui/pages/config_page.py:401 ui/pages/pipeline_config_page.py:1108
 msgid ""
 "Saved to:\n"
 "{path}"
 msgstr ""
 
-#: ui/pages/config_page.py:414 ui/pages/pipeline_config_page.py:1066
+#: ui/pages/config_page.py:414 ui/pages/pipeline_config_page.py:1135
 msgid ""
 "Could not write defaults to:\n"
 "{path}\n"
@@ -4378,119 +5328,119 @@ msgid ""
 "{path}"
 msgstr ""
 
-#: ui/pages/convert_page.py:77 ui/pages/convert_page.py:130
+#: ui/pages/convert_page.py:78 ui/pages/convert_page.py:132
 msgid "Required only for PyTorch -> ONNX"
 msgstr ""
 
-#: ui/pages/convert_page.py:82 ui/pages/convert_page.py:121 ui/pages/export_page.py:67 ui/pages/export_page.py:104
+#: ui/pages/convert_page.py:84 ui/pages/convert_page.py:123 ui/pages/export_page.py:69 ui/pages/export_page.py:106
 msgid "Input model"
 msgstr ""
 
-#: ui/pages/convert_page.py:83 ui/pages/convert_page.py:122
+#: ui/pages/convert_page.py:85 ui/pages/convert_page.py:124
 msgid "Output model"
 msgstr ""
 
-#: ui/pages/convert_page.py:84 ui/pages/convert_page.py:123
+#: ui/pages/convert_page.py:86 ui/pages/convert_page.py:125
 msgid "Source framework"
 msgstr ""
 
-#: ui/pages/convert_page.py:85 ui/pages/convert_page.py:124
+#: ui/pages/convert_page.py:87 ui/pages/convert_page.py:126
 msgid "Target format"
 msgstr ""
 
-#: ui/pages/convert_page.py:86 ui/pages/convert_page.py:125 ui/pages/evaluate_page.py:111 ui/pages/evaluate_page.py:157
-#: ui/pages/export_page.py:68 ui/pages/export_page.py:105 ui/pages/train_page.py:104 ui/pages/train_page.py:251
+#: ui/pages/convert_page.py:88 ui/pages/convert_page.py:127 ui/pages/evaluate_page.py:113 ui/pages/evaluate_page.py:159
+#: ui/pages/export_page.py:70 ui/pages/export_page.py:107 ui/pages/train_page.py:106 ui/pages/train_page.py:253
 msgid "Architecture"
 msgstr ""
 
-#: ui/pages/convert_page.py:87 ui/pages/convert_page.py:126 ui/pages/evaluate_page.py:112 ui/pages/evaluate_page.py:158
-#: ui/pages/export_page.py:69 ui/pages/export_page.py:106
+#: ui/pages/convert_page.py:89 ui/pages/convert_page.py:128 ui/pages/evaluate_page.py:114 ui/pages/evaluate_page.py:160
+#: ui/pages/export_page.py:71 ui/pages/export_page.py:108
 msgid "Num classes"
 msgstr ""
 
-#: ui/pages/convert_page.py:88 ui/pages/convert_page.py:127 ui/pages/evaluate_page.py:113 ui/pages/evaluate_page.py:159
-#: ui/pages/export_page.py:71 ui/pages/export_page.py:108 ui/pages/train_page.py:108 ui/pages/train_page.py:255
+#: ui/pages/convert_page.py:90 ui/pages/convert_page.py:129 ui/pages/evaluate_page.py:115 ui/pages/evaluate_page.py:161
+#: ui/pages/export_page.py:73 ui/pages/export_page.py:110 ui/pages/train_page.py:110 ui/pages/train_page.py:257
 msgid "Image size"
 msgstr ""
 
-#: ui/pages/convert_page.py:96 ui/pages/convert_page.py:132
+#: ui/pages/convert_page.py:98 ui/pages/convert_page.py:134
 msgid "Validate Conversion"
 msgstr ""
 
-#: ui/pages/convert_page.py:97 ui/pages/convert_page.py:133
+#: ui/pages/convert_page.py:99 ui/pages/convert_page.py:135
 msgid "Run Conversion"
 msgstr ""
 
-#: ui/pages/convert_page.py:106 ui/pages/convert_page.py:135
+#: ui/pages/convert_page.py:108 ui/pages/convert_page.py:137
 msgid "Conversion validation and execution messages will appear here."
 msgstr ""
 
-#: ui/pages/convert_page.py:117
+#: ui/pages/convert_page.py:119
 msgid "Prepare conversion jobs for ONNX and SafeTensors targets."
 msgstr ""
 
-#: ui/pages/convert_page.py:131
+#: ui/pages/convert_page.py:133
 msgid "Note: architecture/num_classes are needed for PyTorch -> ONNX."
 msgstr ""
 
-#: ui/pages/convert_page.py:209
+#: ui/pages/convert_page.py:211
 msgid "Select output file"
 msgstr ""
 
-#: ui/pages/convert_page.py:211
+#: ui/pages/convert_page.py:213
 msgid "Model files (*.onnx *.safetensors);;All files (*.*)"
 msgstr ""
 
-#: ui/pages/convert_page.py:218 ui/pages/export_page.py:192 ui/pages/info_page.py:160
+#: ui/pages/convert_page.py:220 ui/pages/export_page.py:194 ui/pages/info_page.py:160
 msgid "Select model file"
 msgstr ""
 
-#: ui/pages/convert_page.py:220 ui/pages/info_page.py:162
+#: ui/pages/convert_page.py:222 ui/pages/info_page.py:162
 msgid "Model files (*.pth *.pt *.h5 *.keras *.onnx *.safetensors);;All files (*.*)"
 msgstr ""
 
-#: ui/pages/convert_page.py:237 ui/pages/export_page.py:212
+#: ui/pages/convert_page.py:239 ui/pages/export_page.py:214
 msgid "Input model file does not exist."
 msgstr ""
 
-#: ui/pages/convert_page.py:239
+#: ui/pages/convert_page.py:241
 msgid "Output model parent directory does not exist."
 msgstr ""
 
-#: ui/pages/convert_page.py:250
+#: ui/pages/convert_page.py:252
 msgid "PyTorch -> ONNX requires architecture and num classes."
 msgstr ""
 
-#: ui/pages/convert_page.py:275
+#: ui/pages/convert_page.py:277
 msgid "[ok] conversion inputs valid (source={src})"
 msgstr ""
 
-#: ui/pages/convert_page.py:282 ui/pages/export_page.py:304 ui/pages/train_page.py:712
+#: ui/pages/convert_page.py:284 ui/pages/export_page.py:308 ui/pages/train_page.py:718
 msgid "[invalid] {err}"
 msgstr ""
 
-#: ui/pages/convert_page.py:300
+#: ui/pages/convert_page.py:302
 msgid "Convert model"
 msgstr ""
 
-#: ui/pages/convert_page.py:317
+#: ui/pages/convert_page.py:319
 msgid "[stopped] Conversion cancelled before completion."
 msgstr ""
 
-#: ui/pages/convert_page.py:328
+#: ui/pages/convert_page.py:330
 msgid "[done] Conversion succeeded."
 msgstr ""
 
-#: ui/pages/convert_page.py:331
+#: ui/pages/convert_page.py:333
 msgid "[failed] Conversion failed."
 msgstr ""
 
-#: ui/pages/convert_page.py:335 ui/pages/export_page.py:352 ui/pages/text_page.py:280 ui/pages/train_page.py:770
-#: ui/pages/train_page.py:888
+#: ui/pages/convert_page.py:337 ui/pages/export_page.py:356 ui/pages/text_page.py:280 ui/pages/train_page.py:776
+#: ui/pages/train_page.py:894
 msgid "[error] {err}"
 msgstr ""
 
-#: ui/pages/convert_page.py:345
+#: ui/pages/convert_page.py:347
 msgid "Model conversion reported an error. See Details for the underlying message."
 msgstr ""
 
@@ -4546,7 +5496,7 @@ msgid ""
 "--raw-data-dir C:\\path\\to\\raw_data"
 msgstr ""
 
-#: ui/pages/data_page.py:184 ui/pages/data_page.py:1293
+#: ui/pages/data_page.py:184 ui/pages/data_page.py:1310
 msgid "Latest space check"
 msgstr ""
 
@@ -4554,97 +5504,97 @@ msgstr ""
 msgid "No space estimate yet. It updates after the disk-space check finishes (first phase of Convert or Create Dataset)."
 msgstr ""
 
-#: ui/pages/data_page.py:196 ui/pages/data_page.py:607
+#: ui/pages/data_page.py:196 ui/pages/data_page.py:612
 msgid "Source dir"
 msgstr ""
 
-#: ui/pages/data_page.py:197 ui/pages/data_page.py:608
+#: ui/pages/data_page.py:197 ui/pages/data_page.py:613
 msgid "Subdirs (space-separated)"
 msgstr ""
 
-#: ui/pages/data_page.py:198 ui/pages/data_page.py:609
+#: ui/pages/data_page.py:198 ui/pages/data_page.py:614
 msgid "Target count"
 msgstr ""
 
-#: ui/pages/data_page.py:199 ui/pages/data_page.py:610
+#: ui/pages/data_page.py:199 ui/pages/data_page.py:615
 msgid "Target dir"
 msgstr ""
 
-#: ui/pages/data_page.py:200 ui/pages/data_page.py:611
+#: ui/pages/data_page.py:200 ui/pages/data_page.py:616
 msgid "Rejected dir"
 msgstr ""
 
-#: ui/pages/data_page.py:201 ui/pages/data_page.py:612
+#: ui/pages/data_page.py:201 ui/pages/data_page.py:617
 msgid "Subdir weights"
 msgstr ""
 
 #: ui/pages/data_page.py:202 ui/pages/data_page.py:207 ui/pages/data_page.py:211 ui/pages/data_page.py:221
-#: ui/pages/data_page.py:227 ui/pages/data_page.py:613 ui/pages/data_page.py:631 ui/pages/data_page.py:650
-#: ui/pages/data_page.py:709 ui/pages/data_page.py:751
+#: ui/pages/data_page.py:227 ui/pages/data_page.py:618 ui/pages/data_page.py:636 ui/pages/data_page.py:655
+#: ui/pages/data_page.py:714 ui/pages/data_page.py:765
 msgid "Raw data dir"
 msgstr ""
 
-#: ui/pages/data_page.py:207 ui/pages/data_page.py:632
+#: ui/pages/data_page.py:207 ui/pages/data_page.py:637
 msgid "Format (jpeg/jpg)"
 msgstr ""
 
-#: ui/pages/data_page.py:207 ui/pages/data_page.py:233 ui/pages/data_page.py:633 ui/pages/data_page.py:764
-#: ui/pages/export_page.py:72 ui/pages/export_page.py:109 ui/pages/train_page.py:112 ui/pages/train_page.py:258
+#: ui/pages/data_page.py:207 ui/pages/data_page.py:233 ui/pages/data_page.py:638 ui/pages/data_page.py:778
+#: ui/pages/export_page.py:74 ui/pages/export_page.py:111 ui/pages/train_page.py:114 ui/pages/train_page.py:260
 msgid "Run ID (optional)"
 msgstr ""
 
-#: ui/pages/data_page.py:211 ui/pages/data_page.py:663
+#: ui/pages/data_page.py:211 ui/pages/data_page.py:668
 msgid "Snapshot Run ID (optional)"
 msgstr ""
 
-#: ui/pages/data_page.py:215 ui/pages/data_page.py:653
+#: ui/pages/data_page.py:215 ui/pages/data_page.py:658
 msgid ""
 "Review cross-class duplicates only: same-class CONVERTED duplicates are removed automatically; JSON + resolver list "
 "cross-class groups after run"
 msgstr ""
 
-#: ui/pages/data_page.py:221 ui/pages/data_page.py:711
+#: ui/pages/data_page.py:221 ui/pages/data_page.py:716
 msgid "Review dir (optional)"
 msgstr ""
 
-#: ui/pages/data_page.py:226 ui/pages/data_page.py:750 ui/pages/evaluate_page.py:107 ui/pages/evaluate_page.py:153
-#: ui/pages/train_page.py:101 ui/pages/train_page.py:248
+#: ui/pages/data_page.py:226 ui/pages/data_page.py:764 ui/pages/evaluate_page.py:109 ui/pages/evaluate_page.py:155
+#: ui/pages/train_page.py:103 ui/pages/train_page.py:250
 msgid "Model type"
 msgstr ""
 
-#: ui/pages/data_page.py:228 ui/pages/data_page.py:752
+#: ui/pages/data_page.py:228 ui/pages/data_page.py:766
 msgid "Output data dir"
 msgstr ""
 
-#: ui/pages/data_page.py:229 ui/pages/data_page.py:753
+#: ui/pages/data_page.py:229 ui/pages/data_page.py:767
 msgid "Test items per class"
 msgstr ""
 
-#: ui/pages/data_page.py:230 ui/pages/data_page.py:757 ui/pages/pipeline_config_page.py:466
+#: ui/pages/data_page.py:230 ui/pages/data_page.py:771 ui/pages/pipeline_config_page.py:479
 msgid "Test split mode"
 msgstr ""
 
-#: ui/pages/data_page.py:231 ui/pages/data_page.py:762 ui/pages/pipeline_config_page.py:467
+#: ui/pages/data_page.py:231 ui/pages/data_page.py:776 ui/pages/pipeline_config_page.py:480
 msgid "Small-class threshold (weighted)"
 msgstr ""
 
-#: ui/pages/data_page.py:232 ui/pages/data_page.py:763
+#: ui/pages/data_page.py:232 ui/pages/data_page.py:777
 msgid "Seed (optional)"
 msgstr ""
 
-#: ui/pages/data_page.py:234 ui/pages/data_page.py:765
+#: ui/pages/data_page.py:234 ui/pages/data_page.py:779
 msgid "Max train per class"
 msgstr ""
 
-#: ui/pages/data_page.py:240 ui/pages/data_page.py:746 ui/pages/pipeline_config_page.py:373
+#: ui/pages/data_page.py:240 ui/pages/data_page.py:751 ui/pages/pipeline_config_page.py:386
 msgid "None"
 msgstr ""
 
-#: ui/pages/data_page.py:241 ui/pages/data_page.py:747
+#: ui/pages/data_page.py:241 ui/pages/data_page.py:752
 msgid "Balance train set to smallest class"
 msgstr ""
 
-#: ui/pages/data_page.py:242 ui/pages/data_page.py:748
+#: ui/pages/data_page.py:242 ui/pages/data_page.py:762
 msgid "Allow external/removable storage"
 msgstr ""
 
@@ -4661,7 +5611,7 @@ msgid ""
 "data directory with enough free space; check “Allow external/removable storage” when writing to removable drives."
 msgstr ""
 
-#: ui/pages/data_page.py:265 ui/pages/data_page.py:266 ui/pages/data_page.py:267 ui/pages/train_page.py:309
+#: ui/pages/data_page.py:265 ui/pages/data_page.py:266 ui/pages/data_page.py:267 ui/pages/train_page.py:311
 msgid "Latest"
 msgstr ""
 
@@ -4704,72 +5654,82 @@ msgid ""
 "return them to CONVERTED/ manually."
 msgstr ""
 
-#: ui/pages/data_page.py:635
+#: ui/pages/data_page.py:640
 msgid "Skip free-space check (not recommended; use if you accept the risk)"
 msgstr ""
 
-#: ui/pages/data_page.py:678
+#: ui/pages/data_page.py:683
 msgid ""
 "Scope note: Deduplicate only processes files inside each class folder's CONVERTED directory "
 "(raw_data/<class>/CONVERTED). Other folders, including IMAGES and root-level utility directories, are not scanned."
 msgstr ""
 
-#: ui/pages/data_page.py:755 ui/pages/pipeline_config_page.py:363
+#: ui/pages/data_page.py:754
+msgid "Clear earlier dataset and training data from the snapshot"
+msgstr ""
+
+#: ui/pages/data_page.py:758
+msgid ""
+"Before recording this run, clear per-image dataset and training records, their step errors and training timing; "
+"gather, convert and deduplicate data are kept."
+msgstr ""
+
+#: ui/pages/data_page.py:769 ui/pages/pipeline_config_page.py:376
 msgid "Fixed count per class"
 msgstr ""
 
-#: ui/pages/data_page.py:756 ui/pages/pipeline_config_page.py:364
+#: ui/pages/data_page.py:770 ui/pages/pipeline_config_page.py:377
 msgid "Dataset-weighted (modulated)"
 msgstr ""
 
-#: ui/pages/data_page.py:760
+#: ui/pages/data_page.py:774
 msgid "Same as test per class"
 msgstr ""
 
-#: ui/pages/data_page.py:769
+#: ui/pages/data_page.py:784
 msgid "Skip free-space check on output drive (not recommended)"
 msgstr ""
 
-#: ui/pages/data_page.py:808
+#: ui/pages/data_page.py:824
 msgid ""
 "Pick the subcommand, then type any arguments for ``mb data <subcommand> …`` (line breaks are fine). The active "
 "pipeline config path is passed as ``--config`` when you do not include it below. Cancellation is not applied to this "
 "path—use Ctrl+C in a terminal if you need to stop a long job."
 msgstr ""
 
-#: ui/pages/data_page.py:815
+#: ui/pages/data_page.py:831
 msgid "Command"
 msgstr ""
 
-#: ui/pages/data_page.py:817
+#: ui/pages/data_page.py:833
 msgid "Arguments (optional)"
 msgstr ""
 
-#: ui/pages/data_page.py:834
+#: ui/pages/data_page.py:850
 msgid "Could not parse arguments (check quotes and line breaks): {err}"
 msgstr ""
 
-#: ui/pages/data_page.py:850
+#: ui/pages/data_page.py:866
 msgid ""
 "Copy samples from source subdirectories into class folders under the raw data root. Skip this tab if your data is "
 "already organized as one folder per class."
 msgstr ""
 
-#: ui/pages/data_page.py:854
+#: ui/pages/data_page.py:870
 msgid ""
 "Normalize images to JPEG under each class’s CONVERTED/ folder. Video/GIF extracts: the frame JPEG is written to "
 "CONVERTED/ and a duplicate copy to visual_media_review/ for inspection only. Point Raw data dir at the same tree on "
 "an internal or external drive; outputs stay beside sources."
 msgstr ""
 
-#: ui/pages/data_page.py:860
+#: ui/pages/data_page.py:876
 msgid ""
 "Remove duplicates and quarantine very small images from class CONVERTED/ folders only (raw_data/<class>/CONVERTED); "
 "other folders are ignored. Borderline-small files move to each class’s small_images_review/—Create Dataset does not "
 "read that folder unless you copy back into CONVERTED/."
 msgstr ""
 
-#: ui/pages/data_page.py:866
+#: ui/pages/data_page.py:882
 msgid ""
 "Optional: enlarge undersized images from the review area. Outputs go under upscaled_small_images/; Create Dataset "
 "still uses CONVERTED/ only—merge copies there if needed. Default review dir when empty is "
@@ -4777,7 +5737,7 @@ msgid ""
 "raw_data/<class>/small_images_review/."
 msgstr ""
 
-#: ui/pages/data_page.py:872
+#: ui/pages/data_page.py:888
 msgid ""
 "After initial Convert (and any JPEG extension repair if needed), optionally Dedup/Upscale: copies from each class’s "
 "CONVERTED/ into train/ and test/ under the output data directory. Does not pull from small_images_review, "
@@ -4785,38 +5745,38 @@ msgid ""
 "data stays external."
 msgstr ""
 
-#: ui/pages/data_page.py:878
+#: ui/pages/data_page.py:894
 msgid "Choose a data subcommand and optional ``mb data …`` arguments in the text box (same flags as the CLI)."
 msgstr ""
 
-#: ui/pages/data_page.py:898
+#: ui/pages/data_page.py:914
 msgid ""
 "Gather copies files into timestamped runs under the target dir and tracks hashes so reruns skip already-seen files. "
 "Set raw data dir to the pipeline root used by later steps."
 msgstr ""
 
-#: ui/pages/data_page.py:902
+#: ui/pages/data_page.py:918
 msgid ""
 "Convert walks class folders, writes CONVERTED/ JPEGs, and records a unified snapshot. For image classification, "
 "videos and multi-frame GIFs may yield a random frame JPEG in CONVERTED/ plus a duplicate in visual_media_review/ for "
 "review only. Very large images are downscaled (max edge 4000px)."
 msgstr ""
 
-#: ui/pages/data_page.py:908
+#: ui/pages/data_page.py:924
 msgid ""
 "Deduplicate scans only class CONVERTED/ folders, removes duplicate images, and handles tiny dimensions: removes very "
 "small images and moves borderline-small ones to each class’s small_images_review/ for optional upscale. Create "
 "Dataset sources CONVERTED/ JPEGs only."
 msgstr ""
 
-#: ui/pages/data_page.py:913
+#: ui/pages/data_page.py:929
 msgid ""
 "Optional: reads the small-image review tree and writes upscaled copies under upscaled_small_images/. Create Dataset "
 "does not read that output—copy wanted files into CONVERTED/ before create-dataset if they should appear in "
 "train/test."
 msgstr ""
 
-#: ui/pages/data_page.py:918
+#: ui/pages/data_page.py:934
 msgid ""
 "Prerequisite: Convert has been run (CONVERTED/ + snapshot). JPEG extension repair updates that snapshot for repaired "
 "files—you do not need another full Convert for snapshot alignment. Copies only from each class’s CONVERTED/ (not "
@@ -4824,13 +5784,13 @@ msgid ""
 " internal disk if raw data lives on external storage."
 msgstr ""
 
-#: ui/pages/data_page.py:925
+#: ui/pages/data_page.py:941
 msgid ""
 "Runs ``mb data <subcommand>`` with the optional argument text you provide (parsed like the shell). The GUI injects "
 "``--config`` when it is not already present."
 msgstr ""
 
-#: ui/pages/data_page.py:942
+#: ui/pages/data_page.py:958
 msgid ""
 "Storage: convert reads and writes under the raw data path you choose (including on removable drives). Create Dataset "
 "copies into the output data directory—often set that to your main disk. Large images: convert downscales long edges; "
@@ -4842,29 +5802,29 @@ msgid ""
 "want back into CONVERTED/."
 msgstr ""
 
-#: ui/pages/data_page.py:993 ui/pages/evaluate_page.py:384 ui/pages/text_page.py:176
+#: ui/pages/data_page.py:1009 ui/pages/evaluate_page.py:388 ui/pages/text_page.py:176
 msgid "Select file"
 msgstr ""
 
-#: ui/pages/data_page.py:995
+#: ui/pages/data_page.py:1011
 msgid "All files (*.*)"
 msgstr ""
 
-#: ui/pages/data_page.py:1007 ui/pages/data_page.py:1023 ui/pages/train_page.py:505
+#: ui/pages/data_page.py:1023 ui/pages/data_page.py:1039 ui/pages/train_page.py:507
 msgid "No snapshot found"
 msgstr ""
 
-#: ui/pages/data_page.py:1008 ui/pages/train_page.py:506
+#: ui/pages/data_page.py:1024 ui/pages/train_page.py:508
 msgid ""
 "No snapshot_*.json files were found under:\n"
 "{path}"
 msgstr ""
 
-#: ui/pages/data_page.py:1024
+#: ui/pages/data_page.py:1040
 msgid "No snapshot_*.json files were found in the search paths for the current directories."
 msgstr ""
 
-#: ui/pages/data_page.py:1054
+#: ui/pages/data_page.py:1070
 msgid ""
 "Optional. Leave empty to start a new conversion run and write a new snapshot file.\n"
 "\n"
@@ -4875,13 +5835,13 @@ msgid ""
 "Example: snapshot_20260408_abc123.json"
 msgstr ""
 
-#: ui/pages/data_page.py:1069
+#: ui/pages/data_page.py:1085
 msgid ""
 "  (Raw data directory must exist to list class folders; until then, search still includes the raw dir, its parent, "
 "and the output data dir.)"
 msgstr ""
 
-#: ui/pages/data_page.py:1074
+#: ui/pages/data_page.py:1090
 msgid ""
 "Optional. Leave empty to use the latest unified snapshot found along the search order below.\n"
 "\n"
@@ -4892,7 +5852,7 @@ msgid ""
 "Output data directory (for context): {data_dir}"
 msgstr ""
 
-#: ui/pages/data_page.py:1088
+#: ui/pages/data_page.py:1104
 msgid ""
 "Optional. Same Run ID as Convert / Create Dataset (shared across the Data page). Leave empty to load the latest "
 "loadable snapshot under:\n"
@@ -4903,164 +5863,164 @@ msgid ""
 "in that directory. Used when opening the duplicate resolver from disk; deduplicate Run does not require a Run ID."
 msgstr ""
 
-#: ui/pages/data_page.py:1142
+#: ui/pages/data_page.py:1158
 msgid "[ok] {cmd}: inputs look valid"
 msgstr ""
 
-#: ui/pages/data_page.py:1146
+#: ui/pages/data_page.py:1162
 msgid "[invalid] {cmd}: {err}"
 msgstr ""
 
-#: ui/pages/data_page.py:1155
+#: ui/pages/data_page.py:1171
 msgid "Source dir does not exist."
 msgstr ""
 
-#: ui/pages/data_page.py:1158
+#: ui/pages/data_page.py:1174
 msgid "Provide at least one subdirectory."
 msgstr ""
 
-#: ui/pages/data_page.py:1164
+#: ui/pages/data_page.py:1180
 msgid "Subdir weights must be in subdir:weight format."
 msgstr ""
 
-#: ui/pages/data_page.py:1185
+#: ui/pages/data_page.py:1201
 msgid "Format must be jpeg or jpg."
 msgstr ""
 
-#: ui/pages/data_page.py:1191
+#: ui/pages/data_page.py:1207
 msgid "Raw data directory must exist when a Run ID is set (snapshot is loaded from there)."
 msgstr ""
 
-#: ui/pages/data_page.py:1195
+#: ui/pages/data_page.py:1211
 msgid ""
 "No loadable unified snapshot for Run ID {rid!r}. Expected {name} under:\n"
 "  {dir}"
 msgstr ""
 
-#: ui/pages/data_page.py:1223
+#: ui/pages/data_page.py:1239
 msgid ""
 "Text classification datasets are prepared outside mb as a dataset.tsv with a fixed split column; check one on the "
 "Text page (Verify)."
 msgstr ""
 
-#: ui/pages/data_page.py:1230
+#: ui/pages/data_page.py:1246
 msgid "Raw data dir does not exist."
 msgstr ""
 
-#: ui/pages/data_page.py:1245
+#: ui/pages/data_page.py:1261
 msgid ""
 "No loadable unified snapshot for Run ID {rid!r} in the search paths (see the Run ID field tooltip for locations "
 "checked)."
 msgstr ""
 
-#: ui/pages/data_page.py:1288
+#: ui/pages/data_page.py:1305
 msgid "Could not resolve latest snapshot path: %s"
 msgstr ""
 
-#: ui/pages/data_page.py:1312 ui/pages/data_page.py:1337
+#: ui/pages/data_page.py:1329 ui/pages/data_page.py:1354
 msgid "Skipped (free-space estimate not run)."
 msgstr ""
 
-#: ui/pages/data_page.py:1320 ui/pages/data_page.py:1348
+#: ui/pages/data_page.py:1337 ui/pages/data_page.py:1365
 msgid "Insufficient disk space (estimate)"
 msgstr ""
 
-#: ui/pages/data_page.py:1321 ui/pages/data_page.py:1349
+#: ui/pages/data_page.py:1338 ui/pages/data_page.py:1366
 msgid ""
 "{msg}\n"
 "\n"
 "Continue anyway?"
 msgstr ""
 
-#: ui/pages/data_page.py:1366
+#: ui/pages/data_page.py:1383
 msgid "External storage"
 msgstr ""
 
-#: ui/pages/data_page.py:1368
+#: ui/pages/data_page.py:1385
 msgid ""
 "The target data directory is on external or removable storage, and \"Allow external storage\" is not checked. Enable "
 "it on the Create Dataset tab or choose a different data directory."
 msgstr ""
 
-#: ui/pages/data_page.py:1378
+#: ui/pages/data_page.py:1395
 msgid "Confirm"
 msgstr ""
 
-#: ui/pages/data_page.py:1379
+#: ui/pages/data_page.py:1396
 msgid "Source and target are on the same drive. Continue dataset creation?"
 msgstr ""
 
-#: ui/pages/data_page.py:1415
+#: ui/pages/data_page.py:1432
 msgid "Data: {cmd}"
 msgstr ""
 
-#: ui/pages/data_page.py:1433
+#: ui/pages/data_page.py:1450
 msgid "Checking free space…"
 msgstr ""
 
-#: ui/pages/data_page.py:1437
+#: ui/pages/data_page.py:1454
 msgid "Converting…"
 msgstr ""
 
-#: ui/pages/data_page.py:1439
+#: ui/pages/data_page.py:1456
 msgid "Creating dataset…"
 msgstr ""
 
-#: ui/pages/data_page.py:1517
+#: ui/pages/data_page.py:1535
 msgid "Running: {line}"
 msgstr ""
 
-#: ui/pages/data_page.py:1529
+#: ui/pages/data_page.py:1547
 msgid "[done] Data command completed successfully."
 msgstr ""
 
-#: ui/pages/data_page.py:1545
+#: ui/pages/data_page.py:1563
 msgid "[failed] Data command reported failure."
 msgstr ""
 
-#: ui/pages/data_page.py:1557
+#: ui/pages/data_page.py:1575
 msgid "[stopped] Data command cancelled — partial copies or snapshot updates may exist; check folders before re-running."
 msgstr ""
 
-#: ui/pages/data_page.py:1579
+#: ui/pages/data_page.py:1597
 msgid "Data command failed"
 msgstr ""
 
-#: ui/pages/data_page.py:1580
+#: ui/pages/data_page.py:1598
 msgid "A data pipeline step reported an error. See Details for the full message."
 msgstr ""
 
-#: ui/pages/data_page.py:1615
+#: ui/pages/data_page.py:1633
 msgid "[dedup] No loadable snapshot found for duplicate resolver."
 msgstr ""
 
-#: ui/pages/data_page.py:1618
+#: ui/pages/data_page.py:1636
 msgid "[dedup] No potential duplicates were recorded in the snapshot."
 msgstr ""
 
-#: ui/pages/data_page.py:1623
+#: ui/pages/data_page.py:1641
 msgid "Duplicates found"
 msgstr ""
 
-#: ui/pages/data_page.py:1624
+#: ui/pages/data_page.py:1642
 msgid "Open duplicate resolver window now?"
 msgstr ""
 
-#: ui/pages/data_page.py:1632
+#: ui/pages/data_page.py:1650
 msgid "Invalid raw data directory"
 msgstr ""
 
-#: ui/pages/data_page.py:1633
+#: ui/pages/data_page.py:1651
 msgid ""
 "Raw data directory does not exist:\n"
 "{path}"
 msgstr ""
 
-#: ui/pages/data_page.py:1644
+#: ui/pages/data_page.py:1662
 msgid "No snapshot"
 msgstr ""
 
-#: ui/pages/data_page.py:1646
+#: ui/pages/data_page.py:1664
 msgid ""
 "No loadable unified snapshot was found under:\n"
 "{path}\n"
@@ -5068,396 +6028,396 @@ msgid ""
 "Expected snapshot_<run_id>.json (leave Run ID empty for the latest file tried in sorted name order)."
 msgstr ""
 
-#: ui/pages/data_page.py:1655
+#: ui/pages/data_page.py:1673
 msgid "Nothing to review"
 msgstr ""
 
-#: ui/pages/data_page.py:1657
+#: ui/pages/data_page.py:1675
 msgid ""
 "A snapshot loaded, but it does not list any cross-class duplicate groups for the resolver. Run Deduplicate with list-"
 "only if you have not yet, or pick another Run ID."
 msgstr ""
 
-#: ui/pages/evaluate_page.py:85 ui/pages/evaluate_page.py:166
+#: ui/pages/evaluate_page.py:86 ui/pages/evaluate_page.py:168
 msgid "Infer from file"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:92 ui/pages/evaluate_page.py:165 ui/pages/export_page.py:57 ui/pages/export_page.py:61
-#: ui/pages/export_page.py:113 ui/pages/export_page.py:114 ui/pages/train_page.py:87 ui/pages/train_page.py:302
+#: ui/pages/evaluate_page.py:93 ui/pages/evaluate_page.py:167 ui/pages/export_page.py:58 ui/pages/export_page.py:62
+#: ui/pages/export_page.py:115 ui/pages/export_page.py:116 ui/pages/train_page.py:88 ui/pages/train_page.py:304
 msgid "Auto"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:104 ui/pages/evaluate_page.py:168
+#: ui/pages/evaluate_page.py:106 ui/pages/evaluate_page.py:170
 msgid "optional, e.g. cuda or cpu"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:106 ui/pages/evaluate_page.py:152
+#: ui/pages/evaluate_page.py:108 ui/pages/evaluate_page.py:154
 msgid "Eval data dir (ImageFolder)"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:108 ui/pages/evaluate_page.py:154 ui/pages/pipeline_config_page.py:475
-#: ui/pages/train_page.py:103 ui/pages/train_page.py:250
+#: ui/pages/evaluate_page.py:110 ui/pages/evaluate_page.py:156 ui/pages/pipeline_config_page.py:488
+#: ui/pages/train_page.py:105 ui/pages/train_page.py:252
 msgid "Label mode"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:109 ui/pages/evaluate_page.py:155
+#: ui/pages/evaluate_page.py:111 ui/pages/evaluate_page.py:157
 msgid "Model checkpoint"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:110 ui/pages/evaluate_page.py:156 ui/pages/train_page.py:102 ui/pages/train_page.py:249
+#: ui/pages/evaluate_page.py:112 ui/pages/evaluate_page.py:158 ui/pages/train_page.py:104 ui/pages/train_page.py:251
 msgid "Framework"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:114 ui/pages/evaluate_page.py:160 ui/pages/pipeline_config_page.py:571
-#: ui/pages/train_page.py:107 ui/pages/train_page.py:254
+#: ui/pages/evaluate_page.py:116 ui/pages/evaluate_page.py:162 ui/pages/pipeline_config_page.py:616
+#: ui/pages/train_page.py:109 ui/pages/train_page.py:256
 msgid "Batch size"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:115 ui/pages/evaluate_page.py:161 ui/pages/pipeline_config_page.py:222
-#: ui/pages/pipeline_config_page.py:513
+#: ui/pages/evaluate_page.py:117 ui/pages/evaluate_page.py:163 ui/pages/pipeline_config_page.py:228
+#: ui/pages/pipeline_config_page.py:526
 msgid "DataLoader workers"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:116 ui/pages/evaluate_page.py:162 ui/pages/pipeline_config_page.py:580
+#: ui/pages/evaluate_page.py:118 ui/pages/evaluate_page.py:164 ui/pages/pipeline_config_page.py:625
 msgid "Device"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:144
+#: ui/pages/evaluate_page.py:146
 msgid ""
 "Score checkpoints on a labeled split, list disagreements with folder labels, or compare two models in one pass (CLI: "
 "{cmd})."
 msgstr ""
 
-#: ui/pages/evaluate_page.py:148
+#: ui/pages/evaluate_page.py:150
 msgid "Shared with metrics / misclassified"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:167 ui/pages/evaluate_page.py:462
+#: ui/pages/evaluate_page.py:169 ui/pages/evaluate_page.py:466
 msgid "Same as primary"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:169
+#: ui/pages/evaluate_page.py:171
 msgid "Metrics"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:170
+#: ui/pages/evaluate_page.py:172
 msgid "Misclassified"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:171 ui/pages/text_page.py:194
+#: ui/pages/evaluate_page.py:173 ui/pages/text_page.py:194
 msgid "Compare"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:175 ui/pages/evaluate_page.py:440
+#: ui/pages/evaluate_page.py:177 ui/pages/evaluate_page.py:444
 msgid "Max rows (0 = no cap)"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:175 ui/pages/evaluate_page.py:441
+#: ui/pages/evaluate_page.py:177 ui/pages/evaluate_page.py:445
 msgid "Output CSV"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:179 ui/pages/evaluate_page.py:471
+#: ui/pages/evaluate_page.py:181 ui/pages/evaluate_page.py:475
 msgid "Model A"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:180 ui/pages/evaluate_page.py:472
+#: ui/pages/evaluate_page.py:182 ui/pages/evaluate_page.py:476
 msgid "Model B"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:181 ui/pages/evaluate_page.py:473
+#: ui/pages/evaluate_page.py:183 ui/pages/evaluate_page.py:477
 msgid "Framework B"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:182 ui/pages/evaluate_page.py:474
+#: ui/pages/evaluate_page.py:184 ui/pages/evaluate_page.py:478
 msgid "Architecture B"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:183 ui/pages/evaluate_page.py:475
+#: ui/pages/evaluate_page.py:185 ui/pages/evaluate_page.py:479
 msgid "Max disagreement rows (0 = no cap)"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:184 ui/pages/evaluate_page.py:476 ui/pages/text_page.py:124 ui/pages/text_page.py:197
-#: ui/pages/text_page.py:375
+#: ui/pages/evaluate_page.py:186 ui/pages/evaluate_page.py:480 ui/pages/text_page.py:124 ui/pages/text_page.py:197
+#: ui/pages/text_page.py:378
 msgid "Output TSV"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:187 ui/pages/evaluate_page.py:188 ui/pages/evaluate_page.py:437 ui/pages/evaluate_page.py:468
+#: ui/pages/evaluate_page.py:189 ui/pages/evaluate_page.py:190 ui/pages/evaluate_page.py:441 ui/pages/evaluate_page.py:472
 msgid "No cap"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:189 ui/pages/evaluate_page.py:195 ui/pages/evaluate_page.py:197
+#: ui/pages/evaluate_page.py:191 ui/pages/evaluate_page.py:197 ui/pages/evaluate_page.py:199
 msgid "Validate (dry-run)"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:190
+#: ui/pages/evaluate_page.py:192
 msgid "Run metrics"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:192
+#: ui/pages/evaluate_page.py:194
 msgid "Per-class metrics (averages exclude classes with no samples in the split)"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:194
+#: ui/pages/evaluate_page.py:196
 msgid "Confusion matrix (rows = true class, cols = predicted)"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:196
+#: ui/pages/evaluate_page.py:198
 msgid "Run misclassified"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:198
+#: ui/pages/evaluate_page.py:200
 msgid "Run compare"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:199
+#: ui/pages/evaluate_page.py:201
 msgid "Evaluation output will appear here."
 msgstr ""
 
-#: ui/pages/evaluate_page.py:218
+#: ui/pages/evaluate_page.py:220
 msgid "[info] Adjust paths and choose a tab, then Validate or Run."
 msgstr ""
 
-#: ui/pages/evaluate_page.py:386
+#: ui/pages/evaluate_page.py:390
 msgid "Models (*.pth *.pt *.h5 *.keras);;All files (*.*)"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:482
+#: ui/pages/evaluate_page.py:486
 msgid ""
 "Compare uses the same eval directory, image size, batch, workers, and device as above. Model A uses the shared "
 "architecture; set architecture B if checkpoint B differs."
 msgstr ""
 
-#: ui/pages/evaluate_page.py:604 ui/pages/evaluate_page.py:632 ui/pages/text_page.py:192
+#: ui/pages/evaluate_page.py:608 ui/pages/evaluate_page.py:636 ui/pages/text_page.py:192
 msgid "Evaluate"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:607
+#: ui/pages/evaluate_page.py:611
 msgid "[run] {cmd}"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:635 ui/pages/evaluate_page.py:653
+#: ui/pages/evaluate_page.py:639 ui/pages/evaluate_page.py:657
 msgid "Running…"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:665 ui/pages/evaluate_page.py:839
+#: ui/pages/evaluate_page.py:669 ui/pages/evaluate_page.py:843
 msgid "[done]"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:674 ui/pages/evaluate_page.py:848
+#: ui/pages/evaluate_page.py:678 ui/pages/evaluate_page.py:852
 msgid "[done] Exit code 0."
 msgstr ""
 
-#: ui/pages/evaluate_page.py:681 ui/pages/evaluate_page.py:855
+#: ui/pages/evaluate_page.py:685 ui/pages/evaluate_page.py:859
 msgid "[failed] Exit code {c}."
 msgstr ""
 
-#: ui/pages/evaluate_page.py:703
+#: ui/pages/evaluate_page.py:707
 msgid "class"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:703 ui/pages/evaluate_page.py:762
+#: ui/pages/evaluate_page.py:707 ui/pages/evaluate_page.py:766
 msgid "precision"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:703 ui/pages/evaluate_page.py:763
+#: ui/pages/evaluate_page.py:707 ui/pages/evaluate_page.py:767
 msgid "recall"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:703 ui/pages/evaluate_page.py:764
+#: ui/pages/evaluate_page.py:707 ui/pages/evaluate_page.py:768
 msgid "f1"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:703 ui/pages/evaluate_page.py:765
+#: ui/pages/evaluate_page.py:707 ui/pages/evaluate_page.py:769
 msgid "support"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:703 ui/pages/evaluate_page.py:766
+#: ui/pages/evaluate_page.py:707 ui/pages/evaluate_page.py:770
 msgid "predicted"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:706
+#: ui/pages/evaluate_page.py:710
 msgid "macro avg"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:706
+#: ui/pages/evaluate_page.py:710
 msgid "weighted avg"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:761
+#: ui/pages/evaluate_page.py:765
 msgid "label"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:767
+#: ui/pages/evaluate_page.py:771
 msgid "threshold"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:795
+#: ui/pages/evaluate_page.py:799
 msgid "micro F1"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:795
+#: ui/pages/evaluate_page.py:799
 msgid "macro F1"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:864
+#: ui/pages/evaluate_page.py:868
 msgid "[error] {m}"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:873
+#: ui/pages/evaluate_page.py:877
 msgid "Evaluate failed"
 msgstr ""
 
-#: ui/pages/evaluate_page.py:874
+#: ui/pages/evaluate_page.py:878
 msgid "The evaluation task reported an error."
 msgstr ""
 
-#: ui/pages/export_page.py:70 ui/pages/export_page.py:107 ui/pages/pipeline_config_page.py:560
+#: ui/pages/export_page.py:72 ui/pages/export_page.py:109 ui/pages/pipeline_config_page.py:605
 msgid "Dataset directory"
 msgstr ""
 
-#: ui/pages/export_page.py:73 ui/pages/export_page.py:110
+#: ui/pages/export_page.py:75 ui/pages/export_page.py:112
 msgid "Generate architecture stub"
 msgstr ""
 
-#: ui/pages/export_page.py:81 ui/pages/export_page.py:121
+#: ui/pages/export_page.py:83 ui/pages/export_page.py:123
 msgid "Validate Export"
 msgstr ""
 
-#: ui/pages/export_page.py:82 ui/pages/export_page.py:122
+#: ui/pages/export_page.py:84 ui/pages/export_page.py:124
 msgid "Run Export"
 msgstr ""
 
-#: ui/pages/export_page.py:100
+#: ui/pages/export_page.py:102
 msgid "Export a deployment bundle (SafeTensors + manifest) after conversion/training."
 msgstr ""
 
-#: ui/pages/export_page.py:117
+#: ui/pages/export_page.py:119
 msgid ""
 "Class names are auto-resolved from snapshot or dataset directory. Tip: leave architecture/num classes/image size on "
 "Auto to use defaults."
 msgstr ""
 
-#: ui/pages/export_page.py:123
+#: ui/pages/export_page.py:125
 msgid "Export validation and execution messages will appear here."
 msgstr ""
 
-#: ui/pages/export_page.py:194
+#: ui/pages/export_page.py:196
 msgid "Model files (*.pth *.pt);;All files (*.*)"
 msgstr ""
 
-#: ui/pages/export_page.py:215
+#: ui/pages/export_page.py:217
 msgid "Input model parent directory does not exist."
 msgstr ""
 
-#: ui/pages/export_page.py:296
+#: ui/pages/export_page.py:300
 msgid "[ok] export inputs valid (arch={arch}, classes={n})"
 msgstr ""
 
-#: ui/pages/export_page.py:297 ui/pages/export_page.py:298
+#: ui/pages/export_page.py:301 ui/pages/export_page.py:302
 msgid "auto"
 msgstr ""
 
-#: ui/pages/export_page.py:309
+#: ui/pages/export_page.py:313
 msgid "[run] mb export bundle"
 msgstr ""
 
-#: ui/pages/export_page.py:320
+#: ui/pages/export_page.py:324
 msgid "Export bundle"
 msgstr ""
 
-#: ui/pages/export_page.py:324
+#: ui/pages/export_page.py:328
 msgid "Cancelled before export started"
 msgstr ""
 
-#: ui/pages/export_page.py:328
+#: ui/pages/export_page.py:332
 msgid "[stopped] Export cancelled before completion."
 msgstr ""
 
-#: ui/pages/export_page.py:337
+#: ui/pages/export_page.py:341
 msgid "[done] Export succeeded."
 msgstr ""
 
-#: ui/pages/export_page.py:344
+#: ui/pages/export_page.py:348
 msgid "[info] Architecture stub not generated (option disabled)."
 msgstr ""
 
-#: ui/pages/export_page.py:361
+#: ui/pages/export_page.py:365
 msgid "Export failed"
 msgstr ""
 
-#: ui/pages/export_page.py:362
+#: ui/pages/export_page.py:366
 msgid "Model export reported an error. See Details for the underlying message."
 msgstr ""
 
-#: ui/pages/home_page.py:114
+#: ui/pages/home_page.py:112
 msgid "Model Builder desktop shell for data prep, training, conversion, and info tools."
 msgstr ""
 
-#: ui/pages/home_page.py:117
+#: ui/pages/home_page.py:115
 msgid "Current scope"
 msgstr ""
 
-#: ui/pages/home_page.py:118
+#: ui/pages/home_page.py:116
 msgid "- Data pipeline: gather, convert, dedupe, upscale, create dataset"
 msgstr ""
 
-#: ui/pages/home_page.py:120
+#: ui/pages/home_page.py:118
 msgid "- Training: in-process or detached (CLI: {cmd})"
 msgstr ""
 
-#: ui/pages/home_page.py:122
+#: ui/pages/home_page.py:120
 msgid "- Model conversion to ONNX / SafeTensors"
 msgstr ""
 
-#: ui/pages/home_page.py:123
+#: ui/pages/home_page.py:121
 msgid "- Model bundle export (manifest + deployment artifacts)"
 msgstr ""
 
-#: ui/pages/home_page.py:125
+#: ui/pages/home_page.py:123
 msgid "- Evaluation: metrics, misclassified, compare (shared paths with Train / Convert / Pipeline)"
 msgstr ""
 
-#: ui/pages/home_page.py:127
+#: ui/pages/home_page.py:125
 msgid "- App shell (App) and ML defaults (Pipeline)"
 msgstr ""
 
-#: ui/pages/home_page.py:128
+#: ui/pages/home_page.py:126
 msgid "Quick actions"
 msgstr ""
 
-#: ui/pages/home_page.py:129
+#: ui/pages/home_page.py:127
 msgid "Open Data Page"
 msgstr ""
 
-#: ui/pages/home_page.py:130
+#: ui/pages/home_page.py:128
 msgid "Open Train Page"
 msgstr ""
 
-#: ui/pages/home_page.py:131
+#: ui/pages/home_page.py:129
 msgid "Open Convert Page"
 msgstr ""
 
-#: ui/pages/home_page.py:132
+#: ui/pages/home_page.py:130
 msgid "Open Export Page"
 msgstr ""
 
-#: ui/pages/home_page.py:133
+#: ui/pages/home_page.py:131
 msgid "Open Evaluate Page"
 msgstr ""
 
-#: ui/pages/home_page.py:134
+#: ui/pages/home_page.py:132
 msgid "Latest unified snapshot"
 msgstr ""
 
-#: ui/pages/home_page.py:135 ui/pages/home_page.py:137
+#: ui/pages/home_page.py:133 ui/pages/home_page.py:135
 msgid "Loading…"
 msgstr ""
 
-#: ui/pages/home_page.py:136
+#: ui/pages/home_page.py:134
 msgid "Recent run history"
 msgstr ""
 
-#: ui/pages/home_page.py:160
+#: ui/pages/home_page.py:158
 msgid ""
 "No snapshot_*.json found under the configured raw data or data directories.\n"
 "(Run convert and create-dataset to create one.)"
@@ -5467,7 +6427,7 @@ msgstr ""
 msgid "Inspect model metadata and dataset structure/statistics."
 msgstr ""
 
-#: ui/pages/info_page.py:54 ui/pages/pipeline_config_page.py:190 ui/pages/pipeline_config_page.py:196
+#: ui/pages/info_page.py:54 ui/pages/pipeline_config_page.py:196 ui/pages/pipeline_config_page.py:202
 msgid "Model"
 msgstr ""
 
@@ -5480,7 +6440,7 @@ msgid "Model path"
 msgstr ""
 
 #: ui/pages/info_page.py:57 ui/pages/info_page.py:120 ui/pages/text_page.py:89 ui/pages/text_page.py:195
-#: ui/pages/train_page.py:105 ui/pages/train_page.py:252
+#: ui/pages/train_page.py:107 ui/pages/train_page.py:254
 msgid "Data dir"
 msgstr ""
 
@@ -5512,416 +6472,440 @@ msgstr ""
 msgid "Invalid path"
 msgstr ""
 
-#: ui/pages/info_page.py:197 ui/pages/text_page.py:319
+#: ui/pages/info_page.py:197 ui/pages/text_page.py:322
 msgid "Missing directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:180 ui/pages/pipeline_config_page.py:980 ui/pages/pipeline_config_page.py:983
-#: ui/pages/pipeline_config_page.py:989 ui/pages/pipeline_config_page.py:1002 ui/pages/pipeline_config_page.py:1024
-#: ui/pages/pipeline_config_page.py:1044 ui/pages/pipeline_config_page.py:1065 ui/pages/pipeline_config_page.py:1074
+#: ui/pages/pipeline_config_page.py:186 ui/pages/pipeline_config_page.py:1049 ui/pages/pipeline_config_page.py:1052
+#: ui/pages/pipeline_config_page.py:1058 ui/pages/pipeline_config_page.py:1071 ui/pages/pipeline_config_page.py:1093
+#: ui/pages/pipeline_config_page.py:1113 ui/pages/pipeline_config_page.py:1134 ui/pages/pipeline_config_page.py:1143
 msgid "Pipeline"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:183
+#: ui/pages/pipeline_config_page.py:189
 msgid ""
 "Machine-learning defaults (<code>model</code>, <code>data</code>, <code>training</code>, <code>paths</code>, "
 "<code>text_classification</code>). Save writes to your active pipeline file, or to <code>pipeline.yaml</code> beside "
 "<code>application.yaml</code> in app data when only packaged defaults are loaded."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:191 ui/pages/pipeline_config_page.py:197
+#: ui/pages/pipeline_config_page.py:197 ui/pages/pipeline_config_page.py:203
 msgid "Data"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:192 ui/pages/pipeline_config_page.py:199 ui/pages/train_page.py:806
+#: ui/pages/pipeline_config_page.py:198 ui/pages/pipeline_config_page.py:205 ui/pages/train_page.py:812
 msgid "Training"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:193 ui/pages/pipeline_config_page.py:200
+#: ui/pages/pipeline_config_page.py:199 ui/pages/pipeline_config_page.py:206
 msgid "Paths"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:194 ui/pages/pipeline_config_page.py:232
+#: ui/pages/pipeline_config_page.py:200 ui/pages/pipeline_config_page.py:245
 msgid "Text classification"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:195
+#: ui/pages/pipeline_config_page.py:201
 msgid "Advanced (YAML)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:198
+#: ui/pages/pipeline_config_page.py:204
 msgid "Gather defaults"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:203 ui/pages/pipeline_config_page.py:335
+#: ui/pages/pipeline_config_page.py:209 ui/pages/pipeline_config_page.py:348
 msgid "Default model type"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:203 ui/pages/pipeline_config_page.py:338
+#: ui/pages/pipeline_config_page.py:209 ui/pages/pipeline_config_page.py:351
 msgid "Default framework"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:203 ui/pages/pipeline_config_page.py:341
+#: ui/pages/pipeline_config_page.py:209 ui/pages/pipeline_config_page.py:354
 msgid "Default architecture"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:209 ui/pages/pipeline_config_page.py:431
+#: ui/pages/pipeline_config_page.py:215 ui/pages/pipeline_config_page.py:444
 msgid "Default gather target count"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:210 ui/pages/pipeline_config_page.py:438
+#: ui/pages/pipeline_config_page.py:216 ui/pages/pipeline_config_page.py:451
 msgid "Gather target subfolder"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:211 ui/pages/pipeline_config_page.py:449
+#: ui/pages/pipeline_config_page.py:217 ui/pages/pipeline_config_page.py:462
 msgid "Rejected subfolder"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:217 ui/pages/pipeline_config_page.py:489 ui/pages/train_page.py:146
-#: ui/pages/train_page.py:271
+#: ui/pages/pipeline_config_page.py:223 ui/pages/pipeline_config_page.py:502 ui/pages/train_page.py:148
+#: ui/pages/train_page.py:273
 msgid "Frozen epochs"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:218 ui/pages/pipeline_config_page.py:493 ui/pages/train_page.py:147
-#: ui/pages/train_page.py:272
+#: ui/pages/pipeline_config_page.py:224 ui/pages/pipeline_config_page.py:506 ui/pages/train_page.py:149
+#: ui/pages/train_page.py:274
 msgid "Unfrozen epochs"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:219 ui/pages/pipeline_config_page.py:499
+#: ui/pages/pipeline_config_page.py:225 ui/pages/pipeline_config_page.py:512
 msgid "Frozen learning rate"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:220 ui/pages/pipeline_config_page.py:504
+#: ui/pages/pipeline_config_page.py:226 ui/pages/pipeline_config_page.py:517
 msgid "Unfrozen LR (max)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:221 ui/pages/pipeline_config_page.py:509
+#: ui/pages/pipeline_config_page.py:227 ui/pages/pipeline_config_page.py:522
 msgid "Unfrozen LR (min)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:223 ui/pages/pipeline_config_page.py:518
+#: ui/pages/pipeline_config_page.py:229 ui/pages/pipeline_config_page.py:531
 msgid "Class weighting"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:224 ui/pages/pipeline_config_page.py:523
+#: ui/pages/pipeline_config_page.py:230 ui/pages/pipeline_config_page.py:536
 msgid "Max class weight"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:230 ui/pages/pipeline_config_page.py:543
+#: ui/pages/pipeline_config_page.py:231 ui/pages/pipeline_config_page.py:541
+msgid "Optimizer"
+msgstr ""
+
+#: ui/pages/pipeline_config_page.py:232 ui/pages/pipeline_config_page.py:547 ui/pages/pipeline_config_page.py:618
+msgid "Weight decay"
+msgstr ""
+
+#: ui/pages/pipeline_config_page.py:233 ui/pages/pipeline_config_page.py:553
+msgid "Layer-wise LR decay"
+msgstr ""
+
+#: ui/pages/pipeline_config_page.py:234 ui/pages/pipeline_config_page.py:557
+msgid "Gradient accumulation steps"
+msgstr ""
+
+#: ui/pages/pipeline_config_page.py:235 ui/pages/pipeline_config_page.py:562
+msgid "Mixed precision"
+msgstr ""
+
+#: ui/pages/pipeline_config_page.py:236 ui/pages/pipeline_config_page.py:565
+msgid "Gradient checkpointing"
+msgstr ""
+
+#: ui/pages/pipeline_config_page.py:237 ui/pages/pipeline_config_page.py:568
+msgid "Keep best epoch's weights"
+msgstr ""
+
+#: ui/pages/pipeline_config_page.py:243 ui/pages/pipeline_config_page.py:588
 msgid "Models directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:230 ui/pages/pipeline_config_page.py:549
+#: ui/pages/pipeline_config_page.py:243 ui/pages/pipeline_config_page.py:594
 msgid "Logs directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:230
+#: ui/pages/pipeline_config_page.py:243
 msgid "Timing data directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:236
+#: ui/pages/pipeline_config_page.py:249
 msgid ""
 "tier_weight, gold_tiers, unreviewed_tier, reference_score_column, unlabeled_file, backend_options and an explicit "
 "class_weight mapping are kept as loaded; edit them in the Advanced (YAML) tab. Unknown keys and invalid values in "
 "this section are errors when training."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:242
+#: ui/pages/pipeline_config_page.py:255
 msgid "empty = backend default"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:243
+#: ui/pages/pipeline_config_page.py:256
 msgid "empty = cuda when available, else cpu"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:245
+#: ui/pages/pipeline_config_page.py:258
 msgid "Backend default"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:246
+#: ui/pages/pipeline_config_page.py:259
 msgid "Off"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:247
+#: ui/pages/pipeline_config_page.py:260
 msgid "Exclude label-conflict groups from training and metrics"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:248
+#: ui/pages/pipeline_config_page.py:261
 msgid "Score the unlabeled file when present"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:251
+#: ui/pages/pipeline_config_page.py:264
 msgid ""
 "Full pipeline document. Click “Apply YAML” to parse and refresh the tabs, or edit the tabs and Save — the Advanced "
 "view updates on reload."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:256
+#: ui/pages/pipeline_config_page.py:269
 msgid "Apply YAML"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:258
+#: ui/pages/pipeline_config_page.py:271
 msgid "Reset to shipped defaults…"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:260
+#: ui/pages/pipeline_config_page.py:273
 msgid "Replace your user pipeline.yaml (app data) with the package default_pipeline.yaml."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:262
-msgid "Save training checkpoints"
+#: ui/pages/pipeline_config_page.py:275
+msgid "Keep every epoch's checkpoint (otherwise only the latest)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:278
+#: ui/pages/pipeline_config_page.py:291
 msgid "Task type selected when you start a new model project."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:283
+#: ui/pages/pipeline_config_page.py:296
 msgid "Deep learning framework for new runs (e.g. pytorch)."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:288
+#: ui/pages/pipeline_config_page.py:301
 msgid "Default backbone architecture name for new training runs."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:294
+#: ui/pages/pipeline_config_page.py:307
 msgid ""
 "Root folder for raw images: one subfolder per class after gather/convert. Relative paths are resolved from the app "
 "working directory or project root."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:302
+#: ui/pages/pipeline_config_page.py:315
 msgid ""
 "Output of create-dataset: this folder holds train/ and test/ used for training and snapshots. Keep it on a fast "
 "internal disk when raw data lives on external storage."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:310
+#: ui/pages/pipeline_config_page.py:323
 msgid ""
 "Subfolder under raw data for accepted gather output (e.g. coherent). Relative to Raw data directory unless you enter "
 "an absolute path."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:318
+#: ui/pages/pipeline_config_page.py:331
 msgid ""
 "Subfolder under raw data for files rejected during gather (e.g. rejected). Relative to Raw data directory unless you "
 "enter an absolute path."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:368
+#: ui/pages/pipeline_config_page.py:381
 msgid "Same as test anchor"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:381
+#: ui/pages/pipeline_config_page.py:394
 msgid "Leave empty for the model-type default batch size (omitted from saved YAML)."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:392
+#: ui/pages/pipeline_config_page.py:405
 msgid "One class folder name per line; empty = discover"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:395
+#: ui/pages/pipeline_config_page.py:408
 msgid "empty = any"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:402
+#: ui/pages/pipeline_config_page.py:415
 msgid "Select raw data directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:403
+#: ui/pages/pipeline_config_page.py:416
 msgid "Select dataset directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:435
+#: ui/pages/pipeline_config_page.py:448
 msgid "Relative to raw data directory (e.g. coherent); absolute path optional"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:440
+#: ui/pages/pipeline_config_page.py:453
 msgid "Select default gather target directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:446
+#: ui/pages/pipeline_config_page.py:459
 msgid "Relative to raw data directory (e.g. rejected); absolute path optional"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:451
+#: ui/pages/pipeline_config_page.py:464
 msgid "Select default rejected directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:463
+#: ui/pages/pipeline_config_page.py:476
 msgid "Raw data directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:464
+#: ui/pages/pipeline_config_page.py:477
 msgid "Dataset output directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:465
+#: ui/pages/pipeline_config_page.py:478
 msgid "Test images per class"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:468
+#: ui/pages/pipeline_config_page.py:481
 msgid "Default create-dataset seed"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:469
+#: ui/pages/pipeline_config_page.py:482
 msgid "Image size (pixels)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:470
+#: ui/pages/pipeline_config_page.py:483
 msgid "Training batch size"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:471
+#: ui/pages/pipeline_config_page.py:484
 msgid "Image file extensions (one per line)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:472
+#: ui/pages/pipeline_config_page.py:485
 msgid "Video file extensions (one per line)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:473
+#: ui/pages/pipeline_config_page.py:486
 msgid "Class folder names (empty = auto-discover)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:474
+#: ui/pages/pipeline_config_page.py:487
 msgid "Class qualifying subfolder"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:544
+#: ui/pages/pipeline_config_page.py:589
 msgid "Select models directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:550
+#: ui/pages/pipeline_config_page.py:595
 msgid "Select logs directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:561
+#: ui/pages/pipeline_config_page.py:606
 msgid "Runs directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:562 ui/pages/train_page.py:200 ui/pages/train_page.py:293
+#: ui/pages/pipeline_config_page.py:607 ui/pages/train_page.py:202 ui/pages/train_page.py:295
 msgid "Backend"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:563
+#: ui/pages/pipeline_config_page.py:608
 msgid "Model id"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:564 ui/pages/train_page.py:179 ui/pages/train_page.py:203 ui/pages/train_page.py:287
-#: ui/pages/train_page.py:293
+#: ui/pages/pipeline_config_page.py:609 ui/pages/train_page.py:181 ui/pages/train_page.py:205 ui/pages/train_page.py:289
+#: ui/pages/train_page.py:295
 msgid "Seed"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:565
+#: ui/pages/pipeline_config_page.py:610
 msgid "Max length (tokens)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:566
+#: ui/pages/pipeline_config_page.py:611
 msgid "Class weight"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:568
+#: ui/pages/pipeline_config_page.py:613
 msgid "Subsample unreviewed tier (x positives)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:569 ui/pages/train_page.py:177 ui/pages/train_page.py:202 ui/pages/train_page.py:285
-#: ui/pages/train_page.py:293
+#: ui/pages/pipeline_config_page.py:614 ui/pages/train_page.py:179 ui/pages/train_page.py:204 ui/pages/train_page.py:287
+#: ui/pages/train_page.py:295
 msgid "Learning rate"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:570 ui/pages/train_page.py:201 ui/pages/train_page.py:293
+#: ui/pages/pipeline_config_page.py:615 ui/pages/train_page.py:203 ui/pages/train_page.py:295
 msgid "Epochs"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:572
+#: ui/pages/pipeline_config_page.py:617
 msgid "Warmup ratio"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:573
-msgid "Weight decay"
-msgstr ""
-
-#: ui/pages/pipeline_config_page.py:574
+#: ui/pages/pipeline_config_page.py:619
 msgid "Early-stopping patience"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:575
+#: ui/pages/pipeline_config_page.py:620
 msgid "Calibration"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:576
+#: ui/pages/pipeline_config_page.py:621
 msgid "Threshold policy"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:577
+#: ui/pages/pipeline_config_page.py:622
 msgid "Threshold target"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:578
+#: ui/pages/pipeline_config_page.py:623
 msgid "Review queue size"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:581
+#: ui/pages/pipeline_config_page.py:626
 msgid "Model card notes (Markdown)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:641
+#: ui/pages/pipeline_config_page.py:686
 msgid "Select text dataset directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:642
+#: ui/pages/pipeline_config_page.py:687
 msgid "Select runs directory"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:751
+#: ui/pages/pipeline_config_page.py:796
 msgid "custom mapping (edit in YAML)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:961
+#: ui/pages/pipeline_config_page.py:1030
 msgid ""
 "Loaded: {path}\n"
 "Save will write to: {save}"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:967
+#: ui/pages/pipeline_config_page.py:1036
 msgid ""
 "Loaded: packaged defaults\n"
 "Save will write to: {path}"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:980
+#: ui/pages/pipeline_config_page.py:1049
 msgid ""
 "Invalid YAML:\n"
 "{err}"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:983
+#: ui/pages/pipeline_config_page.py:1052
 msgid "Root value must be a mapping."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:991
+#: ui/pages/pipeline_config_page.py:1060
 msgid ""
 "The document contains keys outside model/data/training/paths/text_classification: {keys}\n"
 "They will be ignored when applying to the form. Continue?"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:1002
+#: ui/pages/pipeline_config_page.py:1071
 msgid "No model/data/training/paths/text_classification keys found."
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:1027
+#: ui/pages/pipeline_config_page.py:1096
 msgid "Pipeline config saved to %s (%s)"
 msgstr ""
 
-#: ui/pages/pipeline_config_page.py:1074
+#: ui/pages/pipeline_config_page.py:1143
 msgid ""
 "Reset user pipeline to shipped defaults:\n"
 "{path}"
 msgstr ""
 
 #: ui/pages/text_page.py:105 ui/pages/text_page.py:122 ui/pages/text_page.py:196 ui/pages/text_page.py:197
-#: ui/pages/text_page.py:343 ui/pages/text_page.py:373
+#: ui/pages/text_page.py:346 ui/pages/text_page.py:376
 msgid "Run dir"
 msgstr ""
 
@@ -5929,7 +6913,7 @@ msgstr ""
 msgid "Data dir (optional)"
 msgstr ""
 
-#: ui/pages/text_page.py:123 ui/pages/text_page.py:197 ui/pages/text_page.py:374
+#: ui/pages/text_page.py:123 ui/pages/text_page.py:197 ui/pages/text_page.py:377
 msgid "Input lines"
 msgstr ""
 
@@ -6023,188 +7007,188 @@ msgstr ""
 msgid "Please provide: {what}"
 msgstr ""
 
-#: ui/pages/text_page.py:338
+#: ui/pages/text_page.py:341
 msgid "Verify dataset"
 msgstr ""
 
-#: ui/pages/text_page.py:368
+#: ui/pages/text_page.py:371
 msgid "Evaluate run"
 msgstr ""
 
-#: ui/pages/text_page.py:387
+#: ui/pages/text_page.py:390
 msgid "[warn] {n} input line(s) contain a tab; their output rows have extra columns."
 msgstr ""
 
-#: ui/pages/text_page.py:394
+#: ui/pages/text_page.py:397
 msgid "Score lines"
 msgstr ""
 
-#: ui/pages/text_page.py:401
+#: ui/pages/text_page.py:404
 msgid "Select run directory"
 msgstr ""
 
-#: ui/pages/text_page.py:420
+#: ui/pages/text_page.py:423
 msgid "[skip] no metrics.json: {path}"
 msgstr ""
 
-#: ui/pages/train_page.py:93 ui/pages/train_page.py:190 ui/pages/train_page.py:195 ui/pages/train_page.py:197
-#: ui/pages/train_page.py:295 ui/pages/train_page.py:296 ui/pages/train_page.py:297 ui/pages/train_page.py:303
+#: ui/pages/train_page.py:95 ui/pages/train_page.py:192 ui/pages/train_page.py:197 ui/pages/train_page.py:199
+#: ui/pages/train_page.py:297 ui/pages/train_page.py:298 ui/pages/train_page.py:299 ui/pages/train_page.py:305
 msgid "Config default"
 msgstr ""
 
-#: ui/pages/train_page.py:99 ui/pages/train_page.py:263
+#: ui/pages/train_page.py:101 ui/pages/train_page.py:265
 msgid "Skip unified snapshot update"
 msgstr ""
 
-#: ui/pages/train_page.py:106 ui/pages/train_page.py:253
+#: ui/pages/train_page.py:108 ui/pages/train_page.py:255
 msgid "Output dir"
 msgstr ""
 
-#: ui/pages/train_page.py:109 ui/pages/train_page.py:256
+#: ui/pages/train_page.py:111 ui/pages/train_page.py:258
 msgid "Num workers"
 msgstr ""
 
-#: ui/pages/train_page.py:111 ui/pages/train_page.py:257
+#: ui/pages/train_page.py:113 ui/pages/train_page.py:259
 msgid "Resume checkpoint"
 msgstr ""
 
-#: ui/pages/train_page.py:115 ui/pages/train_page.py:265
+#: ui/pages/train_page.py:117 ui/pages/train_page.py:267
 msgid "Run training in a separate process (survives closing this app; see log file)"
 msgstr ""
 
-#: ui/pages/train_page.py:148 ui/pages/train_page.py:273
+#: ui/pages/train_page.py:150 ui/pages/train_page.py:275
 msgid "Frozen LR"
 msgstr ""
 
-#: ui/pages/train_page.py:149 ui/pages/train_page.py:274
+#: ui/pages/train_page.py:151 ui/pages/train_page.py:276
 msgid "Unfrozen LR max"
 msgstr ""
 
-#: ui/pages/train_page.py:150 ui/pages/train_page.py:275
+#: ui/pages/train_page.py:152 ui/pages/train_page.py:277
 msgid "Unfrozen LR min"
 msgstr ""
 
-#: ui/pages/train_page.py:158 ui/pages/train_page.py:299
+#: ui/pages/train_page.py:160 ui/pages/train_page.py:301
 msgid "Auto-detect"
 msgstr ""
 
-#: ui/pages/train_page.py:166 ui/pages/train_page.py:300
+#: ui/pages/train_page.py:168 ui/pages/train_page.py:302
 msgid "Same as rank"
 msgstr ""
 
-#: ui/pages/train_page.py:172 ui/pages/train_page.py:301
+#: ui/pages/train_page.py:174 ui/pages/train_page.py:303
 msgid "optional, integer"
 msgstr ""
 
-#: ui/pages/train_page.py:174 ui/pages/train_page.py:282
+#: ui/pages/train_page.py:176 ui/pages/train_page.py:284
 msgid "Base model architecture"
 msgstr ""
 
-#: ui/pages/train_page.py:175 ui/pages/train_page.py:283
+#: ui/pages/train_page.py:177 ui/pages/train_page.py:285
 msgid "LoRA rank"
 msgstr ""
 
-#: ui/pages/train_page.py:176 ui/pages/train_page.py:284
+#: ui/pages/train_page.py:178 ui/pages/train_page.py:286
 msgid "LoRA alpha"
 msgstr ""
 
-#: ui/pages/train_page.py:178 ui/pages/train_page.py:286
+#: ui/pages/train_page.py:180 ui/pages/train_page.py:288
 msgid "Max train steps"
 msgstr ""
 
-#: ui/pages/train_page.py:199 ui/pages/train_page.py:298
+#: ui/pages/train_page.py:201 ui/pages/train_page.py:300
 msgid "optional, integer (default: config)"
 msgstr ""
 
-#: ui/pages/train_page.py:207 ui/pages/train_page.py:304
+#: ui/pages/train_page.py:209 ui/pages/train_page.py:306
 msgid "Validate Training Config"
 msgstr ""
 
-#: ui/pages/train_page.py:209 ui/pages/train_page.py:305
+#: ui/pages/train_page.py:211 ui/pages/train_page.py:307
 msgid "Start Training"
 msgstr ""
 
-#: ui/pages/train_page.py:220 ui/pages/train_page.py:307
+#: ui/pages/train_page.py:222 ui/pages/train_page.py:309
 msgid "Training validation and execution messages will appear here."
 msgstr ""
 
-#: ui/pages/train_page.py:240
+#: ui/pages/train_page.py:242
 msgid "Configure framework, architecture, paths, and hyperparameters (training CLI: {cmd})."
 msgstr ""
 
-#: ui/pages/train_page.py:244
+#: ui/pages/train_page.py:246
 msgid "Core configuration"
 msgstr ""
 
-#: ui/pages/train_page.py:267
+#: ui/pages/train_page.py:269
 msgid "Hyperparameters (image classification)"
 msgstr ""
 
-#: ui/pages/train_page.py:278
+#: ui/pages/train_page.py:280
 msgid "Hyperparameters (image generation LoRA)"
 msgstr ""
 
-#: ui/pages/train_page.py:290
+#: ui/pages/train_page.py:292
 msgid "Hyperparameters (text classification)"
 msgstr ""
 
-#: ui/pages/train_page.py:312
+#: ui/pages/train_page.py:314
 msgid "Set Run ID from the newest snapshot_*.json under the data directory (by file modification time)."
 msgstr ""
 
-#: ui/pages/train_page.py:530
+#: ui/pages/train_page.py:532
 msgid "Select checkpoint file"
 msgstr ""
 
-#: ui/pages/train_page.py:532
+#: ui/pages/train_page.py:534
 msgid "Model/checkpoint files (*.pth *.pt *.h5 *.keras *.ckpt);;All files (*.*)"
 msgstr ""
 
-#: ui/pages/train_page.py:605
+#: ui/pages/train_page.py:611
 msgid "local checkpoint path or hub id, e.g. black-forest-labs/FLUX.1-dev"
 msgstr ""
 
-#: ui/pages/train_page.py:614 ui/pages/train_page.py:636
+#: ui/pages/train_page.py:620 ui/pages/train_page.py:642
 msgid "Enter architecture manually"
 msgstr ""
 
-#: ui/pages/train_page.py:616
+#: ui/pages/train_page.py:622
 msgid "[warn] Unsupported framework for architecture list: {fw}"
 msgstr ""
 
-#: ui/pages/train_page.py:631
+#: ui/pages/train_page.py:637
 msgid "[info] {fw} architectures: {names}"
 msgstr ""
 
-#: ui/pages/train_page.py:638
+#: ui/pages/train_page.py:644
 msgid "[warn] Could not load architecture list for {fw}: {err}"
 msgstr ""
 
-#: ui/pages/train_page.py:655
+#: ui/pages/train_page.py:661
 msgid "model id (default: {model})"
 msgstr ""
 
-#: ui/pages/train_page.py:657
+#: ui/pages/train_page.py:663
 msgid "not used by this backend"
 msgstr ""
 
-#: ui/pages/train_page.py:708
+#: ui/pages/train_page.py:714
 msgid "[ok] training inputs look valid"
 msgstr ""
 
-#: ui/pages/train_page.py:723
+#: ui/pages/train_page.py:729
 msgid "[error] Could not auto-save pipeline config; training cancelled."
 msgstr ""
 
-#: ui/pages/train_page.py:748
+#: ui/pages/train_page.py:754
 msgid "[detached] PID {pid} — log: {log} — args JSON: {args}"
 msgstr ""
 
-#: ui/pages/train_page.py:760
+#: ui/pages/train_page.py:766
 msgid "Training started (separate process)"
 msgstr ""
 
-#: ui/pages/train_page.py:762
+#: ui/pages/train_page.py:768
 msgid ""
 "Training is running outside this window. Closing the app does not stop it.\n"
 "\n"
@@ -6218,39 +7202,181 @@ msgid ""
 "Stop the process from Task Manager or your OS if you need to abort."
 msgstr ""
 
-#: ui/pages/train_page.py:779
+#: ui/pages/train_page.py:785
 msgid "Could not start detached training"
 msgstr ""
 
-#: ui/pages/train_page.py:780
+#: ui/pages/train_page.py:786
 msgid "Failed to launch the training subprocess. See Details for the error."
 msgstr ""
 
-#: ui/pages/train_page.py:813
+#: ui/pages/train_page.py:819
 msgid "Training LoRA adapter…"
 msgstr ""
 
-#: ui/pages/train_page.py:843
+#: ui/pages/train_page.py:849
 msgid "Architecture '{arch}' not supported for {fw}. Supported: {sup}"
 msgstr ""
 
-#: ui/pages/train_page.py:858
+#: ui/pages/train_page.py:864
 msgid "[done] Training complete. Model saved: {path}"
 msgstr ""
 
-#: ui/pages/train_page.py:877
+#: ui/pages/train_page.py:883
 msgid "[stopped] Training cancelled — partial checkpoints may exist; check the output folder before re-running."
 msgstr ""
 
-#: ui/pages/train_page.py:897
+#: ui/pages/train_page.py:903
 msgid "Training failed"
 msgstr ""
 
-#: ui/pages/train_page.py:898
+#: ui/pages/train_page.py:904
 msgid "Training stopped with an error. See Details for the message from the trainer."
+msgstr ""
+
+#: utils/app_info_cache.py:58
+msgid ""
+"Not moving the application cache from {src_dir} to {dest_dir}: {names} already exist there. Remove whichever copy is "
+"stale."
+msgstr ""
+
+#: utils/app_info_cache.py:75
+msgid "Failed to move {src} to {dest}: {error}"
+msgstr ""
+
+#: utils/app_info_cache.py:79
+msgid "Moved {src} to {dest}"
+msgstr ""
+
+#: utils/encryptor.py:196
+msgid "Could not read key store at {path}: {error}"
+msgstr ""
+
+#: utils/encryptor.py:199
+msgid "Key store at {path} is malformed"
+msgstr ""
+
+#: utils/encryptor.py:385
+msgid "No external drive found for a key backup. Set {env_var} to a path on another drive, or call {function}() with one."
+msgstr ""
+
+#: utils/encryptor.py:413
+msgid ""
+"The legacy keychain entries have been left in place, so the next run will retry. Save the JSON below only if you need"
+" to restore manually:"
+msgstr ""
+
+#: utils/encryptor.py:417
+msgid "It contains the passphrase in the clear -- treat it as a private key."
+msgstr ""
+
+#: utils/encryptor.py:469
+msgid "Key material written to {path} -- contains the passphrase in the clear"
+msgstr ""
+
+#: utils/encryptor.py:486
+msgid "service_name and app_identifier are required to import"
+msgstr ""
+
+#: utils/encryptor.py:494
+msgid "Exported legacy material is incomplete: {missing}"
+msgstr ""
+
+#: utils/encryptor.py:506
+msgid "Nothing to import: no key_store and no legacy_items"
+msgstr ""
+
+#: utils/encryptor.py:515
+msgid "Restored key material for {service}:{app}"
+msgstr ""
+
+#: utils/encryptor.py:736
+msgid "Cannot store a password before keys are generated"
+msgstr ""
+
+#: utils/encryptor.py:950
+msgid "Failed to retrieve key components from the key store"
+msgstr ""
+
+#: utils/encryptor.py:1004
+msgid ""
+"Key material for {service}:{app} existed but the key store at {path} could not be read.\n"
+"Anything already encrypted needs those keys, so no new ones were generated. Restore from a backup with:\n"
+"  {restore}\n"
+"or discard the old keys deliberately with {force_new}."
+msgstr ""
+
+#: utils/encryptor.py:1035
+msgid "Consolidating {service}:{app} keychain items into a key store"
+msgstr ""
+
+#: utils/encryptor.py:1058
+msgid ""
+"Pre-consolidation keychain entries for {service}:{app} are incomplete (missing: {missing}); they have been left in "
+"place. Run {export} to capture what remains before changing anything."
+msgstr ""
+
+#: utils/encryptor.py:1080
+msgid "Could not write key store, keeping legacy entries: {error}"
+msgstr ""
+
+#: utils/encryptor.py:1087
+msgid "Key store did not read back intact; keeping legacy entries"
+msgstr ""
+
+#: utils/encryptor.py:1092
+msgid "Consolidated key material for {service}:{app}"
+msgstr ""
+
+#: utils/encryptor.py:1158
+msgid "No source key material to migrate"
+msgstr ""
+
+#: utils/encryptor.py:1191
+msgid "Target key store unreadable; keeping source key material"
 msgstr ""
 
 #: utils/notification_manager.py:22
 msgid " etc."
+msgstr ""
+
+#: mb/data/text_dataset.py:384
+msgid "expected {expected}, found {found}"
+msgstr ""
+
+#: mb/utils/recent_run_history.py:155
+msgid "Snapshot: {path}"
+msgstr ""
+
+#: ui/main_window.py:360
+msgid "Desktop UI (PySide6) for the <code>mb</code> CLI and library."
+msgstr ""
+
+#: ui/main_window.py:361
+msgid "Version:"
+msgstr ""
+
+#: ui/main_window.py:362
+msgid "CLI:"
+msgstr ""
+
+#: ui/pages/export_page.py:101
+msgid "Export"
+msgstr ""
+
+#: ui/pages/info_page.py:52
+msgid "Info"
+msgstr ""
+
+#: ui/pages/text_page.py:183
+msgid "Text"
+msgstr ""
+
+#: ui/pages/train_page.py:240
+msgid "Train"
+msgstr ""
+
+#: scripts/key_material.py:188
+msgid "(unset)"
 msgstr ""
 

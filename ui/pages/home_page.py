@@ -106,7 +106,7 @@ class HomePage(QWidget):
         self.refresh_recent_runs()
 
     def retranslate_ui(self) -> None:
-        self._title.setText(f"<h2>{_('Home')}</h2>")
+        self._title.setText("<h2>{}</h2>".format(_("Home")))
         self._subtitle.setText(
             _(
                 "Model Builder desktop shell for data prep, training, conversion, and info tools."

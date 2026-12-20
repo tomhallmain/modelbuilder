@@ -185,7 +185,7 @@ def cmd_status(args: argparse.Namespace) -> int:
         state=_("on") if AUTO_BACKUP_KEY_STORE else _("off")
     ))
     for name in (KEY_BACKUP_DIR_ENV_VAR, KEY_STORE_DIR_ENV_VAR):
-        print(f"{name}: {os.environ.get(name) or _('(unset)')}")
+        print("{}: {}".format(name, os.environ.get(name) or _("(unset)")))
     drives = available_external_drives()
     print(_("External drives: {drives}").format(
         drives=", ".join(drives) if drives else _("(none detected)")

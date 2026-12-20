@@ -351,11 +351,10 @@ def report_unresolved_manifest_entries(
     unresolved = sorted(key for key in manifest if not (root / key).exists())
     if unresolved:
         logger.warning(
-            _("%d manifest entr%s name files that do not exist under %s; their labels are "
+            _("Manifest entries naming files that do not exist under %s: %d; their labels are "
             "not applied. First few: %s"),
-            len(unresolved),
-            "y" if len(unresolved) == 1 else "ies",
             root,
+            len(unresolved),
             ", ".join(unresolved[:5]),
         )
     return unresolved

@@ -152,6 +152,6 @@ def format_recent_runs_for_display(entries: List[dict[str, Any]], *, limit: int 
                 line += f" — {detail[:97]}…"
         snap = str(e.get("snapshot_path") or "").strip()
         if snap:
-            line += f"\n    {_('Snapshot')}: {snap}"
+            line += "\n    " + _("Snapshot: {path}").format(path=snap)
         lines.append(line)
     return "\n".join(lines)

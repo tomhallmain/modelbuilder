@@ -283,11 +283,11 @@ class ImageUpscaler:
         total_upscaled = sum(self.stats['upscaled'].values())
         total_skipped = sum(self.stats['skipped'].values())
         
-        logger.info(_("\nTotal images found: {total_found}").format(total_found=total_found))
+        logger.info("\n" + _("Total images found: {total_found}").format(total_found=total_found))
         logger.info(_("Total images upscaled: {total_upscaled}").format(total_upscaled=total_upscaled))
         logger.info(_("Total images skipped: {total_skipped}").format(total_skipped=total_skipped))
         
-        logger.info(_("\nPer-category breakdown:"))
+        logger.info("\n" + _("Per-category breakdown:"))
         for category in self._bucket_names:
             found = self.stats['total_found'][category]
             upscaled = self.stats['upscaled'][category]
@@ -303,7 +303,7 @@ class ImageUpscaler:
                     logger.info(_("    Errors: {errors}").format(errors=errors))
         
         if any(self.stats['errors'].values()):
-            logger.info(_("\nERRORS ENCOUNTERED:"))
+            logger.info("\n" + _("ERRORS ENCOUNTERED:"))
             for category, errors in self.stats['errors'].items():
                 if errors:
                     logger.info(

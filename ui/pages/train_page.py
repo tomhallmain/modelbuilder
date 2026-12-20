@@ -237,7 +237,7 @@ class TrainPage(QWidget):
         self._apply_model_type_visibility()
 
     def retranslate_ui(self, *, refresh_output: bool = True) -> None:
-        self._head.setText(f"<h2>{_('Train')}</h2>")
+        self._head.setText("<h2>{}</h2>".format(_("Train")))
         self._intro.setText(
             _("Configure framework, architecture, paths, and hyperparameters (training CLI: {cmd}).").format(
                 cmd="mb train"

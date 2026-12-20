@@ -180,7 +180,7 @@ class TextPage(QWidget):
             edit.setText(value)
 
     def retranslate_ui(self) -> None:
-        self._head.setText(f"<h2>{_('Text')}</h2>")
+        self._head.setText("<h2>{}</h2>".format(_("Text")))
         self._intro.setText(
             _(
                 "Text-classification datasets and runs ({cmd}). Train on the Train page with "

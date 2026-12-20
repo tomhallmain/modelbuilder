@@ -1028,8 +1028,8 @@ class ImageGatherer:
                 ).format(rejected_dir=self.rejected_dir))
         
         logger.info(
-            _(
-                "\nTotal unprocessed files found: {total_files_found}"
+            "\n" + _(
+                "Total unprocessed files found: {total_files_found}"
             ).format(total_files_found=self.stats['total_files_found']))
         logger.info(
             _(
@@ -1051,15 +1051,15 @@ class ImageGatherer:
         # Count totals across all subdirectories
         total_in_target = self.count_existing_files_in_target()
         logger.info(
-            _(
-                "\nTotal files in target directory (all runs): {total_in_target}"
+            "\n" + _(
+                "Total files in target directory (all runs): {total_in_target}"
             ).format(total_in_target=total_in_target))
         logger.info(_("Target limit: {target_count}").format(target_count=self.target_count))
         logger.info(_("Remaining capacity: {max}").format(max=max(0, self.target_count - total_in_target)))
         
         logger.info(
-            _(
-                "\nDuplicates removed: {duplicates_removed}"
+            "\n" + _(
+                "Duplicates removed: {duplicates_removed}"
             ).format(duplicates_removed=self.stats['duplicates_removed']))
         logger.info(
             _(
@@ -1067,7 +1067,7 @@ class ImageGatherer:
             ).format(duplicates_found=self.stats['duplicates_found']))
         
         if self.stats['errors']:
-            logger.info(_("\nERRORS ENCOUNTERED:"))
+            logger.info("\n" + _("ERRORS ENCOUNTERED:"))
             for error_type, errors in self.stats['errors'].items():
                 logger.info(
                     _(
@@ -1080,11 +1080,11 @@ class ImageGatherer:
         
         if self.stats['skipped_files']:
             logger.info(
-                _(
-                    "\nSkipped files (already existed): {n_skipped_files}"
+                "\n" + _(
+                    "Skipped files (already existed): {n_skipped_files}"
                 ).format(n_skipped_files=len(self.stats['skipped_files'])))
         
-        logger.info(_("\nTarget directory: {target_dir}").format(target_dir=self.target_dir))
+        logger.info("\n" + _("Target directory: {target_dir}").format(target_dir=self.target_dir))
         logger.info(_("Target limit: {target_count}").format(target_count=self.target_count))
         logger.info(
             _(

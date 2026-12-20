@@ -954,12 +954,12 @@ class DatasetCreator:
         logger.info(_("DATASET CREATION SUMMARY"))
         logger.info("=" * 80)
         
-        logger.info(_("\nRAW DATA STATISTICS:"))
+        logger.info("\n" + _("RAW DATA STATISTICS:"))
         for class_name in self._class_names:
             count = self.stats['raw_files_found'][class_name]
             logger.info(_("  {class_name}: {count} files found").format(class_name=class_name, count=count))
         
-        logger.info(_("\nPROCESSING STATISTICS:"))
+        logger.info("\n" + _("PROCESSING STATISTICS:"))
         for class_name in self._class_names:
             copied = self.stats['files_copied'][class_name]
             corrupted = self.stats['files_removed_corrupted'][class_name]
@@ -979,7 +979,7 @@ class DatasetCreator:
                 )
             )
         
-        logger.info(_("\nTEST SET CREATION:"))
+        logger.info("\n" + _("TEST SET CREATION:"))
         for class_name in self._class_names:
             moved = self.stats['test_files_moved'][class_name]
             logger.info(
@@ -987,7 +987,7 @@ class DatasetCreator:
                     "  {class_name}: {moved} files moved to test set"
                 ).format(class_name=class_name, moved=moved))
         
-        logger.info(_("\nFINAL DATASET COUNTS:"))
+        logger.info("\n" + _("FINAL DATASET COUNTS:"))
         logger.info(_("Training set:"))
         for class_name in self._class_names:
             count = self.stats['final_train_counts'][class_name]
@@ -1001,12 +1001,12 @@ class DatasetCreator:
         # Calculate totals
         total_train = sum(self.stats['final_train_counts'].values())
         total_test = sum(self.stats['final_test_counts'].values())
-        logger.info(_("\nTOTALS:"))
+        logger.info("\n" + _("TOTALS:"))
         logger.info(_("  Training set: {total_train} files").format(total_train=total_train))
         logger.info(_("  Test set: {total_test} files").format(total_test=total_test))
         logger.info(_("  Combined: {total} files").format(total=total_train + total_test))
         
-        logger.info(_("\nDirectories created:"))
+        logger.info("\n" + _("Directories created:"))
         logger.info(_("  Training: {train_dir}").format(train_dir=self.train_dir))
         logger.info(_("  Test: {test_dir}").format(test_dir=self.test_dir))
     

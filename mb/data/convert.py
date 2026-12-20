@@ -601,7 +601,7 @@ class ImageConverter:
         logger.info(_("Files failed: {files_failed}").format(files_failed=self.stats['files_failed']))
         
         if self.stats['errors']:
-            logger.info(_("\nERRORS ENCOUNTERED:"))
+            logger.info("\n" + _("ERRORS ENCOUNTERED:"))
             max_detail = 100
             for error_type, errors in self.stats['errors'].items():
                 logger.info(
@@ -625,7 +625,7 @@ class ImageConverter:
             + self.stats["files_visual_extracted"]
             + self.stats["files_promoted_to_plain"]
         )
-        logger.info(_("\nTotal files processed: {total_processed}").format(total_processed=total_processed))
+        logger.info("\n" + _("Total files processed: {total_processed}").format(total_processed=total_processed))
     
     def run(
         self,
