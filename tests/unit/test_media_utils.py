@@ -17,6 +17,7 @@ from mb.data.media_utils import (
     classify_convert_source,
     extract_random_gif_frame_to_jpeg,
     open_rgb_tolerating_truncation,
+    pil_frame_count,
     pil_gif_frame_count,
 )
 
@@ -33,6 +34,22 @@ def test_pil_gif_frame_count_multi(tmp_path: Path) -> None:
     b = Image.new("RGB", (4, 4), (0, 255, 0))
     a.save(p, save_all=True, append_images=[b], duration=100, loop=0, format="GIF")
     assert pil_gif_frame_count(p) == 2
+
+
+def test_pil_frame_count_any_format(tmp_path: Path) -> None:
+    still = tmp_path / "still.png"
+    Image.new("RGB", (4, 4), (1, 2, 3)).save(still)
+    assert pil_frame_count(still) == 1
+
+    apng = tmp_path / "anim.png"
+    a = Image.new("RGB", (4, 4), (255, 0, 0))
+    b = Image.new("RGB", (4, 4), (0, 255, 0))
+    a.save(apng, save_all=True, append_images=[b], duration=100, loop=0, format="PNG")
+    assert pil_frame_count(apng) == 2
+
+    junk = tmp_path / "junk.webp"
+    junk.write_bytes(b"not an image")
+    assert pil_frame_count(junk) is None
 
 
 def test_classify_convert_source(tmp_path: Path) -> None:

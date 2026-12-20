@@ -508,6 +508,7 @@ class DataPage(QWidget):
                 "seed": int(self.dataset_seed.value()),
                 "max_train": int(self.dataset_max_train.value()),
                 "balance_train": bool(self.dataset_balance_train.isChecked()),
+                "reset_snapshot_stages": bool(self.dataset_reset_snapshot.isChecked()),
                 "allow_external": bool(self.dataset_allow_external.isChecked()),
                 "skip_space": bool(self.dataset_skip_space.isChecked()),
             },
@@ -581,6 +582,7 @@ class DataPage(QWidget):
                 if isinstance(mt, int):
                     self.dataset_max_train.setValue(mt)
                 self.dataset_balance_train.setChecked(bool(ds.get("balance_train", False)))
+                self.dataset_reset_snapshot.setChecked(bool(ds.get("reset_snapshot_stages", False)))
                 self.dataset_allow_external.setChecked(bool(ds.get("allow_external", False)))
                 self.dataset_skip_space.setChecked(bool(ds.get("skip_space", False)))
         except Exception:
@@ -748,6 +750,15 @@ class DataPage(QWidget):
         self.dataset_max_train.setRange(0, 1_000_000)
         self.dataset_max_train.setSpecialValueText(_("None"))
         self.dataset_balance_train = QCheckBox(_("Balance train set to smallest class"))
+        self.dataset_reset_snapshot = QCheckBox(
+            _("Clear earlier dataset and training data from the snapshot")
+        )
+        self.dataset_reset_snapshot.setToolTip(
+            _(
+                "Before recording this run, clear per-image dataset and training records, their "
+                "step errors and training timing; gather, convert and deduplicate data are kept."
+            )
+        )
         self.dataset_allow_external = QCheckBox(_("Allow external/removable storage"))
 
         form.addRow(_("Model type"), self.dataset_model_type)
@@ -767,6 +778,7 @@ class DataPage(QWidget):
         form.addRow(_("Run ID (optional)"), dataset_run_id_row)
         form.addRow(_("Max train per class"), self.dataset_max_train)
         form.addRow("", self.dataset_balance_train)
+        form.addRow("", self.dataset_reset_snapshot)
         form.addRow("", self.dataset_allow_external)
         self.dataset_skip_space = QCheckBox(
             _("Skip free-space check on output drive (not recommended)")
@@ -785,6 +797,7 @@ class DataPage(QWidget):
             dataset_run_id_row,
             self.dataset_max_train,
             self.dataset_balance_train,
+            self.dataset_reset_snapshot,
             self.dataset_allow_external,
             self.dataset_skip_space,
         )
@@ -1267,6 +1280,7 @@ class DataPage(QWidget):
                 "run_id": run_id,
                 "balance_train": bool(self.dataset_balance_train.isChecked()),
                 "max_train_per_class": int(self.dataset_max_train.value()) if self.dataset_max_train.value() > 0 else None,
+                "reset_snapshot_stages": bool(self.dataset_reset_snapshot.isChecked()),
                 "allow_external_storage": bool(self.dataset_allow_external.isChecked()),
                 "skip_space_check": bool(self.dataset_skip_space.isChecked()),
             }
@@ -1498,6 +1512,7 @@ class DataPage(QWidget):
                 skip_space_check=payload.get("skip_space_check", False),
                 test_split_mode=payload.get("test_split_mode"),
                 test_small_class_threshold=payload.get("test_small_class_threshold"),
+                reset_snapshot_stages=payload.get("reset_snapshot_stages", False),
             )
             return bool(creator.run(cancel_event=ce))
         raise ValueError(_("Unknown command: {cmd}").format(cmd=command.value))

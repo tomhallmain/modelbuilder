@@ -303,6 +303,7 @@ def handle_data_create_dataset(args):
             skip_space_check=getattr(args, "skip_space_check", False),
             test_split_mode=ds_opts["test_split_mode"],
             test_small_class_threshold=ds_opts["test_small_class_threshold"],
+            reset_snapshot_stages=getattr(args, "reset_snapshot_stages", False),
         )
         
         success = creator.run()

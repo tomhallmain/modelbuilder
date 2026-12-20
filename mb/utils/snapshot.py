@@ -13,6 +13,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
+from mb.models.types import ModelBuildStepCommand
+from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 from mb.utils.utils import windows_long_path
@@ -615,6 +617,27 @@ class UnifiedSnapshot:
             return True
         return False
     
+    def reset_dataset_and_training(self) -> int:
+        """
+        Clear what create-dataset and training recorded, so a new dataset starts from the
+        earlier stages only: every record's ``dataset`` and ``training`` stage, those steps'
+        ``step_errors`` and ``training_timing``. Records that create-dataset added for files it
+        could not link to an original are kept, as they cannot be told apart from originals
+        that failed conversion. Returns the number of records that had either stage set.
+        """
+        changed = 0
+        for record in self.images.values():
+            if record.get("dataset") is not None or record.get("training") is not None:
+                record["dataset"] = None
+                record["training"] = None
+                changed += 1
+        self._dataset_path_index.clear()
+        for step in (ModelBuildStepCommand.CREATE_DATASET.value, ModelBuilderTaskType.TRAIN.value):
+            self.step_errors.pop(step, None)
+        self.training_timing = None
+        self.last_updated = datetime.now().isoformat()
+        return changed
+
     def add_training_image(self, split: str, class_name: str, path: str, hash: str, basename: str) -> None:
         """
         Add an image to training stage (updates existing record).

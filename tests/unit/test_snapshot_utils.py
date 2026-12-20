@@ -11,6 +11,7 @@ import pytest
 
 from mb.utils import snapshot as snapshot_mod
 from mb.models.types import ModelBuildStepCommand
+from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.snapshot import (
     UnifiedSnapshot,
     calculate_file_hash,
@@ -369,6 +370,31 @@ def test_update_dataset_split_and_remove_dataset_image_keep_path_index() -> None
     assert snap.images["h2"]["dataset"] is None
     assert snap._get_image_record_by_dataset_path("train/a/s2.jpg") is None
     assert not snap.remove_dataset_image("train/a/s2.jpg")
+
+
+def test_reset_dataset_and_training_keeps_earlier_stages() -> None:
+    snap = UnifiedSnapshot(run_id="x", raw_data_dir="raw")
+    snap.images["h1"] = _converted_record("h1", "a", "one.jpg")
+    snap.images["h2"] = _converted_record("h2", "a", "two.jpg")
+    snap.add_dataset_image("a", "a/CONVERTED/one.jpg", "one.jpg", "m1", "s1", "train/a/s1.jpg", "s1.jpg")
+    snap.add_training_image("train", "a", "train/a/s1.jpg", "m1", "s1.jpg")
+    snap.training_timing = {"version": 1}
+    for step in (ModelBuildStepCommand.CREATE_DATASET.value, ModelBuilderTaskType.TRAIN.value,
+                 ModelBuildStepCommand.CONVERT.value):
+        set_step_errors_for_invocation(snap, step, "2026-01-01T00:00:00", ["problem"])
+    converted = dict(snap.images["h1"]["converted"])
+
+    assert snap.reset_dataset_and_training() == 1
+
+    assert snap.images["h1"]["dataset"] is None
+    assert snap.images["h1"]["training"] is None
+    assert snap.images["h1"]["converted"] == converted
+    assert snap._get_image_record_by_dataset_path("train/a/s1.jpg") is None
+    assert snap.training_timing is None
+    assert set(snap.step_errors) == {ModelBuildStepCommand.CONVERT.value}
+
+    snap.add_dataset_image("a", "a/CONVERTED/two.jpg", "two.jpg", "m2", "s2", "train/a/s2.jpg", "s2.jpg")
+    assert snap._get_image_record_by_dataset_path("train/a/s2.jpg") is snap.images["h2"]
 
 
 def test_save_failure_keeps_existing_snapshot(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

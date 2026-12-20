@@ -214,6 +214,7 @@ class DatasetCreator:
         skip_space_check: bool = False,
         test_split_mode: Optional[str | DatasetSplitMode] = None,
         test_small_class_threshold: Optional[int] = None,
+        reset_snapshot_stages: bool = False,
     ):
         self.raw_data_dir = Path(raw_data_dir)
         self.data_dir = Path(data_dir)
@@ -221,6 +222,8 @@ class DatasetCreator:
         self.balance_train = balance_train  # If True, balance training set to smallest class
         self.max_train_per_class = max_train_per_class  # Optional: limit per class (None = no limit)
         self.run_id = run_id  # Optional run ID for unified snapshot
+        # Clear the snapshot's earlier dataset and training data before recording this run's.
+        self.reset_snapshot_stages = reset_snapshot_stages
         self._class_names_override = class_names
         self._class_qualifying_subdir_override = class_qualifying_subdir
         self._skip_space_check = skip_space_check
@@ -1060,6 +1063,10 @@ class DatasetCreator:
             logger.info(f"Total images in snapshot: {len(self.unified_snapshot.images)}")
             if not self.unified_snapshot.data_directory:
                 self.unified_snapshot.data_directory = str(self.data_dir)
+            if self.reset_snapshot_stages:
+                n = self.unified_snapshot.reset_dataset_and_training()
+                logger.info(
+                    _("Cleared earlier dataset and training data from {n} snapshot record(s)").format(n=n))
         else:
             logger.error(_("No unified snapshot found! Run ``mb data convert`` (or equivalent) first to create a snapshot."))
             logger.error(_("Or provide a valid --run-id if the snapshot exists elsewhere."))

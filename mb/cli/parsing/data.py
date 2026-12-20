@@ -268,6 +268,15 @@ def register(subparsers) -> None:
         help=_("Run ID of unified snapshot to update (auto-detects latest if not provided)"),
     )
     dataset_parser.add_argument(
+        "--reset-snapshot-stages",
+        action="store_true",
+        help=_(
+            "Clear the snapshot's dataset and training data (per-image records, step errors, "
+            "training timing) from earlier runs before recording this one; gather, convert and "
+            "deduplicate data are kept."
+        ),
+    )
+    dataset_parser.add_argument(
         "--balance-train",
         action="store_true",
         help=_(

@@ -51,6 +51,7 @@ Usage:
     python scripts/relabel_sources_from_converted.py sync --converted-root raw_data \\
         --source-root raw_data --source-root /path/to/backup/raw_data \\
         --class-map /path/to/backup/raw_data <class>=<folder> [<class>=<folder> ...] \\
+        --seed-map <class>=/path/to/seeds/<class> [<class>=<folder> ...] \\
         --snapshot /path/to/snapshot_<run_id>.json --no-hash \\
         --notes /path/to/notes.txt /path/to/file_action_history.csv \\
         [--apply]
@@ -60,6 +61,23 @@ Usage:
 
 ``--class-map`` is only needed for a root whose class folders are named differently from
 those under ``--converted-root``.
+
+``--seed-map CLASS=FOLDER ...`` names a flat folder per class holding copies of converted
+files (generation seeds) taken before the converted files were moved. A seed is tied to its
+original by class name and converted file name only (no content check), using the plan for
+``--converted-root`` (or the first ``--source-root``). For each original the plan moves:
+    seed_replace      the seed folder of the class it moves into holds its converted copy and
+                      the original is a single-frame image other than JPEG (a video or
+                      multi-frame image keeps its JPEG frame): the original is copied in
+                      and the converted copy moved to ``<seed folder>_quarantine``
+    seed_original_present  that seed folder already holds the original; nothing is changed
+    seed_unreadable   the original's frame count could not be read; left alone
+    seed_needs_move   the seed folder of the class it leaves holds its converted copy or the
+                      original; only reported, never moved
+    seed_conflict     two originals would be copied to the same name, or the seed folder is
+                      shared with a class that also has a converted file of that name; left alone
+Classes may share a seed folder. A move between two classes sharing one leaves the seed where
+it is, so only the move-in side applies.
 """
 
 from __future__ import annotations
@@ -84,6 +102,7 @@ from mb.data.class_layout import (
     POST_CONVERT_SUBDIR_NAMES,
     VISUAL_MEDIA_REVIEW_SUBDIR,
 )
+from mb.data.media_utils import pil_frame_count
 from mb.utils.translations import _
 from mb.utils.utils import windows_long_path
 
@@ -99,7 +118,7 @@ TMP_RENAME_SUFFIX = ".relabel-tmp"
 QUARANTINE_SUFFIX = "_quarantine"
 
 PLAN_FIELDS = ["root", "class", "class_dir", "rel_path", "action", "target_class", "converted_name",
-               "converted_classes", "matched_by", "verified", "dst", "detail"]
+               "converted_classes", "matched_by", "verified", "dst", "seed_file", "detail"]
 LOG_FIELDS = ["step", "root", "action", "src", "dst", "status", "detail"]
 
 
@@ -647,6 +666,106 @@ def plan_root(
     return rows
 
 
+@dataclass
+class SeedStep:
+    action: str              # seed_replace | seed_original_present | seed_needs_move | seed_conflict
+    row: Row                 # the moving original
+    seed_dir: Path
+    seed_file: Path          # the matching file found in *seed_dir*
+    dst: Optional[Path] = None   # seed_replace: where the original is copied
+    detail: str = ""
+
+    def as_csv(self) -> Dict[str, str]:
+        r = self.row
+        return {"root": str(self.seed_dir), "class": r.cls, "class_dir": r.class_dir.name,
+                "rel_path": str(r.rel), "action": self.action, "target_class": r.target_class,
+                "converted_name": self.seed_file.name, "dst": str(self.dst) if self.dst else "",
+                "seed_file": str(self.seed_file), "detail": self.detail}
+
+
+def plan_seeds(rows: Sequence[Row], seed_dirs: Dict[str, Path],
+               index: Dict[str, Dict[str, Path]], keep_suffixes: frozenset) -> List[SeedStep]:
+    """
+    Seed folder steps for each planned move, matched by class name and file name only: the
+    seed folder of the class it moves into gets the original in place of its converted copy,
+    unless the original's suffix is in *keep_suffixes* (JPEG, video) or it has several frames
+    (only originals that would be copied are opened to count them); the seed folder of the
+    class it leaves is only reported.
+    In a folder shared by several classes a seed name is only taken as the mover's when no
+    other sharing class has a converted file of that name (*index*).
+    """
+    listing: Dict[Path, Dict[str, str]] = {}
+    sharers: Dict[Path, List[str]] = defaultdict(list)
+    for cls, d in seed_dirs.items():
+        sharers[d].append(cls)
+        if d not in listing:
+            with os.scandir(d) as it:
+                listing[d] = {e.name.casefold(): e.name for e in it if e.is_file()}
+    steps: List[SeedStep] = []
+    planned: Dict[Path, SeedStep] = {}
+    for r in rows:
+        if r.action != "move" or r.dst is None or r.converted is None:
+            continue
+        conv_key, orig_key = r.converted.name.casefold(), r.rel.name.casefold()
+
+        out_dir, seed_dir = seed_dirs.get(r.cls), seed_dirs.get(r.target_class)
+        if out_dir is not None and out_dir != seed_dir:
+            out_names = listing[out_dir]
+            for key in dict.fromkeys((conv_key, orig_key)):
+                if key in out_names:
+                    steps.append(SeedStep(
+                        "seed_needs_move", r, out_dir, out_dir / out_names[key],
+                        detail=_("seed folder of {cls} holds {name}, but its original moves to "
+                                 "{target}; move it by hand").format(
+                            cls=r.cls, name=out_names[key], target=r.target_class)))
+
+        if seed_dir is None:
+            continue
+        in_names = listing[seed_dir]
+        if conv_key not in in_names or r.path.suffix.lower() in keep_suffixes:
+            continue
+        seed_file = seed_dir / in_names[conv_key]
+        also = [c for c in sharers[seed_dir] if c != r.target_class and c in index.get(conv_key, {})]
+        if also:
+            steps.append(SeedStep(
+                "seed_conflict", r, seed_dir, seed_file,
+                detail=_("{name} is also a converted file of {classes}, which share this seed "
+                         "folder; left in place").format(name=seed_file.name, classes=", ".join(also))))
+            continue
+        if orig_key in in_names:
+            steps.append(SeedStep(
+                "seed_original_present", r, seed_dir, seed_file,
+                detail=_("original {name} is already in the seed folder; {seed} left in place").format(
+                    name=in_names[orig_key], seed=seed_file.name)))
+            continue
+        frames = pil_frame_count(windows_long_path(r.path))
+        if frames is None:
+            steps.append(SeedStep(
+                "seed_unreadable", r, seed_dir, seed_file,
+                detail=_("could not read {src} to check it is a single frame; {seed} left in "
+                         "place").format(src=r.path, seed=seed_file.name)))
+            continue
+        if frames > 1:
+            continue
+        dst = seed_dir / r.rel.name
+        key = Path(os.path.normcase(str(dst)))
+        if key in planned:
+            first = planned[key]
+            msg = _("{other} would also be copied to {dst}")
+            if first.action == "seed_replace":
+                first.action, first.dst = "seed_conflict", None
+                first.detail = msg.format(other=r.path, dst=dst)
+            steps.append(SeedStep("seed_conflict", r, seed_dir, seed_file,
+                                  detail=msg.format(other=first.row.path, dst=dst)))
+            continue
+        planned[key] = SeedStep(
+            "seed_replace", r, seed_dir, seed_file, dst=dst,
+            detail=_("copy of {src}; {seed} goes to {quarantine}").format(
+                src=r.path, seed=seed_file.name, quarantine=Settings.quarantine_root(seed_dir)))
+        steps.append(planned[key])
+    return steps
+
+
 def _kept_class(r: Row) -> Optional[str]:
     """
     The class a duplicate's image stays in, following its keeper (through other duplicates)
@@ -751,6 +870,48 @@ def safe_move(src: Path, dst: Path) -> Tuple[str, str]:
     return "done", ""
 
 
+def safe_copy(src: Path, dst: Path) -> Tuple[str, str]:
+    if not os.path.lexists(windows_long_path(src)):
+        return "skipped", _("source missing")
+    if os.path.lexists(windows_long_path(dst)):
+        return "skipped", _("destination exists")
+    try:
+        windows_long_path(dst.parent).mkdir(parents=True, exist_ok=True)
+        shutil.copy2(str(windows_long_path(src)), str(windows_long_path(dst)))
+    except OSError as e:
+        return "error", str(e)
+    return "done", ""
+
+
+def remove_copy(original: Path, copy: Path) -> Tuple[str, str]:
+    """Delete *copy* only while *original* still exists with the same size."""
+    try:
+        same = os.path.getsize(windows_long_path(original)) == os.path.getsize(windows_long_path(copy))
+    except OSError:
+        return "skipped", _("copy or original missing")
+    if not same:
+        return "skipped", _("copy no longer matches the original's size")
+    try:
+        os.remove(windows_long_path(copy))
+    except OSError as e:
+        return "error", str(e)
+    return "done", ""
+
+
+def apply_seeds(steps: List[SeedStep], log: Log) -> None:
+    """Copy each original in, then quarantine the converted copy it replaces; log the rest as noted."""
+    for st in steps:
+        if st.action != "seed_replace" or st.dst is None:
+            log.write("seed", st.seed_dir, st.action, st.seed_file, st.row.path, "noted", st.detail)
+            continue
+        status, detail = safe_copy(st.row.path, st.dst)
+        log.write("seed", st.seed_dir, "seed_copy", st.row.path, st.dst, status, detail)
+        if status == "done":
+            q = Settings.quarantine_root(st.seed_dir) / st.seed_file.name
+            status, detail = safe_move(st.seed_file, q)
+            log.write("seed", st.seed_dir, "seed_quarantine", st.seed_file, q, status, detail)
+
+
 def apply_renames(renames: List[Tuple[Path, Path]], root: Path, log: Log) -> None:
     """Two passes through temporary names so renames that swap or chain names cannot collide."""
     sources = {Path(os.path.normcase(str(a))) for a, _b in renames}
@@ -819,6 +980,28 @@ def parse_class_maps(
     return out
 
 
+def parse_seed_map(specs: Sequence[Sequence[str]], classes: Sequence[str]) -> Dict[str, Path]:
+    """``--seed-map CLASS=FOLDER ...`` values -> {class: resolved seed folder}."""
+    by_class = {c.casefold(): c for c in classes}
+    out: Dict[str, Path] = {}
+    for pair in (p for spec in specs for p in spec):
+        cls, sep, folder = pair.partition("=")
+        cls, folder = cls.strip(), folder.strip()
+        if not sep or not cls or not folder:
+            raise ValueError(_("--seed-map pair {pair!r} is not CLASS=FOLDER").format(pair=pair))
+        if cls.casefold() not in by_class:
+            raise ValueError(_("--seed-map class {cls!r} is not one of: {classes}").format(
+                cls=cls, classes=", ".join(classes)))
+        cls = by_class[cls.casefold()]
+        if cls in out:
+            raise ValueError(_("--seed-map lists class {cls} twice").format(cls=cls))
+        d = Path(folder).resolve()
+        if not d.is_dir():
+            raise ValueError(_("folder not found: {path}").format(path=d))
+        out[cls] = d
+    return out
+
+
 def cmd_sync(args: argparse.Namespace) -> int:
     converted_root = args.converted_root.resolve()
     roots = [p.resolve() for p in (args.source_root or [converted_root])]
@@ -841,6 +1024,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
     try:
         s.class_dirs = parse_class_maps(args.class_map or [], converted_root, s.classes,
                                         known_roots=[*roots, *s.alt_roots])
+        seed_dirs = parse_seed_map(args.seed_map or [], s.classes)
     except ValueError as e:
         print(_("ERROR: {e}").format(e=e))
         return 1
@@ -873,12 +1057,14 @@ def cmd_sync(args: argparse.Namespace) -> int:
         unmatched = sum(1 for by_cls in index.values() for p in by_cls.values() if p not in matched)
         print(_("Converted files no source in {root} maps to: {n}").format(root=converted_root, n=unmatched))
 
+    # Notes and seed copies name converted files under the converted root, so they are checked
+    # against that root's sources (or the first source root when it is not one).
+    primary_root = converted_root if converted_root in all_rows else roots[0]
     if args.notes:
-        # The notes name converted files under the converted root, so check them against
-        # that root's sources (or the first source root when it is not one).
-        audit_root = converted_root if converted_root in all_rows else roots[0]
         write_notes_audit(index, args.notes, report_dir / f"relabel_notes_audit_{stamp}.csv",
-                          plan_rows=all_rows[audit_root])
+                          plan_rows=all_rows[primary_root])
+    seed_keep = _JPEG_SOURCE_SUFFIXES | s.video_suffixes
+    seed_steps = plan_seeds(all_rows[primary_root], seed_dirs, index, seed_keep) if seed_dirs else []
 
     plan_path = report_dir / f"relabel_plan_{stamp}.csv"
     with open(plan_path, "w", newline="", encoding="utf-8") as f:
@@ -891,6 +1077,8 @@ def cmd_sync(args: argparse.Namespace) -> int:
         for a, b in renames:
             w.writerow({"root": str(converted_root), "action": "rename_converted",
                         "converted_name": a.name, "dst": str(b)})
+        for st in seed_steps:
+            w.writerow(st.as_csv())
 
     for root, rows in all_rows.items():
         c = Counter(r.action for r in rows)
@@ -901,6 +1089,10 @@ def cmd_sync(args: argparse.Namespace) -> int:
         print(_("Converted files whose name the next convert run would not find: {n}").format(n=len(renames)))
         if not args.sync_converted_names:
             print(_("  Pass --sync-converted-names to rename them; otherwise convert re-creates them."))
+    if seed_dirs:
+        c = Counter(st.action for st in seed_steps)
+        print(_("Seed folders: {counts}").format(
+            counts=", ".join(f"{k}={v}" for k, v in sorted(c.items())) or "-"))
     print(_("Plan written to {path}").format(path=plan_path))
 
     if not args.apply:
@@ -908,6 +1100,8 @@ def cmd_sync(args: argparse.Namespace) -> int:
         return 0
     log = Log(report_dir / f"relabel_applied_{stamp}.csv")
     try:
+        # Seeds first: they copy each original from where it is before it moves.
+        apply_seeds(seed_steps, log)
         for root, rows in all_rows.items():
             apply_rows(rows, log)
         if renames and args.sync_converted_names:
@@ -930,7 +1124,10 @@ def cmd_undo(args: argparse.Namespace) -> int:
     log = Log(args.log.with_name(args.log.stem + "_undo.csv"))
     try:
         for r in reversed(rows):
-            status, detail = safe_move(Path(r["dst"]), Path(r["src"]))
+            if r["action"] == "seed_copy":
+                status, detail = remove_copy(Path(r["src"]), Path(r["dst"]))
+            else:
+                status, detail = safe_move(Path(r["dst"]), Path(r["src"]))
             log.write(r["step"], Path(r["root"]), "undo_" + r["action"], Path(r["dst"]),
                       Path(r["src"]), status, detail)
     finally:
@@ -1139,6 +1336,12 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
                           "--alt-source-root ROOT, class CLASS (named as under --converted-root) "
                           "is the folder FOLDER; unlisted classes keep their name. Repeatable, "
                           "once per root."))
+    p.add_argument("--seed-map", nargs="+", action="append", metavar="CLASS=FOLDER",
+                   help=_("CLASS=FOLDER [CLASS=FOLDER ...]: the flat generation seed folder for "
+                          "CLASS, holding copies of converted files; the class an original moves "
+                          "into gets it in place of its converted copy (single-frame "
+                          "originals other than JPEG only), the class it leaves is only reported. Classes may share a folder. "
+                          "Repeatable."))
     p.add_argument("--snapshot", type=existing_file, default=None,
                    help=_("Unified snapshot JSON (snapshot_<run_id>.json) for matching and verifying "
                           "sources by recorded path (and by MD5 unless --no-hash)."))

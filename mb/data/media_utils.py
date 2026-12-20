@@ -35,6 +35,20 @@ def pil_gif_frame_count(path: Path) -> Optional[int]:
         return None
 
 
+def pil_frame_count(path: Path) -> Optional[int]:
+    """
+    Pillow's ``n_frames`` for any image format, or ``None`` if Pillow cannot open *path*.
+    Above 1 for an animated GIF, WebP or PNG (APNG) or a multi-page TIFF.
+    """
+    try:
+        from PIL import Image
+
+        with Image.open(path) as im:
+            return int(getattr(im, "n_frames", 1) or 1)
+    except OSError:
+        return None
+
+
 def open_rgb_tolerating_truncation(path: Path) -> Tuple["PILImage.Image", bool]:
     """
     Load *path* fully decoded as RGB; return ``(image, was_truncated)``.

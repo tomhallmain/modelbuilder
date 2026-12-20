@@ -75,6 +75,7 @@ def test_data_page_lora_model_type_hides_classification_only_dataset_fields(
     assert page.dataset_run_id.isVisible()
     assert page.dataset_max_train.isVisible()
     assert page.dataset_balance_train.isVisible()
+    assert page.dataset_reset_snapshot.isVisible()
     assert page.dataset_allow_external.isVisible()
     assert page.dataset_skip_space.isVisible()
 
@@ -89,6 +90,7 @@ def test_data_page_lora_model_type_hides_classification_only_dataset_fields(
     assert not page.dataset_run_id.isVisible()
     assert not page.dataset_max_train.isVisible()
     assert not page.dataset_balance_train.isVisible()
+    assert not page.dataset_reset_snapshot.isVisible()
     assert not page.dataset_allow_external.isVisible()
     assert not page.dataset_skip_space.isVisible()
     # Shared fields stay visible for every model type.
