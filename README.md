@@ -41,13 +41,13 @@ CUDA build is silently replaced by a CPU one. Check afterwards with
 needed, restore CUDA without touching other packages:
 `pip install --force-reinstall --no-deps torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130`.
 
-Launch GUI after install: `mb-gui` or `python -m ui`. Rationale and Phase 7 detail: [docs/GUI_PLAN.md](docs/GUI_PLAN.md), [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+Launch GUI after install: `mb-gui` or `python -m ui`.
 
 ## Tests
 
 From repo root with `requirements.txt` installed: `python -m pytest tests/`
 
-Order and layout are controlled in `tests/conftest.py` (`integration/` → `framework/` → `unit/` & co. → `ui/` → `e2e/`). More context: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) (Phase 5). **`tests/e2e/`** runs train + ONNX via `mb.cli.main`. **`ui_e2e`** includes the same-sized PyTorch+ONNX path **through the Train and Convert pages** (`test_ui_e2e_headless.py`) plus a fast shell-only test (nav + About). E2E may need PyTorch + **onnx** (`pip install -e ".[onnx]"` or `.[all]`); missing deps **skip** tests. Quick run: `pytest tests/ -m "not slow"`. Skip reasons: `pytest tests/ -rs`.
+Order and layout are controlled in `tests/conftest.py` (`integration/` → `framework/` → `unit/` & co. → `ui/` → `e2e/`). **`tests/e2e/`** runs train + ONNX via `mb.cli.main`. **`ui_e2e`** includes the same-sized PyTorch+ONNX path **through the Train and Convert pages** (`test_ui_e2e_headless.py`) plus a fast shell-only test (nav + About). E2E may need PyTorch + **onnx** (`pip install -e ".[onnx]"` or `.[all]`); missing deps **skip** tests. Quick run: `pytest tests/ -m "not slow"`. Skip reasons: `pytest tests/ -rs`.
 
 ## Quick start (image classification)
 
@@ -64,7 +64,7 @@ mb convert --input model.pth --output model.onnx --target onnx \
   --architecture resnet34 --num-classes 3
 ```
 
-Use `mb --help` and `mb <subcommand> --help` for full flags. Config precedence: defaults → YAML (e.g. `configs/default.yaml`) → CLI.
+Use `mb --help` and `mb <subcommand> --help` for full flags. Config precedence: defaults → YAML (`mb --config my_pipeline.yaml <subcommand>`) → CLI.
 
 ## Quick start (text classification)
 
@@ -100,7 +100,9 @@ and the backend's libraries): `python predict.py "some string"`, or
 `from predict import load; load().score([...])`. In the GUI: Train page (model type `text_classification`), Text page
 (verify/evaluate/score/compare), Pipeline page (Text classification tab).
 
-## Architectures (examples)
+## Commands
+
+### Data
 
 ```bash
 mb data gather --source-dir PATH --subdirs DIR1 DIR2 [--target-count N]
@@ -200,10 +202,8 @@ then `app-release . --variant cuda`.
 
 Configuration can be provided via:
 1. Default values (built-in)
-2. YAML config file (`configs/default.yaml`)
+2. YAML config file (`mb --config my_pipeline.yaml <subcommand>`)
 3. Command-line arguments (highest priority)
-
-See `ARCHITECTURE.md` for detailed architecture documentation.
 
 Relative paths inside a pipeline YAML (`data.raw_data_dir`, `data.data_dir`, `paths.models_dir`, `text_classification.data_dir` / `runs_dir`) resolve against the folder holding that YAML, or against the GUI workspace root when the YAML lies inside it. With no YAML of your own (built-in defaults, or the `pipeline.yaml` the GUI saves in the app data directory) they resolve against the GUI workspace root if one is set, else `Documents/ModelBuilder` (set `MODELBUILDER_WORK_DIR` to choose another folder). Paths given on the command line (`--data-dir`, `--config`, …) resolve from the current directory as usual.
 
@@ -213,22 +213,19 @@ The app info cache (`app_info_cache.enc`, with its `.bak*` backups) is encrypted
 
 ## Supported Architectures
 
-**PyTorch**: resnet18, resnet34, resnet50, resnet101, resnet152, efficientnet_b0, efficientnet_b1
-
-**Keras**: resnet50, resnet101, resnet152, efficientnet_b0, efficientnet_b1
+| Family | PyTorch | Keras |
+|---|---|---|
+| ResNet | 18, 34, 50, 101, 152 | 50, 101, 152 |
+| EfficientNet | B0–B4 | B0–B3 |
+| MobileNet | V2, V3 small/large | V2, V3 small/large |
+| DenseNet | 121, 169, 201 | 121, 169, 201 |
+| VGG | 16, 19 | 16, 19 |
+| ConvNeXt | tiny, small, base, large | – |
+| SigLIP2, ViT, FocalNet (`transformers` extra) | yes | – |
 
 ## Layout
 
-Python package **`mb/`** holds CLI, data modules, trainers, conversion. **`ui/`** is the desktop shell. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Documentation
-
-| Doc | Purpose |
-|-----|---------|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, GUI, tests, design |
-| [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Phases, GUI/testing follow-ups |
-| [docs/GUI_PLAN.md](docs/GUI_PLAN.md) | GUI goals |
-| [docs/GUI_BACKEND_PIPELINE_REVIEW.md](docs/GUI_BACKEND_PIPELINE_REVIEW.md) | Safety, threading, CLI vs GUI notes |
+Python package **`mb/`** holds CLI, data modules, trainers, conversion. **`ui/`** is the desktop shell.
 
 ## License
 
