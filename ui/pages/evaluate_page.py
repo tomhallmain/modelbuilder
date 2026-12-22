@@ -104,6 +104,9 @@ class EvaluatePage(QWidget):
         self.num_workers.setValue(0)
         self.device = QLineEdit()
         self.device.setPlaceholderText(_("optional, e.g. cuda or cpu"))
+        self.positive_classes = QLineEdit()
+        self.positive_classes.setObjectName("evaluate_positive_classes_edit")
+        self.positive_classes.setPlaceholderText(_("optional, comma-separated class names"))
 
         sform.addRow(_("Eval data dir (ImageFolder)"), self._path_row(self.data_dir, is_file=False))
         sform.addRow(_("Model type"), self.model_type)
@@ -116,6 +119,7 @@ class EvaluatePage(QWidget):
         sform.addRow(_("Batch size"), self.batch_size)
         sform.addRow(_("DataLoader workers"), self.num_workers)
         sform.addRow(_("Device"), self.device)
+        sform.addRow(_("Positive classes"), self.positive_classes)
         root.addWidget(shared)
 
         self._tabs = QTabWidget()
@@ -162,12 +166,14 @@ class EvaluatePage(QWidget):
                 _("Batch size"),
                 _("DataLoader workers"),
                 _("Device"),
+                _("Positive classes"),
             ],
         )
         self.num_classes.setSpecialValueText(_("Auto"))
         self.framework.setItemText(0, _("Infer from file"))
         self.cmp_framework_b.setItemText(0, _("Same as primary"))
         self.device.setPlaceholderText(_("optional, e.g. cuda or cpu"))
+        self.positive_classes.setPlaceholderText(_("optional, comma-separated class names"))
         self._tabs.setTabText(0, _("Metrics"))
         self._tabs.setTabText(1, _("Misclassified"))
         self._tabs.setTabText(2, _("Compare"))
@@ -232,6 +238,7 @@ class EvaluatePage(QWidget):
             "batch_size": int(self.batch_size.value()),
             "num_workers": int(self.num_workers.value()),
             "device": self.device.text(),
+            "positive_classes": self.positive_classes.text(),
             "mis_max_report": int(self.mis_max_report.value()),
             "mis_output": self.mis_output.text(),
             "cmp_model_a": self.cmp_model_a.text(),
@@ -270,6 +277,7 @@ class EvaluatePage(QWidget):
                 if isinstance(v, int):
                     spin.setValue(v)
             self.device.setText(str(state.get("device", "")))
+            self.positive_classes.setText(str(state.get("positive_classes", "")))
             mm = state.get("mis_max_report")
             if isinstance(mm, int):
                 self.mis_max_report.setValue(mm)
@@ -535,6 +543,9 @@ class EvaluatePage(QWidget):
         dev = self.device.text().strip()
         if dev:
             tail.extend(["--device", dev])
+        positive = [n.strip() for n in self.positive_classes.text().split(",") if n.strip()]
+        if positive:
+            tail.extend(["--positive-classes", *positive])
         return tail
 
     def _argv_for(self, sub: EvaluateSubcommand, *, dry_run: bool) -> list[str]:

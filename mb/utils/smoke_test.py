@@ -176,8 +176,8 @@ class SmokeTest:
         from mb.utils.translations import I18N
 
         german = gettext.translation("base", I18N.localedir, languages=["de"])
-        text = german.gettext("Model Builder")
-        self.check("translations (de)", text != "Model Builder", text)
+        text = german.gettext("Evaluate")
+        self.check("translations (de)", text != "Evaluate", text)
 
     def check_default_configs(self) -> None:
         from mb.pipeline_config import default_pipeline_yaml_dict, get_pipeline_config

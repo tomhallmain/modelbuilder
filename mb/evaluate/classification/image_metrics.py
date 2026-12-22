@@ -15,6 +15,7 @@ import numpy as np
 from mb.conversion.converters import detect_model_framework
 from mb.data.file_types import configured_media_suffixes
 from mb.evaluate._contracts import ClassificationMetricsReport, MetricsRequest
+from mb.evaluate._positive_group import binary_group_metrics, positive_class_indices
 from mb.evaluate._weights import extract_pytorch_state_dict
 from mb.models.preprocessing import preprocessing_spec_for
 from mb.models.types import FrameworkType, ModelType
@@ -95,6 +96,7 @@ def run_image_classification_metrics_pytorch(req: MetricsRequest) -> Classificat
                 n=req.num_classes, c=n_classes
             )
         )
+    positive = positive_class_indices(req.positive_classes, class_names)
 
     trainer = PyTorchTrainer(device=req.device)
     raw = torch.load(req.model_path, map_location=trainer.device)
@@ -141,6 +143,7 @@ def run_image_classification_metrics_pytorch(req: MetricsRequest) -> Classificat
         per_class_correct=per_class_correct,
         per_class_total=per_class_total,
         confusion_matrix=cm.tolist(),
+        binary=binary_group_metrics(cm.tolist(), class_names, positive),
     )
 
 
@@ -170,6 +173,7 @@ def run_image_classification_metrics_keras(req: MetricsRequest) -> Classificatio
                 n=req.num_classes, c=n_classes
             )
         )
+    positive = positive_class_indices(req.positive_classes, class_names)
 
     model = keras.models.load_model(str(req.model_path))
     steps = int(np.ceil(val_gen.samples / req.batch_size))
@@ -200,6 +204,7 @@ def run_image_classification_metrics_keras(req: MetricsRequest) -> Classificatio
         per_class_correct=per_class_correct,
         per_class_total=per_class_total,
         confusion_matrix=cm.tolist(),
+        binary=binary_group_metrics(cm.tolist(), class_names, positive),
     )
 
 

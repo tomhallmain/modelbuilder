@@ -116,6 +116,16 @@ def register(subparsers) -> None:
         ),
     )
     evaluate_metrics_parser.add_argument(
+        "--positive-classes",
+        nargs="+",
+        default=None,
+        metavar="CLASS",
+        help=_(
+            "Also report how often these classes (positive) and all others (negative) are "
+            "confused with each other. Single-label only."
+        ),
+    )
+    evaluate_metrics_parser.add_argument(
         "--dry-run",
         action="store_true",
         help=_("Validate arguments and exit without running inference"),
@@ -212,6 +222,16 @@ def register(subparsers) -> None:
         help=_(
             "Snapshot JSON that supplies the CSV's original_path and converted_path columns "
             "(default: the latest snapshot_*.json in the --data-dir folder's parent)"
+        ),
+    )
+    evaluate_misclassified_parser.add_argument(
+        "--positive-classes",
+        nargs="+",
+        default=None,
+        metavar="CLASS",
+        help=_(
+            "List only images confused between these classes (positive) and all others "
+            "(negative), and report how often that happens"
         ),
     )
     evaluate_misclassified_parser.add_argument(
@@ -335,6 +355,16 @@ def register(subparsers) -> None:
         type=Path,
         default=None,
         help=_("Optional TSV path for disagreement rows (summary still prints to stdout)"),
+    )
+    evaluate_compare_parser.add_argument(
+        "--positive-classes",
+        nargs="+",
+        default=None,
+        metavar="CLASS",
+        help=_(
+            "Also report, per model, how often these classes (positive) and all others "
+            "(negative) are confused, and list only rows where the models differ on that"
+        ),
     )
     evaluate_compare_parser.add_argument(
         "--dry-run",

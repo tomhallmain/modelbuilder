@@ -16,6 +16,7 @@ from mb.evaluate._contracts import (
     CompareRequest,
     DisagreementSample,
 )
+from mb.evaluate._positive_group import binary_group_metrics, positive_class_indices
 from mb.evaluate._weights import extract_pytorch_state_dict
 from mb.evaluate.classification.image_metrics import _build_imagefolder_torch, _resolve_framework
 from mb.models.preprocessing import preprocessing_spec_for
@@ -71,6 +72,7 @@ def run_image_classification_compare_pytorch(req: CompareRequest) -> Classificat
                 n=req.num_classes, c=n_classes
             )
         )
+    positive = positive_class_indices(req.positive_classes, class_names)
 
     trainer = PyTorchTrainer(device=req.device)
     device = trainer.device
@@ -93,6 +95,9 @@ def run_image_classification_compare_pytorch(req: CompareRequest) -> Classificat
     loss_sum_b = 0.0
     both_correct = only_a_correct = only_b_correct = both_wrong = 0
     pred_disagreement = 0
+    group_disagreement = 0
+    cm_a = np.zeros((n_classes, n_classes), dtype=np.int64)
+    cm_b = np.zeros((n_classes, n_classes), dtype=np.int64)
     disagreement_samples: list[DisagreementSample] = []
     cap = req.max_disagreement_report
 
@@ -133,6 +138,8 @@ def run_image_classification_compare_pytorch(req: CompareRequest) -> Classificat
             y_np = np.asarray(ys, dtype=np.int64)
 
             for pth, yi, pia, pib, cfa, cfb in zip(batch_paths, y_np, pa, pb, ca, cb):
+                cm_a[int(yi), int(pia)] += 1
+                cm_b[int(yi), int(pib)] += 1
                 ok_a = int(pia) == int(yi)
                 ok_b = int(pib) == int(yi)
                 if ok_a and ok_b:
@@ -146,6 +153,10 @@ def run_image_classification_compare_pytorch(req: CompareRequest) -> Classificat
 
                 if int(pia) != int(pib):
                     pred_disagreement += 1
+                    if positive:
+                        if (int(pia) in positive) == (int(pib) in positive):
+                            continue
+                        group_disagreement += 1
                     if cap is None or len(disagreement_samples) < cap:
                         disagreement_samples.append(
                             DisagreementSample(
@@ -180,6 +191,9 @@ def run_image_classification_compare_pytorch(req: CompareRequest) -> Classificat
         both_wrong=both_wrong,
         pred_disagreement=pred_disagreement,
         disagreement_samples=disagreement_samples,
+        binary_a=binary_group_metrics(cm_a.tolist(), class_names, positive),
+        binary_b=binary_group_metrics(cm_b.tolist(), class_names, positive),
+        group_disagreement=group_disagreement if positive else None,
     )
 
 
@@ -209,6 +223,7 @@ def run_image_classification_compare_keras(req: CompareRequest) -> Classificatio
                 n=req.num_classes, c=n_classes
             )
         )
+    positive = positive_class_indices(req.positive_classes, class_names)
 
     model_a = keras.models.load_model(str(req.model_path_a))
     model_b = keras.models.load_model(str(req.model_path_b))
@@ -218,6 +233,9 @@ def run_image_classification_compare_keras(req: CompareRequest) -> Classificatio
 
     both_correct = only_a_correct = only_b_correct = both_wrong = 0
     pred_disagreement = 0
+    group_disagreement = 0
+    cm_a = np.zeros((n_classes, n_classes), dtype=np.int64)
+    cm_b = np.zeros((n_classes, n_classes), dtype=np.int64)
     disagreement_samples: list[DisagreementSample] = []
     cap = req.max_disagreement_report
     offset = 0
@@ -237,6 +255,8 @@ def run_image_classification_compare_keras(req: CompareRequest) -> Classificatio
         offset += bs
 
         for j, (pth, yi, pia, pib) in enumerate(zip(paths_batch, y_true, pred_a, pred_b)):
+            cm_a[int(yi), int(pia)] += 1
+            cm_b[int(yi), int(pib)] += 1
             ok_a = int(pia) == int(yi)
             ok_b = int(pib) == int(yi)
             if ok_a and ok_b:
@@ -250,6 +270,10 @@ def run_image_classification_compare_keras(req: CompareRequest) -> Classificatio
 
             if int(pia) != int(pib):
                 pred_disagreement += 1
+                if positive:
+                    if (int(pia) in positive) == (int(pib) in positive):
+                        continue
+                    group_disagreement += 1
                 if cap is None or len(disagreement_samples) < cap:
                     disagreement_samples.append(
                         DisagreementSample(
@@ -284,6 +308,9 @@ def run_image_classification_compare_keras(req: CompareRequest) -> Classificatio
         both_wrong=both_wrong,
         pred_disagreement=pred_disagreement,
         disagreement_samples=disagreement_samples,
+        binary_a=binary_group_metrics(cm_a.tolist(), class_names, positive),
+        binary_b=binary_group_metrics(cm_b.tolist(), class_names, positive),
+        group_disagreement=group_disagreement if positive else None,
     )
 
 

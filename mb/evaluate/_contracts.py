@@ -34,6 +34,8 @@ class MetricsRequest:
     """Defaulted so existing callers keep single-label scoring."""
     tune_thresholds: bool = False
     """Multi-label only: sweep per-label thresholds and write the result back to the schema."""
+    positive_classes: tuple[str, ...] = ()
+    """Classes forming the positive group; empty disables the positive / negative result."""
 
 
 @dataclass(frozen=True)
@@ -86,6 +88,83 @@ def _safe_ratio(numerator: float, denominator: float) -> float:
     return float(numerator) / float(denominator) if denominator else 0.0
 
 
+@dataclass(frozen=True)
+class BinaryGroupMetrics:
+    """
+    Positive / negative counts from grouping the classes of a single-label model.
+
+    A rate whose denominator is zero is 0.0; read it with :attr:`n_positive` and
+    :attr:`n_negative`, which show whether the split held any such images.
+    """
+
+    positive_classes: list[str]
+    negative_classes: list[str]
+    true_positives: int
+    false_positives: int
+    false_negatives: int
+    true_negatives: int
+    within_group_errors: int
+    """Wrong class but right group."""
+
+    @property
+    def n_positive(self) -> int:
+        return self.true_positives + self.false_negatives
+
+    @property
+    def n_negative(self) -> int:
+        return self.true_negatives + self.false_positives
+
+    @property
+    def n_samples(self) -> int:
+        return self.n_positive + self.n_negative
+
+    @property
+    def errors(self) -> int:
+        """Images predicted in the other group."""
+        return self.false_positives + self.false_negatives
+
+    @property
+    def false_negative_rate(self) -> float:
+        return _safe_ratio(self.false_negatives, self.n_positive)
+
+    @property
+    def false_positive_rate(self) -> float:
+        return _safe_ratio(self.false_positives, self.n_negative)
+
+    @property
+    def error_rate(self) -> float:
+        return _safe_ratio(self.errors, self.n_samples)
+
+    @property
+    def precision(self) -> float:
+        return _safe_ratio(self.true_positives, self.true_positives + self.false_positives)
+
+    @property
+    def recall(self) -> float:
+        return _safe_ratio(self.true_positives, self.n_positive)
+
+    @property
+    def f1(self) -> float:
+        return _safe_ratio(2.0 * self.true_positives, 2 * self.true_positives + self.errors)
+
+    def to_jsonable(self) -> dict[str, Any]:
+        return {
+            "positive_classes": list(self.positive_classes),
+            "negative_classes": list(self.negative_classes),
+            "true_positives": self.true_positives,
+            "false_positives": self.false_positives,
+            "false_negatives": self.false_negatives,
+            "true_negatives": self.true_negatives,
+            "within_group_errors": self.within_group_errors,
+            "false_negative_rate": self.false_negative_rate,
+            "false_positive_rate": self.false_positive_rate,
+            "error_rate": self.error_rate,
+            "precision": self.precision,
+            "recall": self.recall,
+            "f1": self.f1,
+        }
+
+
 @dataclass
 class ClassificationMetricsReport:
     """Image-classification metrics on an ImageFolder-style split."""
@@ -101,6 +180,8 @@ class ClassificationMetricsReport:
     per_class_correct: list[int] = field(default_factory=list)
     per_class_total: list[int] = field(default_factory=list)
     confusion_matrix: list[list[int]] = field(default_factory=list)
+    binary: Optional[BinaryGroupMetrics] = None
+    """Positive / negative result; None unless positive classes were requested."""
 
     def per_class_metrics(self) -> list[PerClassMetrics]:
         """
@@ -198,6 +279,7 @@ class ClassificationMetricsReport:
             "per_class_metrics": [m.to_jsonable() for m in self.per_class_metrics()],
             "macro_avg": macro.to_jsonable() if macro is not None else None,
             "weighted_avg": weighted.to_jsonable() if weighted is not None else None,
+            "binary": self.binary.to_jsonable() if self.binary is not None else None,
         }
 
 
@@ -308,7 +390,15 @@ class MisclassifiedListing:
     data_dir: Path
     n_scanned: int
     n_misclassified: int
+    """Images whose predicted class is wrong, regardless of any grouping."""
     samples: list[MisclassifiedSample] = field(default_factory=list)
+    """All errors, or with :attr:`binary` set only those predicted in the other group."""
+    binary: Optional[BinaryGroupMetrics] = None
+
+    @property
+    def n_listable(self) -> int:
+        """Rows :attr:`samples` holds when no cap applies."""
+        return self.binary.errors if self.binary is not None else self.n_misclassified
 
     def to_jsonable(self) -> dict[str, Any]:
         return {
@@ -318,6 +408,7 @@ class MisclassifiedListing:
             "data_dir": str(self.data_dir),
             "n_scanned": self.n_scanned,
             "n_misclassified": self.n_misclassified,
+            "binary": self.binary.to_jsonable() if self.binary is not None else None,
             "samples": [
                 {
                     "path": s.path,
@@ -350,6 +441,8 @@ class CompareRequest:
     num_workers: int = 0
     device: Optional[str] = None
     max_disagreement_report: Optional[int] = None
+    positive_classes: tuple[str, ...] = ()
+    """Classes forming the positive group; empty disables the positive / negative result."""
 
 
 @dataclass
@@ -374,6 +467,18 @@ class ClassificationCompareReport:
     both_wrong: int = 0
     pred_disagreement: int = 0
     disagreement_samples: list[DisagreementSample] = field(default_factory=list)
+    """All disagreements, or with positive classes only those where the groups differ."""
+    binary_a: Optional[BinaryGroupMetrics] = None
+    binary_b: Optional[BinaryGroupMetrics] = None
+    group_disagreement: Optional[int] = None
+    """Images one model puts in the positive group and the other in the negative group."""
+
+    @property
+    def n_listable(self) -> int:
+        """Rows :attr:`disagreement_samples` holds when no cap applies."""
+        if self.group_disagreement is not None:
+            return self.group_disagreement
+        return self.pred_disagreement
 
     def to_jsonable(self) -> dict[str, Any]:
         return {
@@ -394,6 +499,9 @@ class ClassificationCompareReport:
             "only_b_correct": self.only_b_correct,
             "both_wrong": self.both_wrong,
             "pred_disagreement": self.pred_disagreement,
+            "binary_a": self.binary_a.to_jsonable() if self.binary_a is not None else None,
+            "binary_b": self.binary_b.to_jsonable() if self.binary_b is not None else None,
+            "group_disagreement": self.group_disagreement,
             "disagreement_samples": [
                 {
                     "path": s.path,

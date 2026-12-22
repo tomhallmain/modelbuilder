@@ -12,6 +12,7 @@ import json
 from argparse import Namespace
 from pathlib import Path
 from mb.evaluate._contracts import ClassificationCompareReport, CompareRequest
+from mb.evaluate._positive_group import dry_run_positive_classes_ok, format_binary_group
 from mb.evaluate.metrics import evaluation_image_size
 from mb.models.preprocessing import default_image_size_for
 from mb.models.types import EvaluateSubcommand, FrameworkType, ModelType
@@ -82,9 +83,26 @@ def format_classification_compare_report(report: ClassificationCompareReport) ->
             "when both match the folder label, that still counts as both correct above."
         )
     )
+    if report.binary_a is not None and report.binary_b is not None:
+        lines.append("")
+        lines.extend(
+            format_binary_group(report.binary_a, _("Model A, positive vs negative classes:"))
+        )
+        lines.append("")
+        lines.extend(
+            format_binary_group(report.binary_b, _("Model B, positive vs negative classes:"))
+        )
+        lines.append("")
+        group_n = report.group_disagreement or 0
+        lines.append(
+            _("One model positive, the other negative: {n} ({pct:.1f}%)").format(
+                n=group_n, pct=100.0 * group_n / n
+            )
+        )
+        lines.append(_("Rows are limited to these images."))
     lines.append("")
     lines.append(_("Disagreement rows printed: {k}").format(k=len(report.disagreement_samples)))
-    if report.pred_disagreement > len(report.disagreement_samples):
+    if report.n_listable > len(report.disagreement_samples):
         lines.append(
             _("(Use --max-disagreement-report to print more; counts above are for the full split.)")
         )
@@ -132,6 +150,7 @@ def build_compare_request(args: Namespace) -> CompareRequest:
         num_workers=int(args.num_workers),
         device=getattr(args, "device", None),
         max_disagreement_report=getattr(args, "max_disagreement_report", None),
+        positive_classes=tuple(getattr(args, "positive_classes", None) or ()),
     )
 
 
@@ -168,6 +187,8 @@ def run_evaluate_compare_cli(args: Namespace) -> int:
             return 1
         if not data_dir.is_dir():
             logger.error(_("Data directory not found: {path}").format(path=data_dir))
+            return 1
+        if not dry_run_positive_classes_ok(args, data_dir):
             return 1
         from mb.conversion.converters import detect_model_framework
 

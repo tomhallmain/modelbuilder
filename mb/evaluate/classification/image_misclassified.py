@@ -12,6 +12,7 @@ from typing import Optional
 import numpy as np
 
 from mb.evaluate._contracts import MisclassifiedListing, MisclassifiedSample, MetricsRequest
+from mb.evaluate._positive_group import binary_group_metrics, positive_class_indices
 from mb.evaluate._weights import extract_pytorch_state_dict
 from mb.evaluate.classification.image_metrics import _build_imagefolder_torch, _resolve_framework
 from mb.models.types import FrameworkType, ModelType
@@ -40,6 +41,7 @@ def run_image_classification_misclassified_pytorch(
                 n=req.num_classes, c=n_classes
             )
         )
+    positive = positive_class_indices(req.positive_classes, class_names)
 
     trainer = PyTorchTrainer(device=req.device)
     raw = torch.load(req.model_path, map_location=trainer.device)
@@ -50,6 +52,7 @@ def run_image_classification_misclassified_pytorch(
 
     rows: list[MisclassifiedSample] = []
     n_misclassified = 0
+    cm = np.zeros((n_classes, n_classes), dtype=np.int64)
     n_scanned = len(ds)
 
     for start in range(0, n_scanned, req.batch_size):
@@ -73,8 +76,11 @@ def run_image_classification_misclassified_pytorch(
         pred_np = pred.detach().cpu().numpy()
         conf_np = conf.detach().cpu().numpy()
         for pth, yi, pi, cconf in zip(batch_paths, ys, pred_np.tolist(), conf_np.tolist()):
+            cm[int(yi), int(pi)] += 1
             if int(pi) != int(yi):
                 n_misclassified += 1
+                if positive and (int(yi) in positive) == (int(pi) in positive):
+                    continue
                 if max_report is None or len(rows) < max_report:
                     rows.append(
                         MisclassifiedSample(
@@ -93,6 +99,7 @@ def run_image_classification_misclassified_pytorch(
         n_scanned=n_scanned,
         n_misclassified=n_misclassified,
         samples=rows,
+        binary=binary_group_metrics(cm.tolist(), class_names, positive),
     )
 
 
@@ -124,6 +131,7 @@ def run_image_classification_misclassified_keras(
                 n=req.num_classes, c=n_classes
             )
         )
+    positive = positive_class_indices(req.positive_classes, class_names)
 
     model = keras.models.load_model(str(req.model_path))
     steps = int(np.ceil(val_gen.samples / req.batch_size))
@@ -135,9 +143,13 @@ def run_image_classification_misclassified_keras(
 
     rows: list[MisclassifiedSample] = []
     n_misclassified = 0
+    cm = np.zeros((n_classes, n_classes), dtype=np.int64)
     for i, (pth, yi, pi) in enumerate(zip(paths, y_true, y_pred)):
+        cm[int(yi), int(pi)] += 1
         if int(pi) != int(yi):
             n_misclassified += 1
+            if positive and (int(yi) in positive) == (int(pi) in positive):
+                continue
             if max_report is None or len(rows) < max_report:
                 rows.append(
                     MisclassifiedSample(
@@ -156,6 +168,7 @@ def run_image_classification_misclassified_keras(
         n_scanned=int(val_gen.samples),
         n_misclassified=n_misclassified,
         samples=rows,
+        binary=binary_group_metrics(cm.tolist(), class_names, positive),
     )
 
 

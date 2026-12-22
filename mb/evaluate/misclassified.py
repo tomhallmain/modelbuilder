@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from mb.evaluate._contracts import MisclassifiedListing, MetricsRequest
+from mb.evaluate._positive_group import dry_run_positive_classes_ok, format_binary_group
 from mb.evaluate.metrics import build_metrics_request
 from mb.models.types import EvaluateSubcommand, ModelType
 from mb.utils.logging_setup import get_logger
@@ -50,9 +51,14 @@ def format_misclassified_listing(listing: MisclassifiedListing) -> str:
         _("Framework: {fw}").format(fw=listing.framework.value),
         _("Scanned images: {n}").format(n=listing.n_scanned),
         _("Misclassified (total): {m}").format(m=listing.n_misclassified),
-        _("Rows printed: {k}").format(k=len(listing.samples)),
     ]
-    if len(listing.samples) < listing.n_misclassified:
+    if listing.binary is not None:
+        lines.append("")
+        lines.extend(format_binary_group(listing.binary))
+        lines.append("")
+        lines.append(_("Rows are limited to images predicted in the other group."))
+    lines.append(_("Rows printed: {k}").format(k=len(listing.samples)))
+    if len(listing.samples) < listing.n_listable:
         lines.append(
             _("(Increase --max-report to print more rows; totals above are for the full split.)")
         )
@@ -155,6 +161,8 @@ def run_evaluate_misclassified_cli(args: Namespace) -> int:
         data_dir = Path(args.data_dir).expanduser().resolve()
         if not data_dir.is_dir():
             logger.error(_("Data directory not found: {path}").format(path=data_dir))
+            return 1
+        if not dry_run_positive_classes_ok(args, data_dir):
             return 1
         from mb.conversion.converters import detect_model_framework
 

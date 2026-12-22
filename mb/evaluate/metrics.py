@@ -17,6 +17,11 @@ from mb.evaluate._contracts import (
     MetricsRequest,
     MultiLabelClassificationMetricsReport,
 )
+from mb.evaluate._positive_group import (
+    dry_run_positive_classes_ok,
+    format_binary_group,
+    require_single_label,
+)
 from mb.models.preprocessing import default_image_size_for
 from mb.models.types import FrameworkType, LabelMode, ModelType
 from mb.utils.logging_setup import get_logger
@@ -38,6 +43,7 @@ def run_metrics(request: MetricsRequest) -> MetricsReport:
     """
     mt = request.model_type
     if mt == ModelType.IMAGE_CLASSIFICATION:
+        require_single_label(request.positive_classes, request.label_mode)
         if request.label_mode == LabelMode.MULTI_LABEL:
             from mb.evaluate.classification.image_multilabel_metrics import (
                 run_multilabel_metrics,
@@ -116,6 +122,9 @@ def format_classification_report(report: ClassificationMetricsReport) -> str:
             pct = 100.0 * c / max(t, 1)
             lines.append(f"  {name}: {c}/{t} ({pct:.1f}%)")
     lines.append("")
+    if report.binary is not None:
+        lines.extend(format_binary_group(report.binary))
+        lines.append("")
     lines.append(_("Confusion matrix (rows=true class, cols=predicted):"))
     header = " " * 12 + " ".join(f"{n[:8]:>8}" for n in report.class_names)
     lines.append(header)
@@ -155,6 +164,7 @@ def build_metrics_request(args: Namespace) -> MetricsRequest:
         label_mode=LabelMode.try_from(getattr(args, "label_mode", None))
         or LabelMode.get_default(),
         tune_thresholds=bool(getattr(args, "tune_thresholds", False)),
+        positive_classes=tuple(getattr(args, "positive_classes", None) or ()),
     )
 
 
@@ -175,6 +185,8 @@ def run_evaluate_metrics(args: Namespace) -> Tuple[int, Optional[MetricsReport]]
         data_dir = Path(args.data_dir).expanduser().resolve()
         if not data_dir.is_dir():
             logger.error(_("Data directory not found: {path}").format(path=data_dir))
+            return 1, None
+        if not dry_run_positive_classes_ok(args, data_dir):
             return 1, None
         from mb.conversion.converters import detect_model_framework
 
