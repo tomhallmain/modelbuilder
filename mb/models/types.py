@@ -299,13 +299,17 @@ class ClassWeightingMode(str, Enum):
     """
     ``training.class_weighting`` — how an imbalanced training set is compensated for.
 
-    Weight computation lives in :mod:`mb.training.class_weights`.
+    The methods are values of one setting because each corrects for the class frequencies
+    on its own; applying two would correct twice. Computation lives in
+    :mod:`mb.training.class_weights`.
     """
 
     NONE = "none"
     """Unweighted loss."""
     INVERSE_FREQUENCY = "inverse_frequency"
-    """Balanced weights ``N / (K * n_i)``, clamped and renormalized."""
+    """Balanced weights ``N / (K * n_i)``, clamped to ``training.class_weight_max``."""
+    LOGIT_ADJUSTMENT = "logit_adjustment"
+    """Log class frequencies added to the logits in the training loss (PyTorch single-label)."""
 
     @classmethod
     def get_default(cls) -> ClassWeightingMode:

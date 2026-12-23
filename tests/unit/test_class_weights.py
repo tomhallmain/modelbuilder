@@ -1,19 +1,24 @@
 """
-Inverse-frequency class weighting (``mb.training.class_weights``).
+Inverse-frequency weighting and logit adjustment (``mb.training.class_weights``).
 
 Pure arithmetic plus loader introspection — no torch, no TensorFlow, no disk I/O.
 """
 
 from __future__ import annotations
 
+import math
 from types import SimpleNamespace
+
+import pytest
 
 from mb.models.types import ClassWeightingMode
 from mb.training.class_weights import (
     class_counts_from_loader,
     class_weight_dict,
     compute_class_weights,
+    compute_log_priors,
     resolve_class_weights,
+    resolve_log_priors,
 )
 
 
@@ -131,6 +136,32 @@ def test_resolve_computes_weights_for_inverse_frequency() -> None:
 
     assert weights is not None
     assert weights[0] > weights[1]
+
+
+def test_log_priors_are_log_frequencies() -> None:
+    assert compute_log_priors([1, 3]) == pytest.approx([math.log(0.25), math.log(0.75)])
+
+
+def test_log_priors_stay_finite_for_empty_classes() -> None:
+    assert all(math.isfinite(v) for v in compute_log_priors([0, 10]))
+    assert compute_log_priors([0, 0]) == [0.0, 0.0]
+
+
+@pytest.mark.parametrize("mode", list(ClassWeightingMode))
+def test_each_mode_resolves_at_most_one_correction(mode: ClassWeightingMode) -> None:
+    dataset = SimpleNamespace(
+        classes=["rare", "common"], samples=[("a.jpg", 0), ("b.jpg", 1), ("c.jpg", 1)]
+    )
+    loader = SimpleNamespace(dataset=dataset)
+    weights = resolve_class_weights(loader, mode)
+    log_priors = resolve_log_priors(loader, mode)
+
+    assert (weights is not None) == (mode == ClassWeightingMode.INVERSE_FREQUENCY)
+    assert (log_priors is not None) == (mode == ClassWeightingMode.LOGIT_ADJUSTMENT)
+
+
+def test_log_priors_fall_back_when_counts_cannot_be_determined() -> None:
+    assert resolve_log_priors(SimpleNamespace(), ClassWeightingMode.LOGIT_ADJUSTMENT) is None
 
 
 def test_class_weight_dict_shape() -> None:

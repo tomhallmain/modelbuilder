@@ -394,6 +394,34 @@ def test_keras_rejects_multi_label_rather_than_training_softmax(
         trainer.train(run_args)
 
 
+@pytest.mark.requires_torch
+def test_logit_adjustment_rejects_multi_label(
+    multi_label_classification_data_dir: Path,
+    tmp_path: Path,
+) -> None:
+    """Independent sigmoids have no softmax to adjust. Raises before any epoch."""
+    pytest.importorskip("torch", reason="PyTorch smoke test")
+
+    trainer = ModelTrainer(
+        framework=FrameworkType.PYTORCH,
+        model_type=ModelType.IMAGE_CLASSIFICATION,
+        pipeline_config=PipelineConfig(config_path=None),
+    )
+    run_args = TrainingRunArgs(
+        framework=FrameworkType.PYTORCH,
+        architecture=ArchitectureType.RESNET18,
+        data_dir=multi_label_classification_data_dir,
+        output_dir=tmp_path / "models_logit_adjustment",
+        resume_from=None,
+        run_id=None,
+        update_snapshot=False,
+        cli_hyperparams={"num_workers": 0, "class_weighting": "logit_adjustment"},
+        label_mode=LabelMode.MULTI_LABEL,
+    )
+    with pytest.raises(ValueError, match="logit_adjustment"):
+        trainer.train(run_args)
+
+
 @pytest.mark.slow
 @pytest.mark.requires_tf
 def test_model_trainer_keras_one_epoch_smoke(

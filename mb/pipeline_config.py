@@ -308,7 +308,8 @@ class PipelineConfig:
                 "num_workers": 12,
                 # True keeps every epoch's checkpoint; False keeps only the latest.
                 "store_checkpoints": False,
-                # "none" | "inverse_frequency" — see mb.training.class_weights
+                # "none" | "inverse_frequency" | "logit_adjustment" — see
+                # mb.training.class_weights
                 "class_weighting": ClassWeightingMode.get_default().value,
                 # Ceiling on any single class weight (inverse_frequency only).
                 "class_weight_max": 50.0,

@@ -132,9 +132,11 @@ def register(subparsers) -> None:
         "--class-weighting",
         choices=[m.value for m in ClassWeightingMode],
         help=_(
-            "Compensate an imbalanced training set by weighting the training loss "
-            "(image_classification only; default: from config). Validation loss stays "
-            "unweighted so it remains comparable across settings."
+            "Compensate an imbalanced training set (image_classification only; default: from "
+            "config). inverse_frequency weights the training loss per class; "
+            "logit_adjustment adds the log class frequencies to the logits in the training "
+            "loss (PyTorch single-label only). Validation loss stays unweighted so it "
+            "remains comparable across settings."
         ),
     )
     train_parser.add_argument(

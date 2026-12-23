@@ -534,6 +534,8 @@ class PipelineConfigPage(QWidget):
         self._t_class_weight_max.setRange(1.0, 10_000.0)
         self._t_class_weight_max.setDecimals(2)
         form.addRow(_("Max class weight"), self._t_class_weight_max)
+        self._t_class_weighting.currentIndexChanged.connect(self._sync_class_weight_max_enabled)
+        self._sync_class_weight_max_enabled()
 
         self._t_optimizer = QComboBox()
         for opt in OptimizerType:
@@ -1112,6 +1114,12 @@ class PipelineConfigPage(QWidget):
                 message += "\n\n" + str(e)
             qt_alert(self, _("Pipeline"), message)
         return True
+
+    def _sync_class_weight_max_enabled(self, *_args: object) -> None:
+        """The ceiling applies to inverse_frequency only; its value is kept either way."""
+        self._t_class_weight_max.setEnabled(
+            self._t_class_weighting.currentData() == ClassWeightingMode.INVERSE_FREQUENCY.value
+        )
 
     def _on_save(self) -> None:
         self.save_if_dirty(show_success=True)

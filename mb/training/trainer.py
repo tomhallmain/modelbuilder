@@ -17,6 +17,7 @@ from mb.models.preprocessing import (
     resolve_image_size,
 )
 from mb.models.types import (
+    ClassWeightingMode,
     FrameworkType,
     LabelMode,
     ModelType,
@@ -175,6 +176,17 @@ class ModelTrainer:
             cli_args=cli_for_hp,
         )
         
+        weighting = ClassWeightingMode.try_from(hyperparams.get('class_weighting'))
+        if weighting == ClassWeightingMode.LOGIT_ADJUSTMENT and (
+            self.framework != FrameworkType.PYTORCH or label_mode == LabelMode.MULTI_LABEL
+        ):
+            raise ValueError(
+                _(
+                    "class_weighting: logit_adjustment is implemented for PyTorch single-label "
+                    "training only; use inverse_frequency or none."
+                )
+            )
+
         # Override with CLI args if provided
         if cli_hyperparams:
             if 'image_size' in cli_hyperparams and cli_hyperparams['image_size']:

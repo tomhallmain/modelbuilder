@@ -1,5 +1,5 @@
 """
-Class weighting for imbalanced single-label training sets.
+Compensation for imbalanced single-label training sets: loss weights or logit adjustment.
 
 A rare class contributes almost nothing to an unweighted cross-entropy gradient, so a
 classifier trained on a corpus where one label holds a fraction of a percent of the
@@ -18,10 +18,18 @@ ceiling of 10, renormalization lands at ~20), which defeats the point of having 
 the ceiling does bite, the per-sample mean therefore falls below 1.0 and the weighted loss
 sits on a slightly smaller scale — a bounded, visible trade, unlike a ceiling that silently
 does not hold.
+
+Logit adjustment is the alternative to weighting. The training loss sees ``logit_i +
+log(n_i / N)``, so the class frequencies are accounted for there and the model's own
+logits are left without them. A softmax classifier trained on the plain loss has those
+log frequencies built into its logits; removing them targets accuracy averaged over
+classes, which is plain accuracy on a test set with equal class sizes. The model is used
+as is afterwards: nothing is added at validation, evaluation or export.
 """
 
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, List, Optional, Sequence
 
 from mb.models.types import ClassWeightingMode
@@ -141,6 +149,45 @@ def resolve_class_weights(
     for name, count, weight in zip(names, counts, weights):
         logger.info(_("  %s: n=%d weight=%.4f"), name, count, weight)
     return weights
+
+
+def compute_log_priors(counts: Sequence[int]) -> List[float]:
+    """
+    Log training frequency ``log(n_i / N)`` per class, in class-index order.
+
+    A class with zero samples is counted as one, which keeps its value finite.
+    """
+    total = sum(int(c) for c in counts)
+    if total <= 0:
+        return [0.0] * len(counts)
+    return [math.log(max(int(c), 1) / total) for c in counts]
+
+
+def resolve_log_priors(
+    loader: Any,
+    mode: ClassWeightingMode,
+    *,
+    class_names: Optional[Sequence[str]] = None,
+) -> Optional[List[float]]:
+    """
+    Log class frequencies for *loader* under *mode*, or ``None`` for unadjusted logits.
+
+    At most one of this and :func:`resolve_class_weights` returns a value for a given mode.
+    """
+    if mode != ClassWeightingMode.LOGIT_ADJUSTMENT:
+        return None
+
+    counts = class_counts_from_loader(loader)
+    if not counts:
+        logger.warning(_("Logit adjustment requested but per-class counts are unavailable; using unadjusted loss"))
+        return None
+
+    log_priors = compute_log_priors(counts)
+    names = list(class_names) if class_names else [str(i) for i in range(len(log_priors))]
+    logger.info(_("Logit adjustment (training loss only; class_weight_max does not apply):"))
+    for name, count, value in zip(names, counts, log_priors):
+        logger.info(_("  %s: n=%d log_prior=%.4f"), name, count, value)
+    return log_priors
 
 
 def class_weight_dict(weights: Optional[Sequence[float]]) -> Optional[Dict[int, float]]:

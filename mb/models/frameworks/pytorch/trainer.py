@@ -48,7 +48,11 @@ from mb.models.frameworks.pytorch.objectives import (
 )
 from mb.models.frameworks.registry import get_architecture, list_architectures
 from mb.models.types import ArchitectureType, ClassWeightingMode, FrameworkType, LabelMode
-from mb.training.class_weights import DEFAULT_MAX_CLASS_WEIGHT, resolve_class_weights
+from mb.training.class_weights import (
+    DEFAULT_MAX_CLASS_WEIGHT,
+    resolve_class_weights,
+    resolve_log_priors,
+)
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 
@@ -236,6 +240,8 @@ class PyTorchTrainer(FrameworkTrainer):
         eval_criterion = objective.eval_criterion
         class_weights = objective.class_weights
         make_accumulator = objective.make_accumulator
+        if resume_state is not None:
+            self._warn_if_weighting_changed(resume_state, objective.class_weighting)
         logger.info("Objective: %s, tracking %s", objective.label_mode.value, objective.primary_metric)
 
         # A resumed run appends to the epochs it already recorded; a fresh run starts over.
@@ -374,6 +380,7 @@ class PyTorchTrainer(FrameworkTrainer):
                     best_val_acc=best_val_acc,
                     phase='frozen',
                     class_weights=class_weights,
+                    class_weighting=objective.class_weighting,
                     primary_metric=objective.primary_metric,
                     keep_previous=keep_all_checkpoints,
                     scaler=scaler,
@@ -508,6 +515,7 @@ class PyTorchTrainer(FrameworkTrainer):
                     best_val_acc=best_val_acc,
                     phase='unfrozen',
                     class_weights=class_weights,
+                    class_weighting=objective.class_weighting,
                     primary_metric=objective.primary_metric,
                     keep_previous=keep_all_checkpoints,
                     scheduler=scheduler,
@@ -762,14 +770,41 @@ class PyTorchTrainer(FrameworkTrainer):
                 weighted=weighting == ClassWeightingMode.INVERSE_FREQUENCY,
             )
 
-        class_weights = resolve_class_weights(
-            train_loader,
+        weighting = (
             ClassWeightingMode.try_from(hyperparams.get('class_weighting'))
-            or ClassWeightingMode.get_default(),
-            max_weight=max_weight,
-            class_names=getattr(dataset, 'classes', None),
+            or ClassWeightingMode.get_default()
         )
-        return build_single_label_objective(class_weights, self.device)
+        class_names = getattr(dataset, 'classes', None)
+        class_weights = resolve_class_weights(
+            train_loader, weighting, max_weight=max_weight, class_names=class_names
+        )
+        log_priors = resolve_log_priors(train_loader, weighting, class_names=class_names)
+        return build_single_label_objective(class_weights, self.device, log_priors=log_priors)
+
+    def _warn_if_weighting_changed(
+        self, checkpoint: Dict[str, Any], current: ClassWeightingMode
+    ) -> None:
+        """
+        Warn when a resumed checkpoint was trained under a different ``class_weighting``.
+
+        Its weights already carry that setting's correction, so the epochs trained so far
+        and the remaining ones pull toward different class balances. A checkpoint without
+        the ``class_weighting`` key is judged by whether it stored class weights.
+        """
+        previous = ClassWeightingMode.try_from(checkpoint.get('class_weighting'))
+        if previous is None:
+            previous = (
+                ClassWeightingMode.INVERSE_FREQUENCY
+                if checkpoint.get('class_weights')
+                else ClassWeightingMode.NONE
+            )
+        if previous != current:
+            logger.warning(
+                _(
+                    "The checkpoint was trained with class_weighting={previous}, this run uses "
+                    "{current}. Its weights already reflect the earlier setting; start a new "
+                    "run for a clean comparison."
+                ).format(previous=previous.value, current=current.value))
 
     def _train_epoch(
         self,
@@ -935,6 +970,7 @@ class PyTorchTrainer(FrameworkTrainer):
         best_val_acc: float,
         phase: str,
         class_weights: Optional[list] = None,
+        class_weighting: ClassWeightingMode = ClassWeightingMode.NONE,
         primary_metric: str = SingleLabelAccuracy.name,
         keep_previous: bool = True,
         scheduler: Optional[Any] = None,
@@ -970,6 +1006,7 @@ class PyTorchTrainer(FrameworkTrainer):
             'best_val_acc': best_val_acc,
             'phase': phase,
             'class_weights': weights,
+            'class_weighting': class_weighting.value,
             'primary_metric': primary_metric,
             'saved_at': datetime.now().isoformat()
         }
@@ -986,6 +1023,7 @@ class PyTorchTrainer(FrameworkTrainer):
             'best_val_acc': float(best_val_acc),
             'phase': phase,
             'class_weights': weights,
+            'class_weighting': class_weighting.value,
             'primary_metric': primary_metric,
             'saved_at': checkpoint['saved_at'],
         }

@@ -19,7 +19,7 @@ import torch
 import torch.nn as nn
 
 from mb.evaluate._multilabel import MultiLabelCounter, positive_weights
-from mb.models.types import LabelMode
+from mb.models.types import ClassWeightingMode, LabelMode
 from mb.utils.logging_setup import get_logger
 
 logger = get_logger(__name__)
@@ -104,27 +104,60 @@ class MultiLabelF1:
         return 100.0 * self.counter.macro_f1()
 
 
+class LogitAdjustedCrossEntropy(nn.Module):
+    """Cross-entropy on ``logits + log_priors``; for the training loss only."""
+
+    def __init__(self, log_priors: Sequence[float], device: torch.device) -> None:
+        super().__init__()
+        self.register_buffer(
+            "log_priors", torch.tensor(list(log_priors), dtype=torch.float32, device=device)
+        )
+
+    def forward(self, outputs: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+        return nn.functional.cross_entropy(outputs + self.log_priors, targets)
+
+
 @dataclass
 class ClassificationObjective:
     """Loss functions and epoch metric for one training run."""
 
     criterion: nn.Module
-    """Training loss; carries any class weighting."""
+    """Training loss; carries any class weighting or logit adjustment."""
     eval_criterion: nn.Module
-    """Unweighted loss, so validation stays comparable across weighting settings."""
+    """Plain loss, so validation stays comparable across weighting settings."""
     label_mode: LabelMode
     primary_metric: str
     """Name of the value tracked as the run's best score."""
     make_accumulator: Callable[[], object]
     class_weights: Optional[List[float]] = None
     """Per-class weights (single-label) or per-label pos_weight (multi-label), for logging."""
+    class_weighting: ClassWeightingMode = ClassWeightingMode.NONE
+    """The compensation in effect, recorded in checkpoints."""
 
 
 def build_single_label_objective(
     class_weights: Optional[Sequence[float]],
     device: torch.device,
+    *,
+    log_priors: Optional[Sequence[float]] = None,
 ) -> ClassificationObjective:
-    """Cross-entropy over mutually exclusive classes, optionally class-weighted."""
+    """
+    Cross-entropy over mutually exclusive classes, optionally weighted or logit-adjusted.
+
+    Raises:
+        ValueError: If both are given; each corrects for the class frequencies on its own.
+    """
+    if class_weights and log_priors:
+        raise ValueError("class_weights and log_priors are mutually exclusive")
+    if log_priors:
+        return ClassificationObjective(
+            criterion=LogitAdjustedCrossEntropy(log_priors, device),
+            eval_criterion=nn.CrossEntropyLoss(),
+            label_mode=LabelMode.SINGLE_LABEL,
+            primary_metric=SingleLabelAccuracy.name,
+            make_accumulator=SingleLabelAccuracy,
+            class_weighting=ClassWeightingMode.LOGIT_ADJUSTMENT,
+        )
     weight_tensor = (
         torch.tensor(list(class_weights), dtype=torch.float32, device=device)
         if class_weights
@@ -137,6 +170,9 @@ def build_single_label_objective(
         primary_metric=SingleLabelAccuracy.name,
         make_accumulator=SingleLabelAccuracy,
         class_weights=list(class_weights) if class_weights else None,
+        class_weighting=(
+            ClassWeightingMode.INVERSE_FREQUENCY if class_weights else ClassWeightingMode.NONE
+        ),
     )
 
 
@@ -168,4 +204,7 @@ def build_multi_label_objective(
         primary_metric=MultiLabelF1.name,
         make_accumulator=lambda: MultiLabelF1(thresholds),
         class_weights=weights,
+        class_weighting=(
+            ClassWeightingMode.INVERSE_FREQUENCY if weighted else ClassWeightingMode.NONE
+        ),
     )

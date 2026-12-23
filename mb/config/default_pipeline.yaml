@@ -63,8 +63,10 @@ training:
   # true keeps every epoch's checkpoint; false keeps only the latest (enough for
   # --resume-from). Large backbones write several GB per checkpoint.
   store_checkpoints: false
-  # none | inverse_frequency — compensate an imbalanced training set by weighting the
-  # training loss (see mb.training.class_weights). Validation loss stays unweighted.
+  # none | inverse_frequency | logit_adjustment — compensate an imbalanced training set.
+  # inverse_frequency weights the training loss per class; logit_adjustment adds the log
+  # class frequencies to the logits in the training loss (PyTorch single-label only). Both
+  # favor accuracy averaged over classes. Validation loss stays unweighted.
   class_weighting: none
   # Ceiling on any single class weight; used only when class_weighting is inverse_frequency.
   class_weight_max: 50.0
