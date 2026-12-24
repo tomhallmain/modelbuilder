@@ -180,7 +180,18 @@ class EvaluatePage(QWidget):
         self._metrics_group.setTitle(f"mb evaluate {EvaluateSubcommand.METRICS.value}")
         self._mis_group.setTitle(f"mb evaluate {EvaluateSubcommand.MISCLASSIFIED.value}")
         self._cmp_group.setTitle(f"mb evaluate {EvaluateSubcommand.COMPARE.value}")
-        apply_qform_label_column(self._mis_form, [_("Max rows (0 = no cap)"), _("Output CSV")])
+        apply_qform_label_column(
+            self._mis_form,
+            [
+                _("Max rows (0 = no cap)"),
+                _("Output CSV"),
+                _("Heatmap folder"),
+                _("Max heatmaps"),
+            ],
+        )
+        self.mis_explain_dir.setPlaceholderText(
+            _("optional, new or empty folder; PyTorch ResNets only")
+        )
         apply_qform_label_column(
             self._cmp_form,
             [
@@ -211,6 +222,7 @@ class EvaluatePage(QWidget):
             (self.cmp_model_a, True),
             (self.cmp_model_b, True),
             (self.mis_output, False),
+            (self.mis_explain_dir, False),
             (self.cmp_output, False),
         ):
             row = edit.parentWidget()
@@ -241,6 +253,8 @@ class EvaluatePage(QWidget):
             "positive_classes": self.positive_classes.text(),
             "mis_max_report": int(self.mis_max_report.value()),
             "mis_output": self.mis_output.text(),
+            "mis_explain_dir": self.mis_explain_dir.text(),
+            "mis_explain_max": int(self.mis_explain_max.value()),
             "cmp_model_a": self.cmp_model_a.text(),
             "cmp_model_b": self.cmp_model_b.text(),
             "cmp_framework_b_idx": int(self.cmp_framework_b.currentIndex()),
@@ -282,6 +296,10 @@ class EvaluatePage(QWidget):
             if isinstance(mm, int):
                 self.mis_max_report.setValue(mm)
             self.mis_output.setText(str(state.get("mis_output", "")))
+            self.mis_explain_dir.setText(str(state.get("mis_explain_dir", "")))
+            em = state.get("mis_explain_max")
+            if isinstance(em, int):
+                self.mis_explain_max.setValue(em)
             self.cmp_model_a.setText(str(state.get("cmp_model_a", "")))
             self.cmp_model_b.setText(str(state.get("cmp_model_b", "")))
             cfi = state.get("cmp_framework_b_idx")
@@ -451,6 +469,12 @@ class EvaluatePage(QWidget):
         self.mis_output = QLineEdit()
         mform.addRow(_("Max rows (0 = no cap)"), self.mis_max_report)
         mform.addRow(_("Output CSV"), self._path_row(self.mis_output, is_file=False))
+        self.mis_explain_dir = QLineEdit()
+        self.mis_explain_max = QSpinBox()
+        self.mis_explain_max.setRange(1, 1_000_000)
+        self.mis_explain_max.setValue(200)
+        mform.addRow(_("Heatmap folder"), self._path_row(self.mis_explain_dir, is_file=False))
+        mform.addRow(_("Max heatmaps"), self.mis_explain_max)
         v.addWidget(self._mis_group)
         row = QHBoxLayout()
         self.mis_validate = QPushButton()
@@ -596,6 +620,10 @@ class EvaluatePage(QWidget):
             mo = self.mis_output.text().strip()
             if mo:
                 base.extend(["--output", mo])
+            explain_dir = self.mis_explain_dir.text().strip()
+            if explain_dir:
+                base.extend(["--explain-dir", explain_dir])
+                base.extend(["--explain-max", str(int(self.mis_explain_max.value()))])
 
         if dry_run:
             base.append("--dry-run")

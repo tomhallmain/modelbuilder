@@ -366,6 +366,16 @@ class MisclassifiedSample:
     true_label: str
     predicted_label: str
     confidence: float
+    explanation_path: Optional[str] = None
+    """Heatmap file written for this image, if any."""
+
+
+@dataclass(frozen=True)
+class ExplainOptions:
+    """Where ``mb evaluate misclassified`` writes heatmaps, and for how many images at most."""
+
+    output_dir: Path
+    max_images: int = 200
 
 
 @dataclass
@@ -415,6 +425,7 @@ class MisclassifiedListing:
                     "true_label": s.true_label,
                     "predicted_label": s.predicted_label,
                     "confidence": s.confidence,
+                    "explanation_path": s.explanation_path,
                 }
                 for s in self.samples
             ],

@@ -225,6 +225,27 @@ def register(subparsers) -> None:
         ),
     )
     evaluate_misclassified_parser.add_argument(
+        "--explain-dir",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help=_(
+            "Write heatmaps (Grad-CAM) to this new or empty folder, showing which image areas "
+            "spoke for the predicted class and for the folder's class; --output then also gets "
+            "an explanation_path column. PyTorch ResNets only"
+        ),
+    )
+    evaluate_misclassified_parser.add_argument(
+        "--explain-max",
+        type=int,
+        default=None,
+        metavar="N",
+        help=_(
+            "Most images to write heatmaps for, spread over the classes with the most confident "
+            "errors first (default: 200)"
+        ),
+    )
+    evaluate_misclassified_parser.add_argument(
         "--positive-classes",
         nargs="+",
         default=None,
