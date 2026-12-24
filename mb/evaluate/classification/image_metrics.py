@@ -15,7 +15,11 @@ import numpy as np
 from mb.conversion.converters import detect_model_framework
 from mb.data.file_types import configured_media_suffixes
 from mb.evaluate._contracts import ClassificationMetricsReport, MetricsRequest
-from mb.evaluate._positive_group import binary_group_metrics, positive_class_indices
+from mb.evaluate._positive_group import (
+    binary_group_metrics,
+    negative_bonus_sweep,
+    positive_class_indices,
+)
 from mb.evaluate._weights import extract_pytorch_state_dict
 from mb.models.preprocessing import preprocessing_spec_for
 from mb.models.types import FrameworkType, ModelType
@@ -109,6 +113,8 @@ def run_image_classification_metrics_pytorch(req: MetricsRequest) -> Classificat
     cm = np.zeros((n_classes, n_classes), dtype=np.int64)
     running_loss = 0.0
     n_seen = 0
+    all_logits: list[np.ndarray] = []
+    all_targets: list[np.ndarray] = []
 
     with torch.no_grad():
         for inputs, targets in loader:
@@ -122,6 +128,9 @@ def run_image_classification_metrics_pytorch(req: MetricsRequest) -> Classificat
             running_loss += float(loss.item()) * bs
             n_seen += bs
             pred = logits.argmax(dim=1)
+            if positive:
+                all_logits.append(logits.float().cpu().numpy())
+                all_targets.append(targets.view(-1).cpu().numpy())
             for t, p in zip(targets.view(-1).cpu().numpy(), pred.view(-1).cpu().numpy()):
                 cm[int(t), int(p)] += 1
 
@@ -130,6 +139,14 @@ def run_image_classification_metrics_pytorch(req: MetricsRequest) -> Classificat
     avg_loss = running_loss / max(n_seen, 1)
     per_class_total = [int(cm[i].sum()) for i in range(n_classes)]
     per_class_correct = [int(cm[i, i]) for i in range(n_classes)]
+
+    sweep = (
+        negative_bonus_sweep(
+            np.concatenate(all_logits), np.concatenate(all_targets), class_names, positive
+        )
+        if all_logits
+        else []
+    )
 
     return ClassificationMetricsReport(
         model_type=ModelType.IMAGE_CLASSIFICATION,
@@ -144,6 +161,7 @@ def run_image_classification_metrics_pytorch(req: MetricsRequest) -> Classificat
         per_class_total=per_class_total,
         confusion_matrix=cm.tolist(),
         binary=binary_group_metrics(cm.tolist(), class_names, positive),
+        negative_bonus=sweep,
     )
 
 
@@ -192,6 +210,10 @@ def run_image_classification_metrics_keras(req: MetricsRequest) -> Classificatio
     per_class_total = [int(cm[i].sum()) for i in range(n_classes)]
     per_class_correct = [int(cm[i, i]) for i in range(n_classes)]
 
+    # The Keras model returns probabilities; their logs differ from the logits by a constant.
+    log_prob = np.log(np.clip(prob, 1e-12, None))
+    sweep = negative_bonus_sweep(log_prob, y_true, class_names, positive)
+
     return ClassificationMetricsReport(
         model_type=ModelType.IMAGE_CLASSIFICATION,
         framework=FrameworkType.KERAS,
@@ -205,6 +227,7 @@ def run_image_classification_metrics_keras(req: MetricsRequest) -> Classificatio
         per_class_total=per_class_total,
         confusion_matrix=cm.tolist(),
         binary=binary_group_metrics(cm.tolist(), class_names, positive),
+        negative_bonus=sweep,
     )
 
 

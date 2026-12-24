@@ -165,6 +165,23 @@ class BinaryGroupMetrics:
         }
 
 
+@dataclass(frozen=True)
+class NegativeBonusResult:
+    """Result when *bonus* is added to the logits of every negative class."""
+
+    bonus: float
+    accuracy_percent: float
+    """Over all classes, as :attr:`ClassificationMetricsReport.accuracy_percent`."""
+    binary: BinaryGroupMetrics
+
+    def to_jsonable(self) -> dict[str, Any]:
+        return {
+            "bonus": self.bonus,
+            "accuracy_percent": self.accuracy_percent,
+            "binary": self.binary.to_jsonable(),
+        }
+
+
 @dataclass
 class ClassificationMetricsReport:
     """Image-classification metrics on an ImageFolder-style split."""
@@ -182,6 +199,8 @@ class ClassificationMetricsReport:
     confusion_matrix: list[list[int]] = field(default_factory=list)
     binary: Optional[BinaryGroupMetrics] = None
     """Positive / negative result; None unless positive classes were requested."""
+    negative_bonus: list[NegativeBonusResult] = field(default_factory=list)
+    """What favoring the negative classes would change; empty without positive classes."""
 
     def per_class_metrics(self) -> list[PerClassMetrics]:
         """
@@ -280,6 +299,7 @@ class ClassificationMetricsReport:
             "macro_avg": macro.to_jsonable() if macro is not None else None,
             "weighted_avg": weighted.to_jsonable() if weighted is not None else None,
             "binary": self.binary.to_jsonable() if self.binary is not None else None,
+            "negative_bonus": [r.to_jsonable() for r in self.negative_bonus],
         }
 
 

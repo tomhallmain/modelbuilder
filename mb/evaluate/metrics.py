@@ -20,6 +20,7 @@ from mb.evaluate._contracts import (
 from mb.evaluate._positive_group import (
     dry_run_positive_classes_ok,
     format_binary_group,
+    format_negative_bonus,
     require_single_label,
 )
 from mb.models.preprocessing import default_image_size_for
@@ -124,6 +125,9 @@ def format_classification_report(report: ClassificationMetricsReport) -> str:
     lines.append("")
     if report.binary is not None:
         lines.extend(format_binary_group(report.binary))
+        lines.append("")
+    if report.negative_bonus:
+        lines.extend(format_negative_bonus(report.negative_bonus))
         lines.append("")
     lines.append(_("Confusion matrix (rows=true class, cols=predicted):"))
     header = " " * 12 + " ".join(f"{n[:8]:>8}" for n in report.class_names)

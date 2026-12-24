@@ -122,7 +122,8 @@ def register(subparsers) -> None:
         metavar="CLASS",
         help=_(
             "Also report how often these classes (positive) and all others (negative) are "
-            "confused with each other. Single-label only."
+            "confused with each other, and how favoring the negative classes would shift that. "
+            "Single-label only."
         ),
     )
     evaluate_metrics_parser.add_argument(
