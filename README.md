@@ -267,6 +267,10 @@ tools are not offered.
 - The client's model sees file names, class names, logs and metadata from your folders. Only
   give it folders whose contents it may see. Links inside a dataset are followed.
 
+`python scripts/check_mcp_server.py` checks the server end to end with test data of its own: all
+permission levels, a job that outlives the client, and a training that is cancelled and resumed.
+With `--model`, `--dataset` and `--architecture` it runs only the reading tools, on your files.
+
 ## Build
 
 `build_exe.py` compiles single-file executables with [Nuitka](https://nuitka.net/) into
