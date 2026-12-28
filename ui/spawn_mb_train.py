@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 from typing import Tuple
 
 from mb.training.run_args import TrainingRunArgs
+from mb.utils.cli_process import spawn_detached_cli
 
 
 def spawn_mb_train_subprocess(
@@ -23,7 +23,7 @@ def spawn_mb_train_subprocess(
     Start training in a subprocess that is not tied to the GUI process lifetime.
 
     Writes *run_args* to a temporary JSON file (returned as the second element).
-    Stdout and stderr of the child are appended to *log_file*.
+    Stdout and stderr of the child are written to *log_file*.
 
     Returns:
         ``(popen, json_path)`` — you may delete *json_path* after start if desired.
@@ -38,28 +38,8 @@ def spawn_mb_train_subprocess(
     finally:
         os.close(fd)
 
-    cmd = [sys.executable, "-m", "mb.cli"]
+    args = []
     if pipeline_config is not None:
-        cmd.extend(["--config", str(pipeline_config)])
-    cmd.extend(["train", "--train-args-json", str(json_path)])
-
-    log_file.parent.mkdir(parents=True, exist_ok=True)
-    log_f = open(log_file, "w", encoding="utf-8")
-    popen_kw: dict = {
-        "stdout": log_f,
-        "stderr": subprocess.STDOUT,
-        "stdin": subprocess.DEVNULL,
-    }
-    if sys.platform == "win32":
-        popen_kw["creationflags"] = (
-            subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
-        )
-    else:
-        popen_kw["start_new_session"] = True
-
-    try:
-        proc = subprocess.Popen(cmd, **popen_kw)
-    finally:
-        log_f.close()
-
-    return proc, json_path
+        args.extend(["--config", str(pipeline_config)])
+    args.extend(["train", "--train-args-json", str(json_path)])
+    return spawn_detached_cli(args, log_file=log_file), json_path

@@ -1,9 +1,10 @@
 """
-Results and errors of CLI commands, as text or as one JSON document (``--json``).
+Results and errors of CLI commands, as text or as one JSON document.
 
 Handlers report through :func:`show_result` and :func:`fail`. Inside
-:func:`capture_command_output` these are collected for the JSON envelope; elsewhere the
-result's text is printed. Errors are logged in both cases.
+:func:`capture_command_output` these are collected for the JSON envelope, which goes to
+stdout (``--json``) or a job folder (``--job-dir``). The result's text is printed unless
+stdout is reserved for JSON. Errors are always logged.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ import json
 import logging
 import math
 import sys
-from contextlib import contextmanager, redirect_stdout
+from contextlib import contextmanager, nullcontext, redirect_stdout
 from contextvars import ContextVar
 from enum import Enum
 from pathlib import Path
@@ -81,7 +82,8 @@ def to_json_value(value: Any) -> Any:
 class CommandOutput:
     """What one command reported."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, json_stdout: bool) -> None:
+        self.json_stdout = json_stdout
         self.result: Optional[Dict[str, Any]] = None
         self.error: Optional[Dict[str, str]] = None
 
@@ -96,7 +98,9 @@ class CommandOutput:
         if error is None and self.result is None and exit_code != 0:
             error = {
                 "code": ErrorCode.FAILED.value,
-                "message": _("The command failed with exit code {code}.").format(code=exit_code),
+                "message": _("The command failed with exit code {code}; its log has the details.").format(
+                    code=exit_code
+                ),
             }
         envelope: Dict[str, Any] = {
             "schema": JSON_SCHEMA_VERSION,
@@ -114,12 +118,15 @@ _current: ContextVar[Optional[CommandOutput]] = ContextVar("mb_command_output", 
 
 
 @contextmanager
-def capture_command_output() -> Iterator[CommandOutput]:
-    """Collect results and errors within this block and send other prints to stderr."""
-    output = CommandOutput()
+def capture_command_output(*, json_stdout: bool) -> Iterator[CommandOutput]:
+    """
+    Collect results and errors within this block. *json_stdout* keeps stdout free for the
+    envelope: texts are not printed and other prints go to stderr.
+    """
+    output = CommandOutput(json_stdout=json_stdout)
     token = _current.set(output)
     try:
-        with redirect_stdout(sys.stderr):
+        with redirect_stdout(sys.stderr) if json_stdout else nullcontext():
             yield output
     finally:
         _current.reset(token)
@@ -130,7 +137,7 @@ def show_result(data: Mapping[str, Any], text: Optional[str] = None) -> None:
     output = _current.get()
     if output is not None:
         output.result = to_json_value(data)
-    elif text is not None:
+    if text is not None and not (output is not None and output.json_stdout):
         print(text)
 
 

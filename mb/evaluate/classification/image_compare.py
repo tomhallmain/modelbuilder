@@ -17,6 +17,7 @@ from mb.evaluate._contracts import (
     DisagreementSample,
 )
 from mb.evaluate._positive_group import binary_group_metrics, positive_class_indices
+from mb.evaluate._progress import report_images
 from mb.evaluate._weights import extract_pytorch_state_dict
 from mb.evaluate.classification.image_metrics import _build_imagefolder_torch, _resolve_framework
 from mb.models.preprocessing import preprocessing_spec_for
@@ -169,6 +170,7 @@ def run_image_classification_compare_pytorch(req: CompareRequest) -> Classificat
                                 confidence_b=float(cfb),
                             )
                         )
+            report_images(req, end, n_scanned)
 
     n = max(n_scanned, 1)
     correct_a = both_correct + only_a_correct
@@ -286,6 +288,7 @@ def run_image_classification_compare_keras(req: CompareRequest) -> Classificatio
                             confidence_b=float(prob_b[j, int(pib)]),
                         )
                     )
+        report_images(req, offset, n_scanned)
 
     n = max(n_scanned, 1)
     correct_a = both_correct + only_a_correct

@@ -12,6 +12,7 @@ from typing import List, Optional
 import logging
 
 from mb import __version__
+from mb.cancellation import OperationCancelled, check_cancel_event
 from mb.pipeline_config import (
     data_class_layout_defaults,
     gather_pipeline_defaults,
@@ -25,12 +26,14 @@ from mb.pipeline_config import (
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils import sleep_prevention
 from mb.utils.command_output import (
+    CommandOutput,
     ErrorCode,
     capture_command_output,
     fail,
     record_error,
     show_result,
 )
+from mb.utils.job_dir import JobDir, job_cancel_event, job_progress
 from mb.utils.logging_setup import get_logger, setup_logging
 from mb.utils.torch_loading import unsafe_torch_loading
 from mb.utils.translations import _
@@ -128,41 +131,47 @@ def handle_data_gather(args):
         reload_pipeline_config(getattr(args, "config", None), force=True)
         # Validate subdirectories
         if not args.subdirs:
-            logger.error(_("Please specify valid subdirectories using --subdirs argument"))
-            return 1
+            return fail(
+                logger,
+                _("Please specify valid subdirectories using --subdirs argument"),
+                code=ErrorCode.INVALID_INPUT,
+            )
         
         # Parse subdirectory weights if provided
         subdir_weights = {}
         if hasattr(args, 'subdir_weights') and args.subdir_weights:
             for pair in args.subdir_weights.split(','):
                 if ':' not in pair:
-                    logger.error(
+                    return fail(
+                        logger,
                         _("Invalid weight format: {pair}. Expected format: subdir:weight").format(
                             pair=pair
-                        )
+                        ),
+                        code=ErrorCode.INVALID_INPUT,
                     )
-                    return 1
                 subdir, weight_str = pair.split(':', 1)
                 subdir = subdir.strip()
                 weight = float(weight_str.strip())
                 if weight < 0:
-                    logger.error(
+                    return fail(
+                        logger,
                         _("Weight must be non-negative: {subdir}={weight}").format(
                             subdir=subdir, weight=weight
-                        )
+                        ),
+                        code=ErrorCode.INVALID_INPUT,
                     )
-                    return 1
                 subdir_weights[subdir] = weight
             
             # Validate that weighted subdirectories exist in subdirs
             invalid_weights = set(subdir_weights.keys()) - set(args.subdirs)
             if invalid_weights:
-                logger.error(
+                return fail(
+                    logger,
                     _("Subdirectories in weights not found in --subdirs: {weights}").format(
                         weights=invalid_weights
-                    )
+                    ),
+                    code=ErrorCode.INVALID_INPUT,
                 )
-                return 1
         
         # Parser defaults are None so these come from the config named by --config.
         gd = gather_pipeline_defaults()
@@ -192,14 +201,22 @@ def handle_data_gather(args):
         # Store raw data directory
         gatherer.raw_data_dir = args.raw_data_dir
         
-        success = gatherer.run()
+        success = gatherer.run(cancel_event=job_cancel_event())
+        if success:
+            show_result(
+                {
+                    "run_id": gatherer.run_id,
+                    "target_dir": gatherer.run_target_dir,
+                    "files_copied": gatherer.stats["files_copied"],
+                }
+            )
         return 0 if success else 1
+    except OperationCancelled:
+        raise
     except ValueError as e:
-        logger.error(_("Configuration error: {e}").format(e=e))
-        return 1
+        return fail(logger, _("Configuration error: {e}").format(e=e), exc=e)
     except Exception as e:
-        logger.error(_("Error in data gather: {e}").format(e=e), exc_info=True)
-        return 1
+        return fail(logger, _("Error in data gather: {e}").format(e=e), exc_info=True, exc=e)
 
 
 def handle_data_convert(args):
@@ -212,13 +229,24 @@ def handle_data_convert(args):
         mt = resolve_model_type_cli(args)
         converter = ImageConverter(raw_data_dir=args.raw_data_dir, model_type=mt)
         success = converter.run(
+            cancel_event=job_cancel_event(),
             skip_space_check=getattr(args, "skip_space_check", False),
             run_id=getattr(args, "run_id", None),
         )
+        if success:
+            counts = (
+                "files_converted",
+                "files_copied",
+                "files_visual_extracted",
+                "files_skipped",
+                "files_failed",
+            )
+            show_result({"run_id": converter.run_id, **{k: converter.stats[k] for k in counts}})
         return 0 if success else 1
+    except OperationCancelled:
+        raise
     except Exception as e:
-        logger.error(_("Error in data convert: {e}").format(e=e), exc_info=True)
-        return 1
+        return fail(logger, _("Error in data convert: {e}").format(e=e), exc_info=True, exc=e)
 
 
 def handle_data_deduplicate(args):
@@ -228,15 +256,22 @@ def handle_data_deduplicate(args):
         _fill_data_path_defaults(args)
         deduplicator = ImageDeduplicator(raw_data_dir=args.raw_data_dir)
         success = deduplicator.run(
+            cancel_event=job_cancel_event(),
             list_only=bool(getattr(args, "list_only", False)),
             run_id=getattr(args, "run_id", None),
         )
-        if success and getattr(args, "list_only", False):
-            print(deduplicator.duplicate_groups_as_json())
+        if success:
+            result = dict(deduplicator.stats)
+            text = None
+            if getattr(args, "list_only", False):
+                result["duplicate_groups"] = deduplicator.duplicate_groups
+                text = deduplicator.duplicate_groups_as_json()
+            show_result(result, text)
         return 0 if success else 1
+    except OperationCancelled:
+        raise
     except Exception as e:
-        logger.error(_("Error in data deduplicate: {e}").format(e=e), exc_info=True)
-        return 1
+        return fail(logger, _("Error in data deduplicate: {e}").format(e=e), exc_info=True, exc=e)
 
 
 def handle_data_upscale(args):
@@ -251,11 +286,19 @@ def handle_data_upscale(args):
             review_dir = args.raw_data_dir / "small_images_review"
         
         upscaler = ImageUpscaler(review_dir=review_dir)
-        success = upscaler.run()
+        success = upscaler.run(cancel_event=job_cancel_event())
+        if success:
+            show_result(
+                {
+                    "output_dir": upscaler.upscaled_dir,
+                    **{k: upscaler.stats[k] for k in ("total_found", "upscaled", "skipped")},
+                }
+            )
         return 0 if success else 1
+    except OperationCancelled:
+        raise
     except Exception as e:
-        logger.error(_("Error in data upscale: {e}").format(e=e), exc_info=True)
-        return 1
+        return fail(logger, _("Error in data upscale: {e}").format(e=e), exc_info=True, exc=e)
 
 
 def handle_data_create_dataset(args):
@@ -269,21 +312,36 @@ def handle_data_create_dataset(args):
             from mb.data.lora_dataset import LoraDatasetCreator
 
             creator_lora = LoraDatasetCreator(raw_data_dir=args.raw_data_dir, data_dir=args.data_dir)
-            success = creator_lora.run()
+            success = creator_lora.run(cancel_event=job_cancel_event())
+            if success:
+                report = creator_lora.report
+                show_result(
+                    {
+                        "data_dir": report.data_dir,
+                        "n_scanned": report.n_scanned,
+                        "n_copied": report.n_copied,
+                        "n_captioned": report.n_captioned,
+                        "n_skipped": report.n_skipped,
+                    }
+                )
             return 0 if success else 1
 
         if mt == ModelType.IMAGE_GENERATION:
-            logger.error(_("Image generation dataset creation is not implemented yet."))
-            return 1
+            return fail(
+                logger,
+                _("Image generation dataset creation is not implemented yet."),
+                code=ErrorCode.NOT_IMPLEMENTED,
+            )
 
         if mt == ModelType.TEXT_CLASSIFICATION:
-            logger.error(
+            return fail(
+                logger,
                 _(
                     "Text classification datasets are prepared outside mb as a dataset.tsv "
                     "with a fixed split column; check one with `mb text verify`."
-                )
+                ),
+                code=ErrorCode.INVALID_INPUT,
             )
-            return 1
 
         from mb.utils.storage import check_target_external_storage, check_same_drive
         from mb.data.dataset import confirm_user_action
@@ -292,8 +350,11 @@ def handle_data_create_dataset(args):
 
         # Storage checks
         if check_target_external_storage(logger, args.data_dir, override=getattr(args, 'allow_external_storage', False)):
-            logger.error(_("Process terminated due to external storage detection."))
-            return 1
+            return fail(
+                logger,
+                _("Process terminated due to external storage detection."),
+                code=ErrorCode.FAILED,
+            )
         
         # User confirmation for same drive case
         if check_same_drive(args.raw_data_dir, args.data_dir):
@@ -320,11 +381,25 @@ def handle_data_create_dataset(args):
             reset_snapshot_stages=getattr(args, "reset_snapshot_stages", False),
         )
         
-        success = creator.run()
+        success = creator.run(cancel_event=job_cancel_event())
+        if success:
+            show_result(
+                {
+                    "data_dir": args.data_dir,
+                    "train_counts": creator.stats["final_train_counts"],
+                    "test_counts": creator.stats["final_test_counts"],
+                }
+            )
         return 0 if success else 1
+    except OperationCancelled:
+        raise
     except Exception as e:
-        logger.error(_("Error in data create-dataset: {e}").format(e=e), exc_info=True)
-        return 1
+        return fail(
+            logger,
+            _("Error in data create-dataset: {e}").format(e=e),
+            exc=e,
+            exc_info=True,
+        )
 
 
 def handle_data_fix_jpeg_extension_mismatch(args):
@@ -342,11 +417,13 @@ def handle_data_fix_jpeg_extension_mismatch(args):
         report_pillow = bool(getattr(args, "report_pillow", False))
         report_quiet = bool(getattr(args, "report_quiet", False))
         if (report_pillow or report_quiet) and not dry_run:
-            logger.error(_("--pillow and --quiet require --dry-run"))
-            return 1
+            return fail(
+                logger,
+                _("--pillow and --quiet require --dry-run"),
+                code=ErrorCode.INVALID_INPUT,
+            )
         if report_pillow and not report_json:
-            logger.error(_("--pillow requires --json"))
-            return 1
+            return fail(logger, _("--pillow requires --json"), code=ErrorCode.INVALID_INPUT)
 
         mt = resolve_model_type_cli(args)
         seed = getattr(args, "seed", None)
@@ -371,8 +448,12 @@ def handle_data_fix_jpeg_extension_mismatch(args):
             return 1
         return 0
     except Exception as e:
-        logger.error(_("Error in data fix-jpeg-extension-mismatch: {e}").format(e=e), exc_info=True)
-        return 1
+        return fail(
+            logger,
+            _("Error in data fix-jpeg-extension-mismatch: {e}").format(e=e),
+            exc=e,
+            exc_info=True,
+        )
 
 
 def handle_data_estimate_space(args):
@@ -425,19 +506,31 @@ def handle_train(args):
             run_args = load_training_run_args_json(args.train_args_json)
             mt_cfg = ModelType.from_pipeline_value(pipeline.get("model.default_type"))
             if mt_cfg == ModelType.IMAGE_GENERATION:
-                logger.error(_("Image generation training is not implemented yet."))
-                return 1
+                return fail(
+                    logger,
+                    _("Image generation training is not implemented yet."),
+                    code=ErrorCode.NOT_IMPLEMENTED,
+                )
             if mt_cfg == ModelType.IMAGE_GENERATION_LORA:
-                logger.error(_("Image generation LoRA training is not implemented yet."))
-                return 1
+                return fail(
+                    logger,
+                    _("Image generation LoRA training is not implemented yet."),
+                    code=ErrorCode.NOT_IMPLEMENTED,
+                )
             if mt_cfg != ModelType.IMAGE_CLASSIFICATION:
-                logger.error(_("Unsupported model type from config: {t}").format(t=mt_cfg.value))
-                return 1
+                return fail(
+                    logger,
+                    _("Unsupported model type from config: {t}").format(t=mt_cfg.value),
+                    code=ErrorCode.INVALID_INPUT,
+                )
             model_type = ModelType.IMAGE_CLASSIFICATION
             data_dir = run_args.data_dir
             if not data_dir.exists():
-                logger.error(_("Data directory does not exist: {path}").format(path=data_dir))
-                return 1
+                return fail(
+                    logger,
+                    _("Data directory does not exist: {path}").format(path=data_dir),
+                    code=ErrorCode.NOT_FOUND,
+                )
             output_dir = run_args.output_dir
             output_dir.mkdir(parents=True, exist_ok=True)
             trainer = ModelTrainer(
@@ -447,10 +540,12 @@ def handle_train(args):
             )
             supported_archs = trainer.get_supported_architectures()
             if run_args.architecture.value not in supported_archs:
-                logger.error(
+                fail(
+                    logger,
                     _("Architecture '{arch}' not supported for framework '{fw}'").format(
                         arch=run_args.architecture.value, fw=run_args.framework.value
-                    )
+                    ),
+                    code=ErrorCode.INVALID_INPUT,
                 )
                 logger.info(
                     _(
@@ -462,23 +557,32 @@ def handle_train(args):
                     "Starting training from JSON ({framework}/{architecture})"
                 ).format(framework=run_args.framework.value, architecture=run_args.architecture.value)
             )
-            model_path = trainer.train(run_args)
+            model_path = trainer.train(
+                run_args, cancel_event=job_cancel_event(), progress_cb=job_progress()
+            )
             logger.info(
                 _("Training completed successfully. Model saved to: {path}").format(path=model_path)
             )
+            show_result({"model_path": model_path})
             return 0
         
         # Determine framework
         framework_raw = args.framework or pipeline.get("model.default_framework", FrameworkType.get_default().value)
         fw = FrameworkType.try_from(framework_raw)
         if fw is None:
-            logger.error(_("Unsupported framework: {fw}").format(fw=framework_raw))
-            return 1
+            return fail(
+                logger,
+                _("Unsupported framework: {fw}").format(fw=framework_raw),
+                code=ErrorCode.INVALID_INPUT,
+            )
         # Determine model type
         mt = ModelType.from_pipeline_value(args.model_type or pipeline.get("model.default_type"))
         if mt == ModelType.IMAGE_GENERATION:
-            logger.error(_("Image generation training is not implemented yet."))
-            return 1
+            return fail(
+                logger,
+                _("Image generation training is not implemented yet."),
+                code=ErrorCode.NOT_IMPLEMENTED,
+            )
         if mt == ModelType.IMAGE_GENERATION_LORA:
             from mb.training.lora_diffusion_trainer import run_train_image_generation_lora_cli
 
@@ -488,22 +592,31 @@ def handle_train(args):
 
             return run_train_text_classification_cli(args, pipeline)
         if mt != ModelType.IMAGE_CLASSIFICATION:
-            logger.error(_("Unsupported model type: {t}").format(t=mt.value))
-            return 1
+            return fail(
+                logger,
+                _("Unsupported model type: {t}").format(t=mt.value),
+                code=ErrorCode.INVALID_INPUT,
+            )
         model_type = mt
 
         # Determine architecture
         arch_raw = args.architecture or pipeline.get("model.default_architecture", ArchitectureType.get_default().value)
         arch = ArchitectureType.try_from(arch_raw)
         if arch is None:
-            logger.error(_("Unsupported architecture: {arch}").format(arch=arch_raw))
-            return 1
+            return fail(
+                logger,
+                _("Unsupported architecture: {arch}").format(arch=arch_raw),
+                code=ErrorCode.INVALID_INPUT,
+            )
         
         # Determine data directory
         data_dir = args.data_dir or pipeline.path('data.data_dir', 'data')
         if not data_dir.exists():
-            logger.error(_("Data directory does not exist: {path}").format(path=data_dir))
-            return 1
+            return fail(
+                logger,
+                _("Data directory does not exist: {path}").format(path=data_dir),
+                code=ErrorCode.NOT_FOUND,
+            )
         
         # Determine output directory
         output_dir = args.output_dir or pipeline.path('paths.models_dir', 'data/models')
@@ -555,10 +668,12 @@ def handle_train(args):
         # Check if architecture is supported
         supported_archs = trainer.get_supported_architectures()
         if arch.value not in supported_archs:
-            logger.error(
+            fail(
+                logger,
                 _("Architecture '{arch}' not supported for framework '{fw}'").format(
                     arch=arch.value, fw=fw.value
-                )
+                ),
+                code=ErrorCode.INVALID_INPUT,
             )
             logger.info(
                 _(
@@ -583,16 +698,20 @@ def handle_train(args):
                 or LabelMode.get_default()
             ),
         )
-        model_path = trainer.train(run_args)
+        model_path = trainer.train(
+            run_args, cancel_event=job_cancel_event(), progress_cb=job_progress()
+        )
         
         logger.info(
             _("Training completed successfully. Model saved to: {path}").format(path=model_path)
         )
+        show_result({"model_path": model_path})
         return 0
         
+    except OperationCancelled:
+        raise
     except Exception as e:
-        logger.error(_("Training failed: {err}").format(err=e), exc_info=args.verbose)
-        return 1
+        return fail(logger, _("Training failed: {err}").format(err=e), exc_info=args.verbose, exc=e)
 
 
 def handle_convert(args):
@@ -602,21 +721,25 @@ def handle_convert(args):
         
         # Validate arguments
         if not args.input.exists():
-            logger.error(_("Input model file not found: {path}").format(path=args.input))
-            return 1
+            return fail(
+                logger,
+                _("Input model file not found: {path}").format(path=args.input),
+                code=ErrorCode.NOT_FOUND,
+            )
 
         from mb.models.generation_architectures import looks_like_lora_adapter
 
         if looks_like_lora_adapter(args.input):
-            logger.error(
+            return fail(
+                logger,
                 _(
                     "{path} looks like a LoRA adapter (from `mb train --model-type "
                     "image_generation_lora`), not a full model checkpoint — `mb convert` "
                     "doesn't apply to it. It's already a portable safetensors artifact, "
                     "usable directly (e.g. a diffusers pipeline's load_lora_weights())."
-                ).format(path=args.input)
+                ).format(path=args.input),
+                code=ErrorCode.INVALID_INPUT,
             )
-            return 1
 
         # Check if architecture/num_classes are needed
         source_framework = args.framework
@@ -624,15 +747,19 @@ def handle_convert(args):
             from mb.conversion.converters import detect_model_framework
             source_framework = detect_model_framework(args.input)
             if source_framework is None:
-                logger.error(_("Could not detect source framework. Please specify --framework"))
-                return 1
+                return fail(
+                    logger,
+                    _("Could not detect source framework. Please specify --framework"),
+                    code=ErrorCode.INVALID_INPUT,
+                )
         
         if source_framework == FrameworkType.PYTORCH.value and args.target == ConversionTargetFormat.ONNX.value:
             if args.architecture is None or args.num_classes is None:
-                logger.error(
-                    _("PyTorch -> ONNX conversion requires --architecture and --num-classes")
+                return fail(
+                    logger,
+                    _("PyTorch -> ONNX conversion requires --architecture and --num-classes"),
+                    code=ErrorCode.INVALID_INPUT,
                 )
-                return 1
         
         # Perform conversion
         logger.info(
@@ -654,39 +781,51 @@ def handle_convert(args):
             num_classes=args.num_classes,
             image_size=args.image_size,
             class_names=getattr(args, 'class_names', None),
+            cancel_event=job_cancel_event(),
         )
 
         if success:
             logger.info(
                 _("Conversion completed successfully: {path}").format(path=args.output)
             )
+            written: List[Path] = []
             quantize_modes = getattr(args, 'quantize', None)
             if quantize_modes:
                 if args.target != ConversionTargetFormat.ONNX.value:
-                    logger.error(
-                        _("--quantize applies to --target onnx only; skipping quantization.")
+                    return fail(
+                        logger,
+                        _("--quantize applies to --target onnx only; skipping quantization."),
+                        code=ErrorCode.INVALID_INPUT,
                     )
-                    return 1
                 from mb.conversion.quantize import quantize_onnx_variants
 
-                written = quantize_onnx_variants(args.output, quantize_modes)
+                written = quantize_onnx_variants(
+                    args.output, quantize_modes, cancel_event=job_cancel_event()
+                )
                 if len(written) != len(quantize_modes):
-                    logger.error(
+                    return fail(
+                        logger,
                         _("Only {n} of {total} quantized variants were written.").format(
                             n=len(written), total=len(quantize_modes)
-                        )
+                        ),
+                        code=ErrorCode.FAILED,
                     )
-                    return 1
                 for path in written:
                     logger.info(_("Wrote quantized variant: {path}").format(path=path))
+            show_result({"output": args.output, "quantized": written})
             return 0
         else:
-            logger.error(_("Conversion failed"))
-            return 1
+            return fail(logger, _("Conversion failed"), code=ErrorCode.FAILED)
             
+    except OperationCancelled:
+        raise
     except Exception as e:
-        logger.error(_("Conversion error: {err}").format(err=e), exc_info=args.verbose)
-        return 1
+        return fail(
+            logger,
+            _("Conversion error: {err}").format(err=e),
+            exc=e,
+            exc_info=args.verbose,
+        )
 
 
 def handle_info_model(args):
@@ -719,26 +858,31 @@ def handle_export_bundle(args) -> int:
         from mb.export.bundle import export_bundle
 
         if not args.input.exists():
-            logger.error(_("Input model file not found: {path}").format(path=args.input))
-            return 1
+            return fail(
+                logger,
+                _("Input model file not found: {path}").format(path=args.input),
+                code=ErrorCode.NOT_FOUND,
+            )
 
         from mb.models.generation_architectures import looks_like_lora_adapter
 
         if looks_like_lora_adapter(args.input):
-            logger.error(
+            return fail(
+                logger,
                 _(
                     "{path} looks like a LoRA adapter (from `mb train --model-type "
                     "image_generation_lora`), not a full model checkpoint — `mb export "
                     "bundle` doesn't apply to it. It's already a portable safetensors "
                     "artifact, usable directly (e.g. a diffusers pipeline's "
                     "load_lora_weights())."
-                ).format(path=args.input)
+                ).format(path=args.input),
+                code=ErrorCode.INVALID_INPUT,
             )
-            return 1
 
         reload_pipeline_config(getattr(args, "config", None), force=True)
         pipeline = get_pipeline_config()
 
+        check_cancel_event(job_cancel_event())
         result = export_bundle(
             input_model=args.input,
             output_dir=args.output_dir,
@@ -757,10 +901,12 @@ def handle_export_bundle(args) -> int:
         logger.info(_("Manifest: {path}").format(path=result["manifest_path"]))
         if result.get("architecture_path"):
             logger.info(_("Architecture stub: {path}").format(path=result["architecture_path"]))
+        show_result(result)
         return 0
+    except OperationCancelled:
+        raise
     except Exception as e:
-        logger.error(_("Export failed: {err}").format(err=e), exc_info=args.verbose)
-        return 1
+        return fail(logger, _("Export failed: {err}").format(err=e), exc_info=args.verbose, exc=e)
 
 
 def handle_evaluate_metrics(args) -> int:
@@ -820,7 +966,13 @@ def handle_text_evaluate(args) -> int:
     from mb.evaluate.classification.text_evaluation import METRICS_FILE, evaluate_text_run
 
     try:
-        result = evaluate_text_run(args.model, data_dir=args.data_dir, device=args.device)
+        result = evaluate_text_run(
+            args.model,
+            data_dir=args.data_dir,
+            device=args.device,
+            cancel_event=job_cancel_event(),
+            progress=job_progress(),
+        )
     except (FileNotFoundError, ValueError, ImportError) as e:
         return fail(logger, str(e), exc=e)
     gold = result.metrics["test"]["gold"]
@@ -854,7 +1006,14 @@ def handle_text_score(args) -> int:
             code=ErrorCode.NOT_FOUND,
         )
     try:
-        result = score_text_file(args.model, args.input, args.output, device=args.device)
+        result = score_text_file(
+            args.model,
+            args.input,
+            args.output,
+            device=args.device,
+            cancel_event=job_cancel_event(),
+            progress=job_progress(),
+        )
     except (FileNotFoundError, ValueError, ImportError) as e:
         return fail(logger, str(e), exc=e)
     logger.info(
@@ -999,13 +1158,45 @@ def main(args: Optional[list] = None) -> int:
     """
     parser = create_parser()
     parsed_args = parser.parse_args(args)
-    if not getattr(parsed_args, "json_output", False):
+    as_json = getattr(parsed_args, "json_output", False)
+    job_dir = getattr(parsed_args, "job_dir", None)
+    if not as_json and job_dir is None:
         return _execute(parser, parsed_args)
 
-    with capture_command_output() as output:
-        exit_code = _execute(parser, parsed_args)
     subcommand = getattr(parsed_args, f"{parsed_args.command}_command", None)
-    print(output.to_json(" ".join(filter(None, (parsed_args.command, subcommand))), exit_code))
+    command = " ".join(filter(None, (parsed_args.command, subcommand)))
+    with capture_command_output(json_stdout=as_json) as output:
+        if job_dir is None:
+            exit_code = _execute(parser, parsed_args)
+        else:
+            exit_code = _execute_in_job_dir(parser, parsed_args, job_dir, output, command)
+    if as_json:
+        print(output.to_json(command, exit_code))
+    return exit_code
+
+
+def _execute_in_job_dir(
+    parser: argparse.ArgumentParser,
+    parsed_args,
+    job_dir: Path,
+    output: CommandOutput,
+    command: str,
+) -> int:
+    """Run the parsed command, reporting to *job_dir*. A folder of an earlier run is refused."""
+    job = JobDir(job_dir)
+    try:
+        job.open()
+    except OSError as e:
+        return fail(logger, _("Cannot use job folder {path}: {err}").format(path=job_dir, err=e))
+    try:
+        exit_code = _execute(parser, parsed_args)
+    finally:
+        job.close()
+    try:
+        job.write_result(output.to_json(command, exit_code))
+    except OSError as e:
+        fail(logger, _("Could not write the result to {path}: {err}").format(path=job_dir, err=e))
+        return exit_code or 1
     return exit_code
 
 
@@ -1036,8 +1227,9 @@ def _execute(parser: argparse.ArgumentParser, parsed_args) -> int:
         if keep_awake:
             sleep_prevention.acquire_wake(sleep_prevention.WakeLevel.SYSTEM)
         with unsafe_torch_loading(getattr(parsed_args, "allow_unsafe_load", False)):
+            check_cancel_event(job_cancel_event())
             return _run_command(parsed_args)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, OperationCancelled):
         message = _("Interrupted by user")
         logger.info(message)
         record_error(message, ErrorCode.CANCELLED)

@@ -61,6 +61,8 @@ from mb.evaluate.classification.text_metrics import average_precision
 from mb.models.text_backends import TextFitContext, TextFitData, get_backend_class
 from mb.models.types import TextCalibrationMethod
 from mb.training.text_config import TextConfigError, TextRunConfig, resolve_text_run_config
+from mb.utils.command_output import ErrorCode, fail, show_result
+from mb.utils.job_dir import job_cancel_event, job_progress
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 
@@ -345,28 +347,42 @@ def text_train_overrides(args: Namespace) -> Dict[str, Any]:
     }
 
 
+def _cli_progress() -> ProgressFn:
+    """Progress into the log, and into the job folder when there is one."""
+    log = cli_progress_logger()
+    job = job_progress()
+    if job is None:
+        return log
+
+    def report(message: str, fraction: Optional[float]) -> None:
+        log(message, fraction)
+        job(message, fraction)
+
+    return report
+
+
 def run_train_text_classification_cli(args: Namespace, pipeline: Any) -> int:
     """CLI implementation for ``mb train --model-type text_classification`` (exit code)."""
     try:
         config = resolve_text_run_config(pipeline, text_train_overrides(args))
     except TextConfigError as e:
-        logger.error(str(e))
-        return 1
+        return fail(logger, str(e), exc=e)
     if not (config.data_dir / DATASET_FILE).is_file():
-        logger.error(
+        return fail(
+            logger,
             _("No {file} in the text-classification data directory: {path}").format(
                 file=DATASET_FILE, path=config.data_dir
-            )
+            ),
+            code=ErrorCode.NOT_FOUND,
         )
-        return 1
     try:
-        run_dir = train_text_classifier(config, progress=cli_progress_logger())
+        run_dir = train_text_classifier(
+            config, cancel_event=job_cancel_event(), progress=_cli_progress()
+        )
     except ImportError as e:
-        logger.error(str(e))
-        return 1
+        return fail(logger, str(e), exc=e)
     except (TextDatasetError, ValueError) as e:
-        logger.error(str(e))
-        return 1
+        return fail(logger, str(e), exc=e)
     logger.info(_("Training completed successfully. Run directory: {path}").format(path=run_dir))
-    print(run_dir)
+    show_result({"run_dir": run_dir}, str(run_dir))
     return 0

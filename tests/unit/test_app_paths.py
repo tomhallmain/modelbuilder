@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from collections import defaultdict
 from pathlib import Path
 
 import pytest
@@ -174,6 +175,8 @@ def test_convert_handler_uses_the_config_raw_dir(tmp_path, monkeypatch):
     class _Converter:
         def __init__(self, raw_data_dir, model_type):
             seen["raw_data_dir"] = raw_data_dir
+            self.run_id = "run"
+            self.stats = defaultdict(int)
 
         def run(self, **kwargs):
             return True

@@ -189,6 +189,22 @@ stdout then holds exactly one JSON document, and log messages go to stderr:
 - NaN and infinite numbers become null.
 - Invalid command-line options print usage help to stderr, leave stdout empty and exit with 2.
 
+### Following long runs
+
+The long-running commands (`data gather|convert|deduplicate|upscale|create-dataset`, `train`,
+`convert`, `evaluate`, `text evaluate|score`, `export bundle`) accept `--job-dir PATH` after the
+subcommand. Another program can then follow and stop the run through that folder:
+
+- `progress.json` holds `message`, `fraction` (0 to 1, or null when unknown), `pid` and
+  `updated_at` (UTC). The timestamp is renewed every few seconds while the process lives.
+  The `data` steps, `convert` and `export bundle` report no progress of their own.
+- Creating a file named `cancel` stops the run at its next checkpoint, with exit code 130. A
+  model conversion or bundle export that has started runs to its end.
+- `result.json` is written last, in the format described under [JSON output](#json-output). A
+  process that is killed leaves none.
+
+Use a new folder for each run; one with files from another run is refused.
+
 ## Build
 
 `build_exe.py` compiles single-file executables with [Nuitka](https://nuitka.net/) into

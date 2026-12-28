@@ -16,9 +16,11 @@ before it is deployed rather than assumed equivalent to its source.
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 from typing import List, Optional, Sequence, Union
 
+from mb.cancellation import check_cancel_event
 from mb.models.types import OnnxQuantizationMode
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
@@ -152,15 +154,19 @@ def _copy_metadata(source: Path, destination: Path) -> None:
 def quantize_onnx_variants(
     source: Path,
     modes: Sequence[Union[OnnxQuantizationMode, str]],
+    *,
+    cancel_event: Optional[threading.Event] = None,
 ) -> List[Path]:
     """
     Produce several variants of *source*, skipping any that fail.
 
     A failure is logged and skipped rather than aborting the rest: the variants are
-    independent, and losing one is not a reason to lose the others.
+    independent, and losing one is not a reason to lose the others. *cancel_event* is
+    checked before each variant.
     """
     written: List[Path] = []
     for mode in modes:
+        check_cancel_event(cancel_event)
         path = quantize_onnx_model(source, mode)
         if path is not None:
             written.append(path)

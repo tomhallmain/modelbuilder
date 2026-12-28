@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mb.cli.parsing.common import add_json_argument
+from mb.cli.parsing.common import add_job_dir_argument, add_json_argument
 from mb.models.types import TextSubcommand
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.translations import _
@@ -81,3 +81,5 @@ def register(subparsers) -> None:
 
     for sub in (verify, evaluate, score, compare):
         add_json_argument(sub)
+    for sub in (evaluate, score):
+        add_job_dir_argument(sub)

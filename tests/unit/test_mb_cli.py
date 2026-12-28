@@ -234,7 +234,7 @@ def test_train_train_args_json_invokes_trainer_with_stub_trainer(
         def get_supported_architectures(self) -> list[str]:
             return [ArchitectureType.RESNET18.value]
 
-        def train(self, run_args: TrainingRunArgs) -> Path:
+        def train(self, run_args: TrainingRunArgs, **_kwargs: Any) -> Path:
             calls.append(("train", run_args))
             return out_dir / "fake_model.pth"
 

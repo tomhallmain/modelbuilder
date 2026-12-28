@@ -13,6 +13,7 @@ from argparse import Namespace
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Tuple
 
+from mb.cancellation import OperationCancelled
 from mb.evaluate._contracts import MisclassifiedListing, MetricsRequest
 from mb.evaluate._positive_group import dry_run_positive_classes_ok, format_binary_group
 from mb.evaluate.metrics import build_metrics_request
@@ -219,6 +220,8 @@ def run_evaluate_misclassified_cli(args: Namespace) -> int:
 
     try:
         listing = run_misclassified(req, max_report=max_report)
+    except OperationCancelled:
+        raise
     except NotImplementedError as e:
         return fail(logger, str(e), exc=e)
     except (RuntimeError, ValueError) as e:

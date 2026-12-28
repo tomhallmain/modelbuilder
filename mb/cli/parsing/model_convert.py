@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mb.cli.parsing.common import add_allow_unsafe_load_argument
+from mb.cli.parsing.common import add_allow_unsafe_load_argument, add_job_dir_argument
 from mb.models.types import ConversionTargetFormat, FrameworkType, OnnxQuantizationMode
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.translations import _
@@ -78,3 +78,4 @@ def register(subparsers) -> None:
         ),
     )
     add_allow_unsafe_load_argument(convert_model_parser)
+    add_job_dir_argument(convert_model_parser)

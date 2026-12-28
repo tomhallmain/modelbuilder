@@ -13,6 +13,7 @@ import numpy as np
 
 from mb.evaluate._contracts import MisclassifiedListing, MisclassifiedSample, MetricsRequest
 from mb.evaluate._positive_group import binary_group_metrics, positive_class_indices
+from mb.evaluate._progress import keras_predict_callbacks, report_images
 from mb.evaluate._weights import extract_pytorch_state_dict
 from mb.evaluate.classification.image_metrics import _build_imagefolder_torch, _resolve_framework
 from mb.models.types import FrameworkType, ModelType
@@ -91,6 +92,7 @@ def run_image_classification_misclassified_pytorch(
                             confidence=float(cconf),
                         )
                     )
+        report_images(req, end, n_scanned)
 
     return MisclassifiedListing(
         model_type=ModelType.IMAGE_CLASSIFICATION,
@@ -136,7 +138,8 @@ def run_image_classification_misclassified_keras(
 
     model = keras.models.load_model(str(req.model_path))
     steps = int(np.ceil(val_gen.samples / req.batch_size))
-    prob = model.predict(val_gen, steps=steps, verbose=0)
+    callbacks = keras_predict_callbacks(req, val_gen.samples)
+    prob = model.predict(val_gen, steps=steps, verbose=0, callbacks=callbacks)
     prob = prob[: val_gen.samples]
     y_pred = np.argmax(prob, axis=1)
     y_true = np.asarray(val_gen.classes, dtype=np.int64)[: val_gen.samples]

@@ -12,6 +12,7 @@ from argparse import Namespace
 from pathlib import Path
 from typing import Optional, Tuple, Union
 
+from mb.cancellation import OperationCancelled
 from mb.evaluate._contracts import (
     ClassificationMetricsReport,
     MetricsRequest,
@@ -25,6 +26,7 @@ from mb.evaluate._positive_group import (
 from mb.models.preprocessing import default_image_size_for
 from mb.models.types import FrameworkType, LabelMode, ModelType
 from mb.utils.command_output import ErrorCode, fail, show_result
+from mb.utils.job_dir import job_cancel_event, job_progress
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 
@@ -166,6 +168,8 @@ def build_metrics_request(args: Namespace) -> MetricsRequest:
         or LabelMode.get_default(),
         tune_thresholds=bool(getattr(args, "tune_thresholds", False)),
         positive_classes=tuple(getattr(args, "positive_classes", None) or ()),
+        cancel_event=job_cancel_event(),
+        progress=job_progress(),
     )
 
 
@@ -228,6 +232,8 @@ def run_evaluate_metrics(args: Namespace) -> Tuple[int, Optional[MetricsReport]]
 
     try:
         report = run_metrics(req)
+    except OperationCancelled:
+        raise
     except NotImplementedError as e:
         return fail(logger, str(e), exc=e), None
     except (RuntimeError, ValueError) as e:

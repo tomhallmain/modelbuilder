@@ -36,6 +36,7 @@ except ImportError:
     raise ImportError("Error: PIL/Pillow not available. Image validation is required.")
 
 # Import centralized logging configuration
+from mb.utils.command_output import ErrorCode, fail
 from mb.utils.logging_setup import log_completion_info, log_startup_info, setup_logging
 from mb.utils.translations import _
 from mb.cancellation import check_cancel_event
@@ -1202,11 +1203,13 @@ def confirm_user_action(logger, args):
         logger.info(_("Proceeding with the same-drive operation (--yes)."))
         return True
     if sys.stdin is None or not sys.stdin.isatty():
-        logger.error(
+        fail(
+            logger,
             _(
                 "The same-drive operation needs confirmation, but no terminal is attached. "
                 "Run again with --yes to confirm it."
-            )
+            ),
+            code=ErrorCode.INVALID_INPUT,
         )
         return False
 

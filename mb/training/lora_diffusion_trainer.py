@@ -52,7 +52,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-from mb.cancellation import check_cancel_event
+from mb.cancellation import OperationCancelled, check_cancel_event
 from mb.data.lora_captions import read_caption
 from mb.models.generation_architectures import (
     BaseArchitectureDescriptor,
@@ -60,6 +60,8 @@ from mb.models.generation_architectures import (
     detect_base_architecture,
     get_descriptor,
 )
+from mb.utils.command_output import ErrorCode, fail, show_result
+from mb.utils.job_dir import ProgressFn, job_cancel_event, job_progress
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 
@@ -227,6 +229,7 @@ def train_image_generation_lora(
     config: LoraTrainingConfig,
     *,
     cancel_event: Optional[threading.Event] = None,
+    progress: Optional[ProgressFn] = None,
 ) -> Path:
     """
     Fine-tune a LoRA adapter for ``config.base_model`` on ``config.data_dir``.
@@ -250,14 +253,15 @@ def train_image_generation_lora(
             )
         )
     if config.base_architecture in _FLUX_FAMILY_ARCHITECTURES:
-        return _train_flux(config, descriptor, cancel_event)
-    return _train_stable_diffusion_1x(config, descriptor, cancel_event)
+        return _train_flux(config, descriptor, cancel_event, progress)
+    return _train_stable_diffusion_1x(config, descriptor, cancel_event, progress)
 
 
 def _train_stable_diffusion_1x(
     config: LoraTrainingConfig,
     descriptor: BaseArchitectureDescriptor,
     cancel_event: Optional[threading.Event],
+    progress: Optional[ProgressFn],
 ) -> Path:
     assert len(descriptor.text_encoder_subfolders) == 1 and descriptor.unet_subfolder, (
         f"Descriptor for {config.base_architecture.value} isn't a single-text-encoder UNet "
@@ -330,8 +334,7 @@ def _train_stable_diffusion_1x(
     log_startup_info(config)
     while global_step < config.max_train_steps:
         for batch in dataloader:
-            if global_step % 100 == 0:
-                check_cancel_event(cancel_event)
+            check_cancel_event(cancel_event)
 
             pixel_values = batch["pixel_values"].to(device)
             input_ids = batch["input_ids_clip"].to(device)
@@ -358,6 +361,13 @@ def _train_stable_diffusion_1x(
             global_step += 1
             if global_step % 50 == 0 or global_step == config.max_train_steps:
                 logger.info(f"Step {global_step}/{config.max_train_steps}: loss={loss.item():.4f}")
+                if progress is not None:
+                    progress(
+                        _("Step {n} of {total}").format(
+                            n=global_step, total=config.max_train_steps
+                        ),
+                        global_step / config.max_train_steps,
+                    )
             if global_step >= config.max_train_steps:
                 break
 
@@ -371,6 +381,7 @@ def _train_flux(
     config: LoraTrainingConfig,
     descriptor: BaseArchitectureDescriptor,
     cancel_event: Optional[threading.Event],
+    progress: Optional[ProgressFn],
 ) -> Path:
     """
     Flux-family LoRA training (Flux, and Chroma under its documented Flux-compatibility
@@ -481,8 +492,7 @@ def _train_flux(
     log_startup_info(config)
     while global_step < config.max_train_steps:
         for batch in dataloader:
-            if global_step % 100 == 0:
-                check_cancel_event(cancel_event)
+            check_cancel_event(cancel_event)
 
             pixel_values = batch["pixel_values"].to(device)
             clip_ids = batch["input_ids_clip"].to(device)
@@ -534,6 +544,13 @@ def _train_flux(
             global_step += 1
             if global_step % 50 == 0 or global_step == config.max_train_steps:
                 logger.info(f"Step {global_step}/{config.max_train_steps}: loss={loss.item():.4f}")
+                if progress is not None:
+                    progress(
+                        _("Step {n} of {total}").format(
+                            n=global_step, total=config.max_train_steps
+                        ),
+                        global_step / config.max_train_steps,
+                    )
             if global_step >= config.max_train_steps:
                 break
 
@@ -573,51 +590,58 @@ def run_train_image_generation_lora_cli(args: Namespace, pipeline: Any) -> int:
     # apply to this model type.
     fw_raw = getattr(args, "framework", None)
     if fw_raw and str(fw_raw).strip().lower() != "pytorch":
-        logger.error(
+        return fail(
+            logger,
             _(
                 "--model-type image_generation_lora only supports --framework pytorch "
                 "(got: {fw})."
-            ).format(fw=fw_raw)
+            ).format(fw=fw_raw),
+            code=ErrorCode.INVALID_INPUT,
         )
-        return 1
 
     try:
         config = build_lora_training_config_from_args(args, pipeline)
     except ValueError as e:
-        logger.error(str(e))
-        return 1
+        return fail(logger, str(e), exc=e)
 
     descriptor = get_descriptor(config.base_architecture)
     if not descriptor.implemented:
-        logger.error(
+        return fail(
+            logger,
             _BASE_ARCHITECTURE_UNIMPLEMENTED_ERROR.format(
                 arch=config.base_architecture.value,
                 implemented=", ".join(a.value for a in _IMPLEMENTED_ARCHITECTURES),
-            )
+            ),
+            code=ErrorCode.NOT_IMPLEMENTED,
         )
-        return 1
 
     if not config.data_dir.exists():
-        logger.error(_("Data directory does not exist: {path}").format(path=config.data_dir))
-        return 1
+        return fail(
+            logger,
+            _("Data directory does not exist: {path}").format(path=config.data_dir),
+            code=ErrorCode.NOT_FOUND,
+        )
 
     try:
-        output_dir = train_image_generation_lora(config)
+        output_dir = train_image_generation_lora(
+            config, cancel_event=job_cancel_event(), progress=job_progress()
+        )
+    except OperationCancelled:
+        raise
     except ImportError as e:
-        logger.error(str(e))
-        return 1
+        return fail(logger, str(e), exc=e)
     except NotImplementedError as e:
-        logger.error(str(e))
-        return 1
+        return fail(logger, str(e), exc=e)
     except ValueError as e:
-        logger.error(str(e))
-        return 1
+        return fail(logger, str(e), exc=e)
     except Exception as e:
-        logger.error(
+        return fail(
+            logger,
             _("LoRA training failed: {err}").format(err=e),
             exc_info=getattr(args, "verbose", False),
+            exc=e,
         )
-        return 1
 
     logger.info(_("Training completed successfully. Adapter saved to: {path}").format(path=output_dir))
+    show_result({"adapter_dir": output_dir})
     return 0

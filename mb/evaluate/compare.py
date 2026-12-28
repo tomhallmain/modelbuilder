@@ -11,12 +11,14 @@ import csv
 import json
 from argparse import Namespace
 from pathlib import Path
+from mb.cancellation import OperationCancelled
 from mb.evaluate._contracts import ClassificationCompareReport, CompareRequest
 from mb.evaluate._positive_group import dry_run_positive_classes_ok, format_binary_group
 from mb.evaluate.metrics import evaluation_image_size
 from mb.models.preprocessing import default_image_size_for
 from mb.models.types import EvaluateSubcommand, FrameworkType, ModelType
 from mb.utils.command_output import ErrorCode, fail, show_result
+from mb.utils.job_dir import job_cancel_event, job_progress
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 
@@ -152,6 +154,8 @@ def build_compare_request(args: Namespace) -> CompareRequest:
         device=getattr(args, "device", None),
         max_disagreement_report=getattr(args, "max_disagreement_report", None),
         positive_classes=tuple(getattr(args, "positive_classes", None) or ()),
+        cancel_event=job_cancel_event(),
+        progress=job_progress(),
     )
 
 
@@ -262,6 +266,8 @@ def run_evaluate_compare_cli(args: Namespace) -> int:
 
     try:
         report = run_compare(req)
+    except OperationCancelled:
+        raise
     except NotImplementedError as e:
         return fail(logger, str(e), exc=e)
     except (RuntimeError, ValueError) as e:

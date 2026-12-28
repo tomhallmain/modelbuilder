@@ -27,6 +27,7 @@ from mb.evaluate._contracts import (
     PerLabelMetrics,
 )
 from mb.evaluate._multilabel import MultiLabelCounter, f1_from_precision_recall
+from mb.evaluate._progress import report_images
 from mb.evaluate._weights import extract_pytorch_state_dict
 from mb.models.preprocessing import preprocessing_spec_for
 from mb.models.types import FrameworkType, ModelType
@@ -103,6 +104,7 @@ def _collect_scores(
             n_seen += batch
             scores.extend(torch.sigmoid(logits).cpu().tolist())
             truths.extend((targets > 0.5).cpu().tolist())
+            report_images(req, n_seen, len(dataset))
 
     return scores, truths, running_loss / max(n_seen, 1), n_seen
 

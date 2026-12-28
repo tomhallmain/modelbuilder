@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mb.cli.parsing.common import MODEL_TYPE_CLI_CHOICES, add_allow_unsafe_load_argument
+from mb.cli.parsing.common import (
+    MODEL_TYPE_CLI_CHOICES,
+    add_allow_unsafe_load_argument,
+    add_job_dir_argument,
+)
 from mb.models.generation_architectures import BaseGenerationArchitecture
 from mb.models.types import (
     ClassWeightingMode,
@@ -309,3 +313,4 @@ def register(subparsers) -> None:
         ),
     )
     add_allow_unsafe_load_argument(train_parser)
+    add_job_dir_argument(train_parser)

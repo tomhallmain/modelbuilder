@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mb.cli.parsing.common import add_allow_unsafe_load_argument
+from mb.cli.parsing.common import add_allow_unsafe_load_argument, add_job_dir_argument
 from mb.models.types import ExportSubcommand
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.translations import _
@@ -50,3 +50,4 @@ def register(subparsers) -> None:
     )
     export_bundle_parser.add_argument("--run-id", type=str, help=_("Optional run ID to include in manifest"))
     add_allow_unsafe_load_argument(export_bundle_parser)
+    add_job_dir_argument(export_bundle_parser)

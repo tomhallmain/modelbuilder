@@ -16,6 +16,7 @@ from mb.conversion.converters import detect_model_framework
 from mb.data.file_types import configured_media_suffixes
 from mb.evaluate._contracts import ClassificationMetricsReport, MetricsRequest
 from mb.evaluate._positive_group import binary_group_metrics, positive_class_indices
+from mb.evaluate._progress import keras_predict_callbacks, report_images
 from mb.evaluate._weights import extract_pytorch_state_dict
 from mb.models.preprocessing import preprocessing_spec_for
 from mb.models.types import FrameworkType, ModelType
@@ -125,6 +126,7 @@ def run_image_classification_metrics_pytorch(req: MetricsRequest) -> Classificat
             pred = logits.argmax(dim=1)
             for t, p in zip(targets.view(-1).cpu().numpy(), pred.view(-1).cpu().numpy()):
                 cm[int(t), int(p)] += 1
+            report_images(req, n_seen, len(ds))
 
     correct = int(np.trace(cm))
     accuracy_percent = 100.0 * correct / max(n_seen, 1)
@@ -178,7 +180,8 @@ def run_image_classification_metrics_keras(req: MetricsRequest) -> Classificatio
 
     model = keras.models.load_model(str(req.model_path))
     steps = int(np.ceil(val_gen.samples / req.batch_size))
-    prob = model.predict(val_gen, steps=steps, verbose=0)
+    callbacks = keras_predict_callbacks(req, val_gen.samples)
+    prob = model.predict(val_gen, steps=steps, verbose=0, callbacks=callbacks)
     prob = prob[: val_gen.samples]
     y_pred = np.argmax(prob, axis=1)
     y_true = np.asarray(val_gen.classes, dtype=np.int64)[: val_gen.samples]

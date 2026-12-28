@@ -8,9 +8,10 @@ gain evaluation support.
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from mb.models.types import FrameworkType, LabelMode, ModelType
 
@@ -36,6 +37,12 @@ class MetricsRequest:
     """Multi-label only: sweep per-label thresholds and write the result back to the schema."""
     positive_classes: tuple[str, ...] = ()
     """Classes forming the positive group; empty disables the positive / negative result."""
+    cancel_event: Optional[threading.Event] = field(default=None, compare=False, repr=False)
+    """Checked between batches; setting it ends the run with ``OperationCancelled``."""
+    progress: Optional[Callable[[str, Optional[float]], None]] = field(
+        default=None, compare=False, repr=False
+    )
+    """Called between batches with a message and the fraction of images scored."""
 
 
 @dataclass(frozen=True)
@@ -443,6 +450,12 @@ class CompareRequest:
     max_disagreement_report: Optional[int] = None
     positive_classes: tuple[str, ...] = ()
     """Classes forming the positive group; empty disables the positive / negative result."""
+    cancel_event: Optional[threading.Event] = field(default=None, compare=False, repr=False)
+    """Checked between batches; setting it ends the run with ``OperationCancelled``."""
+    progress: Optional[Callable[[str, Optional[float]], None]] = field(
+        default=None, compare=False, repr=False
+    )
+    """Called between batches with a message and the fraction of images scored."""
 
 
 @dataclass
