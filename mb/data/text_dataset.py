@@ -462,6 +462,10 @@ def verify_text_dataset(
         for name, meta in files.items():
             check_cancel_event(cancel_event)
             say(_("Hashing {name}…").format(name=name))
+            listed = Path(name)
+            if listed.drive or listed.root or ".." in listed.parts:
+                report.add(f"sha256 {name}", False, _("outside the dataset directory"))
+                continue
             path = data_dir / name
             if not path.is_file():
                 report.add(f"sha256 {name}", False, _("file missing"))

@@ -78,6 +78,11 @@ setup(
             "transformers>=4.48.0",
             "safetensors>=0.4.0",
         ],
+        # MCP server (mb mcp). Not part of "all": the SDK needs Python 3.11.
+        "mcp": [
+            "mcp>=2.4,<3; python_version >= '3.11'",
+            "psutil>=5.9; python_version >= '3.11'",
+        ],
         "post-quantum": [
             "liboqs-python @ git+https://github.com/open-quantum-safe/liboqs-python.git",
         ],

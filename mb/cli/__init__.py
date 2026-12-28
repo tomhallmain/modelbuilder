@@ -23,6 +23,8 @@ from mb.pipeline_config import (
     resolve_fix_jpeg_raw_data_dir_cli,
     resolve_model_type_cli,
 )
+from mb.cli.parsing.mcp import MCP_COMMAND
+from mb.utils.app_paths import IS_BUILD
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils import sleep_prevention
 from mb.utils.command_output import (
@@ -1048,6 +1050,40 @@ def handle_text_compare(args) -> int:
     return 0
 
 
+def handle_mcp(args) -> int:
+    """Handle ``mb mcp``."""
+    if IS_BUILD:
+        return fail(
+            logger,
+            _("The MCP server is not included in the compiled build; run it from a pip install."),
+            code=ErrorCode.NOT_IMPLEMENTED,
+        )
+    if sys.version_info < (3, 11):
+        return fail(
+            logger,
+            _("The MCP server needs Python 3.11 or newer."),
+            code=ErrorCode.MISSING_DEPENDENCY,
+        )
+    for root in args.roots:
+        if not root.is_dir():
+            return fail(
+                logger, _("Folder not found: {path}").format(path=root), code=ErrorCode.NOT_FOUND
+            )
+    try:
+        from mb.mcp_server.server import serve
+    except ImportError as e:
+        return fail(
+            logger,
+            _(
+                'The MCP server needs the \'mcp\' extra: pip install -e ".[mcp]". '
+                "Underlying error: {err}"
+            ).format(err=e),
+            exc=e,
+        )
+    serve(args.roots, args.config)
+    return 0
+
+
 _TEXT_HANDLERS = {
     TextSubcommand.VERIFY: handle_text_verify,
     TextSubcommand.EVALUATE: handle_text_evaluate,
@@ -1140,6 +1176,9 @@ def _run_command(parsed_args) -> int:
             logger.error(_("Unknown text subcommand: {cmd}").format(cmd=raw_text))
             return 1
         return _TEXT_HANDLERS[text_sub](parsed_args)
+
+    elif parsed_args.command == MCP_COMMAND:
+        return handle_mcp(parsed_args)
 
     else:
         logger.error(_("Unknown command: {cmd}").format(cmd=parsed_args.command))

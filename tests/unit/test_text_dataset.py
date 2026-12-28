@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -56,6 +57,20 @@ def test_verify_fails_after_one_byte_changes(text_data_dir: Path) -> None:
     report = verify_text_dataset(text_data_dir)
     assert not report.ok
     assert any(c.name == "sha256 dataset.tsv" and not c.ok for c in report.checks)
+
+
+def test_verify_does_not_read_files_outside_the_dataset(text_data_dir: Path) -> None:
+    outside = text_data_dir.parent / "outside.txt"
+    outside.write_text("x", encoding="utf-8")
+    path = text_data_dir / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    names = ["../outside.txt", str(outside.resolve())]
+    manifest["files"].update({name: {} for name in names})
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    report = verify_text_dataset(text_data_dir)
+    failed = {c.name for c in report.checks if not c.ok}
+    assert failed >= {f"sha256 {name}" for name in names}
+    assert not set(names) & set(report.file_sha256)
 
 
 def test_verify_without_manifest_checks_uniqueness_and_groups(tmp_path: Path) -> None:

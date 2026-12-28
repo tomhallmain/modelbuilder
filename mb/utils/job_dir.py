@@ -41,7 +41,7 @@ _HEARTBEAT_SECONDS = 5.0
 _REPLACE_RETRY_SECONDS = 0.1
 
 
-def _write_atomic(path: Path, text: str, *, attempts: int) -> None:
+def write_atomic(path: Path, text: str, *, attempts: int) -> None:
     """Replace *path* with *text*. Windows refuses while a reader has it open, hence retries."""
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(text, encoding="utf-8")
@@ -112,7 +112,7 @@ class JobDir:
 
     def write_result(self, envelope: str) -> None:
         """Write the result envelope. Raises ``OSError`` when that is not possible."""
-        _write_atomic(self.path / RESULT_FILE, envelope + "\n", attempts=50)
+        write_atomic(self.path / RESULT_FILE, envelope + "\n", attempts=50)
 
     def _check_cancel(self) -> None:
         if (self.path / CANCEL_FILE).exists():
@@ -128,7 +128,7 @@ class JobDir:
                 "updated_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
             }
             self._changed = False
-        _write_atomic(self.path / PROGRESS_FILE, json.dumps(data), attempts=attempts)
+        write_atomic(self.path / PROGRESS_FILE, json.dumps(data), attempts=attempts)
         self._last_write = time.monotonic()
 
     def _try_write_progress(self) -> None:

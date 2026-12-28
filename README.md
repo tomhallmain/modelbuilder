@@ -17,7 +17,7 @@ CLI-first toolkit for training image-classification models with **PyTorch** or *
 
 ```bash
 pip install -e .
-# Optional extras: .[pytorch]  .[keras]  .[all]
+# Optional extras: .[pytorch]  .[keras]  .[mcp]  .[all]  (all does not include mcp)
 ```
 
 ### PyTorch with CUDA
@@ -204,6 +204,50 @@ subcommand. Another program can then follow and stop the run through that folder
   process that is killed leaves none.
 
 Use a new folder for each run; one with files from another run is refused.
+
+## MCP server
+
+`mb mcp` lets an [MCP](https://modelcontextprotocol.io) client on the same machine inspect and
+evaluate models and datasets. It speaks MCP over stdio, opens no network port, and needs
+Python 3.11 or newer:
+
+```bash
+pip install -e ".[mcp,pytorch]"
+```
+
+The client starts the server itself. Many clients take a configuration like this one; use the
+full path of `mb` if the client does not see your Python environment:
+
+```json
+{
+  "mcpServers": {
+    "modelbuilder": {
+      "command": "mb",
+      "args": ["mcp", "--root", "D:/ml/models", "--root", "D:/ml/data"]
+    }
+  }
+}
+```
+
+Paths outside the `--root` folders are refused. To use a pipeline config, put
+`"--config", "PATH"` before `"mcp"`.
+
+| Tools | |
+|---|---|
+| `info_model`, `info_dataset`, `estimate_space`, `text_verify`, `text_compare_runs` | answer directly |
+| `evaluate_metrics`, `evaluate_misclassified`, `evaluate_compare` | run as a job |
+| `job_status`, `job_list`, `job_log`, `job_cancel` | follow and stop jobs |
+
+- Jobs run one at a time and go on when the client closes; a later session finds them again.
+  They live in `jobs/` in the app data directory and are removed after 30 days. Queued jobs
+  start only while a server is running. On Windows, a client that ties child processes to its
+  own lifetime also ends the running job, which then shows as `lost`.
+- The server changes no models or datasets. It writes job folders, logs, and the cache file of
+  `estimate_space` in the raw data folder.
+- PyTorch files are loaded weights-only. The server evaluates no Keras models, because opening
+  such a file can run code.
+- The client's model sees file names, class names, logs and metadata from your folders. Only
+  give it folders whose contents it may see. Links inside a dataset are followed.
 
 ## Build
 
