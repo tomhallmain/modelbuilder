@@ -1,4 +1,4 @@
-"""PySide6 desktop UI for Model Builder (included in default install_requires)."""
+"""PySide6 desktop UI for Model Builder (needs the ``gui`` extra)."""
 
 from mb import __version__
 

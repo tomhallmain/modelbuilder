@@ -16,9 +16,13 @@ CLI-first toolkit for training image-classification models with **PyTorch** or *
 ## Install
 
 ```bash
-pip install -e .
-# Optional extras: .[pytorch]  .[keras]  .[mcp]  .[all]  (all does not include mcp)
+pip install -e .            # command line only
+pip install -e ".[gui]"     # with the desktop UI (PySide6)
+# Further extras: .[pytorch]  .[keras]  .[mcp]  .[all]  (all includes gui, but not mcp)
 ```
+
+Extras can be combined, e.g. `pip install -e ".[gui,pytorch]"`. `requirements.txt` includes the
+desktop UI and the test packages.
 
 ### PyTorch with CUDA
 
@@ -41,7 +45,7 @@ CUDA build is silently replaced by a CPU one. Check afterwards with
 needed, restore CUDA without touching other packages:
 `pip install --force-reinstall --no-deps torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130`.
 
-Launch GUI after install: `mb-gui` or `python -m ui`.
+Launch the GUI (needs the `gui` extra): `mb-gui` or `python -m ui`.
 
 ## Tests
 

@@ -34,9 +34,12 @@ setup(
         "pyyaml>=6.0",
         "cryptography>=41.0.0",
         "keyring>=24.0.0",
-        "PySide6>=6.5.0",
     ],
     extras_require={
+        # Desktop UI (mb-gui, python -m ui).
+        "gui": [
+            "PySide6>=6.5.0",
+        ],
         "pytorch": [
             "torch>=2.6.0",  # weights-only loading can be bypassed before 2.6 (CVE-2025-32434)
             "torchvision>=0.21.0",
@@ -92,6 +95,7 @@ setup(
             "dbus-python; sys_platform == 'linux'",
         ],
         "all": [
+            "PySide6>=6.5.0",
             "torch>=2.6.0",  # weights-only loading can be bypassed before 2.6 (CVE-2025-32434)
             "torchvision>=0.21.0",
             "tensorflow>=2.10.0",
