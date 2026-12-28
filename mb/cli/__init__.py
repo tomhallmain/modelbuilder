@@ -24,6 +24,7 @@ from mb.pipeline_config import (
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils import sleep_prevention
 from mb.utils.logging_setup import get_logger, setup_logging
+from mb.utils.torch_loading import unsafe_torch_loading
 from mb.utils.translations import _
 
 # Import data processing modules
@@ -873,6 +874,89 @@ _EVALUATE_HANDLERS = {
 }
 
 
+def _run_command(parsed_args) -> int:
+    """Dispatch to the handler of the parsed command and return its exit code."""
+    if parsed_args.command == ModelBuilderTaskType.DATA.value:
+        raw_cmd = parsed_args.data_command
+        if not raw_cmd:
+            logger.error(_("No data subcommand specified"))
+            return 1
+        try:
+            step = ModelBuildStepCommand(raw_cmd)
+        except ValueError:
+            logger.error(_("Unknown data subcommand: {cmd}").format(cmd=raw_cmd))
+            return 1
+        _data_handlers = {
+            ModelBuildStepCommand.GATHER: handle_data_gather,
+            ModelBuildStepCommand.CONVERT: handle_data_convert,
+            ModelBuildStepCommand.DEDUPLICATE: handle_data_deduplicate,
+            ModelBuildStepCommand.UPSCALE: handle_data_upscale,
+            ModelBuildStepCommand.CREATE_DATASET: handle_data_create_dataset,
+            ModelBuildStepCommand.ESTIMATE_SPACE: handle_data_estimate_space,
+            ModelBuildStepCommand.FIX_JPEG_EXTENSION_MISMATCH: handle_data_fix_jpeg_extension_mismatch,
+        }
+        return _data_handlers[step](parsed_args)
+    
+    elif parsed_args.command == ModelBuilderTaskType.TRAIN.value:
+        return handle_train(parsed_args)
+    
+    elif parsed_args.command == ModelBuilderTaskType.CONVERT.value:
+        return handle_convert(parsed_args)
+    
+    elif parsed_args.command == ModelBuilderTaskType.INFO.value:
+        raw_info = parsed_args.info_command
+        if not raw_info:
+            logger.error(_("No info subcommand specified"))
+            return 1
+        info_sub = InfoSubcommand.try_from(raw_info)
+        if info_sub is None:
+            logger.error(_("Unknown info subcommand: {cmd}").format(cmd=raw_info))
+            return 1
+        if info_sub == InfoSubcommand.MODEL:
+            return handle_info_model(parsed_args)
+        return handle_info_dataset(parsed_args)
+
+    elif parsed_args.command == ModelBuilderTaskType.EXPORT.value:
+        raw_export = parsed_args.export_command
+        if not raw_export:
+            logger.error(_("No export subcommand specified"))
+            return 1
+        sub = ExportSubcommand.try_from(raw_export)
+        if sub is None:
+            logger.error(_("Unknown export subcommand: {cmd}").format(cmd=raw_export))
+            return 1
+        if sub == ExportSubcommand.BUNDLE:
+            return handle_export_bundle(parsed_args)
+        logger.error(_("Unhandled export subcommand: {cmd}").format(cmd=sub.value))
+        return 1
+
+    elif parsed_args.command == ModelBuilderTaskType.EVALUATE.value:
+        raw_ev = parsed_args.evaluate_command
+        if not raw_ev:
+            logger.error(_("No evaluate subcommand specified"))
+            return 1
+        ev_sub = EvaluateSubcommand.try_from(raw_ev)
+        if ev_sub is None:
+            logger.error(_("Unknown evaluate subcommand: {cmd}").format(cmd=raw_ev))
+            return 1
+        return _EVALUATE_HANDLERS[ev_sub](parsed_args)
+
+    elif parsed_args.command == ModelBuilderTaskType.TEXT.value:
+        raw_text = parsed_args.text_command
+        if not raw_text:
+            logger.error(_("No text subcommand specified"))
+            return 1
+        text_sub = TextSubcommand.try_from(raw_text)
+        if text_sub is None:
+            logger.error(_("Unknown text subcommand: {cmd}").format(cmd=raw_text))
+            return 1
+        return _TEXT_HANDLERS[text_sub](parsed_args)
+
+    else:
+        logger.error(_("Unknown command: {cmd}").format(cmd=parsed_args.command))
+        return 1
+
+
 def main(args: Optional[list] = None) -> int:
     """
     Main entry point for the CLI.
@@ -910,86 +994,8 @@ def main(args: Optional[list] = None) -> int:
     try:
         if keep_awake:
             sleep_prevention.acquire_wake(sleep_prevention.WakeLevel.SYSTEM)
-        if parsed_args.command == ModelBuilderTaskType.DATA.value:
-            raw_cmd = parsed_args.data_command
-            if not raw_cmd:
-                logger.error(_("No data subcommand specified"))
-                return 1
-            try:
-                step = ModelBuildStepCommand(raw_cmd)
-            except ValueError:
-                logger.error(_("Unknown data subcommand: {cmd}").format(cmd=raw_cmd))
-                return 1
-            _data_handlers = {
-                ModelBuildStepCommand.GATHER: handle_data_gather,
-                ModelBuildStepCommand.CONVERT: handle_data_convert,
-                ModelBuildStepCommand.DEDUPLICATE: handle_data_deduplicate,
-                ModelBuildStepCommand.UPSCALE: handle_data_upscale,
-                ModelBuildStepCommand.CREATE_DATASET: handle_data_create_dataset,
-                ModelBuildStepCommand.ESTIMATE_SPACE: handle_data_estimate_space,
-                ModelBuildStepCommand.FIX_JPEG_EXTENSION_MISMATCH: handle_data_fix_jpeg_extension_mismatch,
-            }
-            return _data_handlers[step](parsed_args)
-        
-        elif parsed_args.command == ModelBuilderTaskType.TRAIN.value:
-            return handle_train(parsed_args)
-        
-        elif parsed_args.command == ModelBuilderTaskType.CONVERT.value:
-            return handle_convert(parsed_args)
-        
-        elif parsed_args.command == ModelBuilderTaskType.INFO.value:
-            raw_info = parsed_args.info_command
-            if not raw_info:
-                logger.error(_("No info subcommand specified"))
-                return 1
-            info_sub = InfoSubcommand.try_from(raw_info)
-            if info_sub is None:
-                logger.error(_("Unknown info subcommand: {cmd}").format(cmd=raw_info))
-                return 1
-            if info_sub == InfoSubcommand.MODEL:
-                return handle_info_model(parsed_args)
-            return handle_info_dataset(parsed_args)
-
-        elif parsed_args.command == ModelBuilderTaskType.EXPORT.value:
-            raw_export = parsed_args.export_command
-            if not raw_export:
-                logger.error(_("No export subcommand specified"))
-                return 1
-            sub = ExportSubcommand.try_from(raw_export)
-            if sub is None:
-                logger.error(_("Unknown export subcommand: {cmd}").format(cmd=raw_export))
-                return 1
-            if sub == ExportSubcommand.BUNDLE:
-                return handle_export_bundle(parsed_args)
-            logger.error(_("Unhandled export subcommand: {cmd}").format(cmd=sub.value))
-            return 1
-
-        elif parsed_args.command == ModelBuilderTaskType.EVALUATE.value:
-            raw_ev = parsed_args.evaluate_command
-            if not raw_ev:
-                logger.error(_("No evaluate subcommand specified"))
-                return 1
-            ev_sub = EvaluateSubcommand.try_from(raw_ev)
-            if ev_sub is None:
-                logger.error(_("Unknown evaluate subcommand: {cmd}").format(cmd=raw_ev))
-                return 1
-            return _EVALUATE_HANDLERS[ev_sub](parsed_args)
-
-        elif parsed_args.command == ModelBuilderTaskType.TEXT.value:
-            raw_text = parsed_args.text_command
-            if not raw_text:
-                logger.error(_("No text subcommand specified"))
-                return 1
-            text_sub = TextSubcommand.try_from(raw_text)
-            if text_sub is None:
-                logger.error(_("Unknown text subcommand: {cmd}").format(cmd=raw_text))
-                return 1
-            return _TEXT_HANDLERS[text_sub](parsed_args)
-
-        else:
-            logger.error(_("Unknown command: {cmd}").format(cmd=parsed_args.command))
-            return 1
-    
+        with unsafe_torch_loading(getattr(parsed_args, "allow_unsafe_load", False)):
+            return _run_command(parsed_args)
     except KeyboardInterrupt:
         logger.info(_("Interrupted by user"))
         return 130

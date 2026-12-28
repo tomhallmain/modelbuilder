@@ -296,6 +296,15 @@ def register(subparsers) -> None:
         help=_("Allow running on external/removable storage (not recommended)"),
     )
     dataset_parser.add_argument(
+        "--yes",
+        "-y",
+        action="store_true",
+        help=_(
+            "Continue without asking when source and target are on the same drive "
+            "(required there when no terminal is attached)"
+        ),
+    )
+    dataset_parser.add_argument(
         "--skip-space-check",
         action="store_true",
         help=_(

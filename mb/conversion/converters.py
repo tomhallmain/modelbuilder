@@ -16,6 +16,7 @@ from typing import Any, Dict, Optional
 
 from mb.cancellation import check_cancel_event
 from mb.utils.logging_setup import get_logger
+from mb.utils.torch_loading import load_torch_file
 from mb.utils.translations import _
 
 logger = get_logger(__name__)
@@ -317,7 +318,7 @@ def convert_pytorch_to_safetensors(
         True if conversion successful, False otherwise
     """
     try:
-        import torch
+        import torch  # noqa: F401
         
         try:
             from safetensors.torch import save_file
@@ -328,7 +329,7 @@ def convert_pytorch_to_safetensors(
             return False
         
         # Load PyTorch state dict
-        state_dict = torch.load(model_path, map_location='cpu')
+        state_dict = load_torch_file(model_path)
         
         # If it's a checkpoint dict, extract the model state dict
         if isinstance(state_dict, dict) and 'model_state_dict' in state_dict:
@@ -446,9 +447,9 @@ def detect_model_framework(model_path: Path) -> Optional[str]:
     
     # Try to detect by loading
     try:
-        import torch
+        import torch  # noqa: F401
         try:
-            torch.load(model_path, map_location='cpu')
+            load_torch_file(model_path)
             return 'pytorch'
         except:
             pass

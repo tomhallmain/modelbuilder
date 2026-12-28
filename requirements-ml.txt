@@ -13,8 +13,9 @@
 # (cu130 is what the compiled build uses; it needs a driver supporting CUDA 13, see the
 # README, "PyTorch with CUDA"). A later install that upgrades torch from PyPI (e.g. to
 # satisfy a newer transformers) replaces it with a CPU build.
-torch>=2.0.0
-torchvision>=0.15.0
+# Before 2.6 a crafted model file can bypass weights-only loading (CVE-2025-32434).
+torch>=2.6.0
+torchvision>=0.21.0
 
 # Export / import ONNX (mb convert --target onnx, some tests)
 onnx>=1.12.0

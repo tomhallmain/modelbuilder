@@ -39,6 +39,7 @@ from mb.data.class_layout import (
 from mb.data.file_types import configured_media_suffixes
 from mb.models.types import ModelBuildStepCommand
 from mb.utils.snapshot import find_unified_snapshot, save_unified_snapshot, set_step_errors_for_invocation
+from mb.utils.plain_pickle import load_plain_pickle
 from mb.utils.translations import _
 
 # Configure logging
@@ -280,7 +281,7 @@ class ImageDeduplicator:
         if self.cache_file.exists():
             try:
                 with open(self.cache_file, 'rb') as f:
-                    loaded_cache = pickle.load(f)
+                    loaded_cache = load_plain_pickle(f)
                 
                 # Migrate old format to new format if needed
                 if loaded_cache:

@@ -51,6 +51,7 @@ from mb.data.class_layout import (
 from mb.data.file_types import configured_gather_scan_suffixes
 from mb.models.types import ModelType
 from mb.pipeline_config import get_pipeline_config
+from mb.utils.plain_pickle import load_plain_pickle
 from mb.utils.translations import _
 
 # Configure logging
@@ -130,7 +131,7 @@ class ImageGatherer:
         if self.cache_file.exists():
             try:
                 with open(self.cache_file, 'rb') as f:
-                    loaded_cache = pickle.load(f)
+                    loaded_cache = load_plain_pickle(f)
                 
                 # Migrate old format to new format if needed
                 if loaded_cache:

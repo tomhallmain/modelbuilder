@@ -16,6 +16,7 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 from mb.models.types import ModelBuildStepCommand
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.logging_setup import get_logger
+from mb.utils.plain_pickle import load_plain_pickle
 from mb.utils.translations import _
 from mb.utils.utils import windows_long_path
 
@@ -173,7 +174,7 @@ def preload_gather_cache(raw_data_dir: Optional[Path] = None) -> bool:
         if cache_path.exists():
             try:
                 with open(cache_path, 'rb') as f:
-                    loaded_cache = pickle.load(f)
+                    loaded_cache = load_plain_pickle(f)
                 
                 # Handle both old format (nested dict) and new format (direct hash)
                 if loaded_cache:
@@ -193,6 +194,9 @@ def preload_gather_cache(raw_data_dir: Optional[Path] = None) -> bool:
                 
                 _gather_cache_path = cache_path
                 return True
+            except pickle.UnpicklingError as e:
+                logger.warning(_("Skipping hash cache {path}: {err}").format(path=cache_path, err=e))
+                continue
             except Exception:
                 # If loading fails, continue to next path
                 continue

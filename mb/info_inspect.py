@@ -139,11 +139,10 @@ def _pytorch_detail_lines(path: Path) -> List[str]:
     except ImportError:
         return [_("PyTorch details unavailable (install torch).")]
 
+    from mb.utils.torch_loading import load_torch_file
+
     try:
-        try:
-            raw = torch.load(path, map_location="cpu", weights_only=False)
-        except TypeError:
-            raw = torch.load(path, map_location="cpu")
+        raw = load_torch_file(path)
     except Exception as e:
         return [_("Failed to load PyTorch file: {err}").format(err=e)]
 
@@ -154,10 +153,12 @@ def _pytorch_detail_lines(path: Path) -> List[str]:
     except ValueError as e:
         return [str(e)]
 
-    n_tensors = len(state_dict)
+    # A state dict can carry metadata such as an epoch number next to its tensors.
+    tensors = [v for v in state_dict.values() if isinstance(v, torch.Tensor)]
+    n_tensors = len(tensors)
     n_params = 0
     weight_bytes = 0
-    for tensor in state_dict.values():
+    for tensor in tensors:
         n_params += int(tensor.numel())
         weight_bytes += int(tensor.numel() * tensor.element_size())
 

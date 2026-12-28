@@ -33,6 +33,7 @@ from mb.data.class_layout import SYNTHETIC_DEFAULT_CLASS_NAMES
 from mb.data.dataset import DatasetCreator
 from mb.models.types import ArchitectureType, FrameworkType
 from mb.utils.constants import ModelBuilderTaskType
+from mb.utils.translations import I18N
 from ui.main_window import MainWindow
 from ui.pages.convert_page import ConvertPage
 from ui.pages.info_page import InfoPage
@@ -47,6 +48,11 @@ _ONNX = "install ONNX for conversion: pip install onnx (see requirements-ml.txt)
 _NAV_TRAIN = ModelBuilderTaskType.TRAIN.nav_row_index
 _NAV_CONVERT = ModelBuilderTaskType.CONVERT.nav_row_index
 _NAV_INFO = ModelBuilderTaskType.INFO.nav_row_index
+
+
+def _log_prefix(template: str) -> str:
+    """The translated log line *template* up to its first placeholder."""
+    return I18N._(template).split("{")[0]
 
 
 def _sync_nav_and_stack(main_window: MainWindow, row: int) -> None:
@@ -185,10 +191,10 @@ def test_headless_ui_train_pytorch_and_convert_onnx(
     qtbot.mouseClick(train_page.btn_start, Qt.MouseButton.LeftButton)
 
     def _train_done() -> bool:
-        text = train_page.output.toPlainText().lower()
-        if "[done] training complete" in text:
+        text = train_page.output.toPlainText()
+        if _log_prefix("[done] Training complete. Model saved: {path}") in text:
             return True
-        if "[error]" in text:
+        if _log_prefix("[error] {err}") in text:
             tail = train_page.output.toPlainText()[-3000:]
             raise AssertionError(f"Train page logged an error before success:\n{tail}")
         return False
@@ -217,10 +223,10 @@ def test_headless_ui_train_pytorch_and_convert_onnx(
     qtbot.mouseClick(convert_page.btn_convert, Qt.MouseButton.LeftButton)
 
     def _convert_done() -> bool:
-        text = convert_page.output.toPlainText().lower()
-        if "[done] conversion succeeded" in text:
+        text = convert_page.output.toPlainText()
+        if I18N._("[done] Conversion succeeded.") in text:
             return True
-        if "[error]" in text or "[failed] conversion failed" in text:
+        if _log_prefix("[error] {err}") in text or I18N._("[failed] Conversion failed.") in text:
             tail = convert_page.output.toPlainText()[-3000:]
             raise AssertionError(f"Convert page logged failure:\n{tail}")
         return False

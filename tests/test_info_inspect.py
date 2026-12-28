@@ -96,6 +96,17 @@ def test_model_info_text_pytorch_state_dict(tmp_path: Path) -> None:
     assert f"{20 * 4:,}" in text or str(20 * 4) in text
 
 
+def test_model_info_text_skips_state_dict_metadata(tmp_path: Path) -> None:
+    torch = pytest.importorskip("torch")
+
+    path = tmp_path / "m.pth"
+    torch.save({"layer.weight": torch.zeros(4, 4), "epoch": 3}, path)
+
+    text = model_info_text(path)
+    assert _("State-dict tensors: {n}").format(n=1) in text
+    assert _("Parameters: {n:,}").format(n=16) in text
+
+
 def test_dataset_info_text_two_class_layout(two_class_classification_data_dir: Path) -> None:
     text = dataset_info_text(two_class_classification_data_dir)
     assert "train" in text.lower()

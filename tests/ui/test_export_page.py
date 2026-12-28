@@ -8,6 +8,7 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLineEdit
 
+from mb.utils.translations import _
 from ui.pages.export_page import ExportPage
 
 
@@ -70,8 +71,8 @@ def test_export_page_run_uses_export_bundle_result(monkeypatch: pytest.MonkeyPat
     payload = page._collect_inputs()
     result = page._execute_export(type("Ctx", (), {"cancel_event": type("E", (), {"is_set": lambda self: False})()})(), payload)
     page._on_success(result)
-    text = page.output.toPlainText().lower()
-    assert "export succeeded" in text
+    text = page.output.toPlainText()
+    assert _("[done] Export succeeded.") in text
     assert "model.safetensors" in text
     assert "model_manifest.json" in text
 

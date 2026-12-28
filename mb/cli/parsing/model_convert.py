@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mb.cli.parsing.common import add_allow_unsafe_load_argument
 from mb.models.types import ConversionTargetFormat, FrameworkType, OnnxQuantizationMode
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.translations import _
@@ -76,3 +77,4 @@ def register(subparsers) -> None:
             "Smaller and faster at some cost in accuracy — score them before deploying."
         ),
     )
+    add_allow_unsafe_load_argument(convert_model_parser)

@@ -1198,6 +1198,18 @@ def confirm_user_action(logger, args):
         )
         logger.warning(_("that failed detection. Consider whether to proceed."))
     
+    if getattr(args, "yes", False):
+        logger.info(_("Proceeding with the same-drive operation (--yes)."))
+        return True
+    if sys.stdin is None or not sys.stdin.isatty():
+        logger.error(
+            _(
+                "The same-drive operation needs confirmation, but no terminal is attached. "
+                "Run again with --yes to confirm it."
+            )
+        )
+        return False
+
     response = input(_("Continue with same-drive operation? (y/N): ")).strip().lower()
     if response not in ['y', 'yes']:
         logger.info(_("Operation cancelled by user."))

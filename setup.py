@@ -38,8 +38,8 @@ setup(
     ],
     extras_require={
         "pytorch": [
-            "torch>=2.0.0",
-            "torchvision>=0.15.0",
+            "torch>=2.6.0",  # weights-only loading can be bypassed before 2.6 (CVE-2025-32434)
+            "torchvision>=0.21.0",
             # Used by ``mb convert``/``mb export bundle``/``mb info`` SafeTensors support.
             "safetensors>=0.4.0",
         ],
@@ -87,8 +87,8 @@ setup(
             "dbus-python; sys_platform == 'linux'",
         ],
         "all": [
-            "torch>=2.0.0",
-            "torchvision>=0.15.0",
+            "torch>=2.6.0",  # weights-only loading can be bypassed before 2.6 (CVE-2025-32434)
+            "torchvision>=0.21.0",
             "tensorflow>=2.10.0",
             "onnx>=1.12.0",
             "onnxscript>=0.1.0",

@@ -102,6 +102,12 @@ and the backend's libraries): `python predict.py "some string"`, or
 
 ## Commands
 
+PyTorch files (`.pth`/`.pt`) can contain code that runs when they are opened, so `mb` loads
+only weights and refuses anything else. `info model`, `convert`, `evaluate`, `export bundle`
+and `train --resume-from` accept `--allow-unsafe-load` for files whose origin you trust.
+torch 2.6 or later is required: earlier releases have a known flaw that lets a crafted file
+bypass this protection (CVE-2025-32434).
+
 ### Data
 
 ```bash
@@ -109,8 +115,11 @@ mb data gather --source-dir PATH --subdirs DIR1 DIR2 [--target-count N]
 mb data convert --raw-data-dir PATH [--format jpeg]
 mb data deduplicate --raw-data-dir PATH
 mb data upscale --raw-data-dir PATH [--review-dir PATH]
-mb data create-dataset --raw-data-dir PATH --data-dir PATH [--test-per-class N]
+mb data create-dataset --raw-data-dir PATH --data-dir PATH [--test-per-class N] [--yes]
 ```
+
+`create-dataset` asks for confirmation when source and target are on the same drive (on
+Windows not on the system drive). Without a terminal it stops there; `--yes` confirms it.
 
 ### Training
 

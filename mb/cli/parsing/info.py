@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mb.cli.parsing.common import add_allow_unsafe_load_argument
 from mb.models.types import InfoSubcommand
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.translations import _
@@ -39,6 +40,7 @@ def register(subparsers) -> None:
         required=True,
         help=_("Path to model file"),
     )
+    add_allow_unsafe_load_argument(info_model_parser)
 
     # mb info dataset
     info_dataset_parser = info_subparsers.add_parser(

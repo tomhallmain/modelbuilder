@@ -20,6 +20,7 @@ from mb.evaluate._weights import extract_pytorch_state_dict
 from mb.models.preprocessing import preprocessing_spec_for
 from mb.models.types import FrameworkType, ModelType
 from mb.utils.logging_setup import get_logger
+from mb.utils.torch_loading import load_torch_file
 from mb.utils.translations import _
 
 logger = get_logger(__name__)
@@ -99,7 +100,7 @@ def run_image_classification_metrics_pytorch(req: MetricsRequest) -> Classificat
     positive = positive_class_indices(req.positive_classes, class_names)
 
     trainer = PyTorchTrainer(device=req.device)
-    raw = torch.load(req.model_path, map_location=trainer.device)
+    raw = load_torch_file(req.model_path, map_location=trainer.device)
     state_dict = extract_pytorch_state_dict(raw)
     model = trainer.create_model(req.architecture, n_classes, pretrained=False)
     model.load_state_dict(state_dict, strict=True)

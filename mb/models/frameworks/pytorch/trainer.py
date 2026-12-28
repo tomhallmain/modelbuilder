@@ -54,6 +54,7 @@ from mb.training.class_weights import (
     resolve_log_priors,
 )
 from mb.utils.logging_setup import get_logger
+from mb.utils.torch_loading import UnsafeTorchFileError, load_torch_file
 from mb.utils.translations import _
 
 logger = get_logger(__name__)
@@ -588,7 +589,7 @@ class PyTorchTrainer(FrameworkTrainer):
                 _("No best-epoch weights at {path}; keeping the final epoch's weights").format(
                     path=path))
             return
-        saved = torch.load(path, map_location=self.device)
+        saved = load_torch_file(path, map_location=self.device)
         stored = float(saved.get("best_val_acc", float("nan")))
         if not math.isclose(stored, float(best_val_acc), rel_tol=0.0, abs_tol=1e-9):
             logger.warning(
@@ -725,7 +726,7 @@ class PyTorchTrainer(FrameworkTrainer):
             Loaded model instance
         """
         model = self.create_model(architecture, num_classes, pretrained=False)
-        model.load_state_dict(torch.load(path, map_location=self.device))
+        model.load_state_dict(load_torch_file(path, map_location=self.device))
         model = model.to(self.device)
         logger.info(_("Loaded model from {path}").format(path=path))
         return model
@@ -1049,12 +1050,20 @@ class PyTorchTrainer(FrameworkTrainer):
         checkpoint_path: Path,
         model: nn.Module
     ) -> Optional[Dict]:
-        """Load a training checkpoint."""
+        """
+        Load a training checkpoint; ``None`` if that fails, and the run starts from scratch.
+
+        Raises:
+            UnsafeTorchFileError: The file was refused. The user has to decide whether to
+                trust it, so the run stops here.
+        """
         try:
-            checkpoint = torch.load(checkpoint_path, map_location=self.device)
+            checkpoint = load_torch_file(checkpoint_path, map_location=self.device)
             model.load_state_dict(checkpoint['model_state_dict'])
             logger.info(f"Loaded checkpoint from {checkpoint_path}")
             return checkpoint
+        except UnsafeTorchFileError:
+            raise
         except Exception as e:
             logger.error(_("Failed to load checkpoint: {e}").format(e=e))
             return None

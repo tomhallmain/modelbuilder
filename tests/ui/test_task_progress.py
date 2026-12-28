@@ -16,6 +16,7 @@ import pytest
 from PySide6.QtWidgets import QWidget
 
 from mb.cancellation import OperationCancelled
+from mb.utils.translations import I18N
 from ui.lib.task_progress import attach_progress_dialog
 from ui.lib.training_progress_dialog import TrainingProgressDialog
 from ui.task_context import LongTaskContext
@@ -153,12 +154,14 @@ def test_progress_dialog_reset_once_on_cancelled(qtbot) -> None:
 def test_training_progress_dialog_shows_global_and_epoch_eta(qtbot) -> None:
     dlg = TrainingProgressDialog(parent=None, title="Training", cancellable=False)
     qtbot.addWidget(dlg)
+    epoch_label = I18N._("Current epoch ETA: {eta}").split("{eta}")[0]
+    total_label = I18N._("Estimated time remaining: {eta}").split("{eta}")[0]
 
     # First determinate sample initializes ETA baselines.
     dlg.on_progress("Frozen phase: epoch 5/5 — batch 1/1000", 30, indeterminate=False)
-    assert "Current epoch ETA:" in dlg._eta_epoch.text()
+    assert epoch_label in dlg._eta_epoch.text()
 
     # A later batch should keep both ETA rows populated.
     dlg.on_progress("Frozen phase: epoch 5/5 — batch 10/1000", 31, indeterminate=False)
-    assert "Estimated time remaining:" in dlg._eta.text()
-    assert "Current epoch ETA:" in dlg._eta_epoch.text()
+    assert total_label in dlg._eta.text()
+    assert epoch_label in dlg._eta_epoch.text()

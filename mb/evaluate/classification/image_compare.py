@@ -21,6 +21,7 @@ from mb.evaluate._weights import extract_pytorch_state_dict
 from mb.evaluate.classification.image_metrics import _build_imagefolder_torch, _resolve_framework
 from mb.models.preprocessing import preprocessing_spec_for
 from mb.models.types import FrameworkType, ModelType
+from mb.utils.torch_loading import load_torch_file
 from mb.utils.translations import _
 
 
@@ -77,13 +78,13 @@ def run_image_classification_compare_pytorch(req: CompareRequest) -> Classificat
     trainer = PyTorchTrainer(device=req.device)
     device = trainer.device
 
-    raw_a = torch.load(req.model_path_a, map_location=device)
+    raw_a = load_torch_file(req.model_path_a, map_location=device)
     state_a = extract_pytorch_state_dict(raw_a)
     model_a = trainer.create_model(arch_a, n_classes, pretrained=False)
     model_a.load_state_dict(state_a, strict=True)
     model_a.eval()
 
-    raw_b = torch.load(req.model_path_b, map_location=device)
+    raw_b = load_torch_file(req.model_path_b, map_location=device)
     state_b = extract_pytorch_state_dict(raw_b)
     model_b = trainer.create_model(arch_b, n_classes, pretrained=False)
     model_b.load_state_dict(state_b, strict=True)
