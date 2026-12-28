@@ -11,18 +11,27 @@ from typing import Optional
 
 import numpy as np
 
-from mb.evaluate._contracts import MisclassifiedListing, MisclassifiedSample, MetricsRequest
+from mb.evaluate._contracts import (
+    ExplainOptions,
+    MetricsRequest,
+    MisclassifiedListing,
+    MisclassifiedSample,
+)
 from mb.evaluate._positive_group import binary_group_metrics, positive_class_indices
 from mb.evaluate._progress import keras_predict_callbacks, report_images
 from mb.evaluate._weights import extract_pytorch_state_dict
 from mb.evaluate.classification.image_metrics import _build_imagefolder_torch, _resolve_framework
+from mb.models.preprocessing import preprocessing_spec_for
 from mb.models.types import FrameworkType, ModelType
 from mb.utils.torch_loading import load_torch_file
 from mb.utils.translations import _
 
 
 def run_image_classification_misclassified_pytorch(
-    req: MetricsRequest, *, max_report: Optional[int] = None
+    req: MetricsRequest,
+    *,
+    max_report: Optional[int] = None,
+    explain: Optional[ExplainOptions] = None,
 ) -> MisclassifiedListing:
     import torch
     import torch.nn.functional as F
@@ -93,6 +102,21 @@ def run_image_classification_misclassified_pytorch(
                         )
                     )
         report_images(req, end, n_scanned)
+
+    if explain is not None:
+        from mb.evaluate.classification.image_explain import write_explanations
+
+        spec = preprocessing_spec_for(req.architecture, req.image_size)
+        write_explanations(
+            model,
+            rows,
+            class_names,
+            explain,
+            transform=ds.transform,
+            normalize_mean=spec.normalize_mean,
+            normalize_std=spec.normalize_std,
+            device=trainer.device,
+        )
 
     return MisclassifiedListing(
         model_type=ModelType.IMAGE_CLASSIFICATION,
@@ -177,12 +201,26 @@ def run_image_classification_misclassified_keras(
 
 
 def run_image_classification_misclassified(
-    req: MetricsRequest, *, max_report: Optional[int] = None
+    req: MetricsRequest,
+    *,
+    max_report: Optional[int] = None,
+    explain: Optional[ExplainOptions] = None,
 ) -> MisclassifiedListing:
-    """Dispatch image-classification misclassified listing for the resolved framework."""
+    """
+    Dispatch image-classification misclassified listing for the resolved framework.
+
+    With *explain*, heatmaps are written for a selection of the listed images; options that
+    cannot be honored raise ``ValueError`` before any inference.
+    """
     fw = _resolve_framework(req.model_path, req.framework)
+    if explain is not None:
+        from mb.evaluate.classification.image_explain import check_explain_options
+
+        check_explain_options(explain, req.data_dir, fw, req.architecture)
     if fw == FrameworkType.PYTORCH:
-        return run_image_classification_misclassified_pytorch(req, max_report=max_report)
+        return run_image_classification_misclassified_pytorch(
+            req, max_report=max_report, explain=explain
+        )
     if fw == FrameworkType.KERAS:
         return run_image_classification_misclassified_keras(req, max_report=max_report)
     raise ValueError(_("Unsupported framework for misclassified: {fw}").format(fw=fw.value))

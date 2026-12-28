@@ -4,13 +4,19 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from mb.cli import create_parser, main
 from mb.evaluate._contracts import CompareRequest, MetricsRequest
-from mb.evaluate._positive_group import binary_group_metrics, positive_class_indices
+from mb.evaluate._positive_group import (
+    NEGATIVE_BONUS_STEPS,
+    binary_group_metrics,
+    negative_bonus_sweep,
+    positive_class_indices,
+)
 from mb.evaluate.compare import run_compare
-from mb.evaluate.metrics import run_metrics
+from mb.evaluate.metrics import format_metrics_report, run_metrics
 from mb.evaluate.misclassified import format_misclassified_listing, run_misclassified
 from mb.models.types import FrameworkType, LabelMode, ModelType
 from mb.utils.constants import ModelBuilderTaskType
@@ -89,6 +95,24 @@ def test_option_parses_and_dry_run_checks_names(
     assert main([*argv, "typo"]) == 1
 
 
+def test_negative_bonus_trades_false_alarms_for_misses() -> None:
+    # b is positive. The false alarm's margin is 0.7, the correct positive's 1.7.
+    logits = np.array([[1.0, 1.7, 0.0], [0.0, 1.7, 0.0], [2.0, 0.0, 0.0]])
+    y_true = np.array([0, 1, 0])
+    sweep = negative_bonus_sweep(logits, y_true, ["a", "b", "c"], frozenset({1}))
+    by_bonus = {r.bonus: (r.binary.false_positives, r.binary.false_negatives) for r in sweep}
+    assert tuple(by_bonus) == NEGATIVE_BONUS_STEPS
+    assert by_bonus[0.0] == by_bonus[0.5] == (1, 0)
+    assert by_bonus[1.0] == by_bonus[1.5] == (0, 0)
+    assert by_bonus[2.0] == (0, 1)
+    accuracy = {r.bonus: r.accuracy_percent for r in sweep}
+    assert accuracy[0.0] == pytest.approx(200 / 3) and accuracy[1.0] == pytest.approx(100)
+
+    shifted = logits - np.array([[3.0], [-2.0], [5.0]])
+    assert negative_bonus_sweep(shifted, y_true, ["a", "b", "c"], frozenset({1})) == sweep
+    assert negative_bonus_sweep(logits, y_true, ["a", "b", "c"], frozenset()) == []
+
+
 def test_multi_label_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         run_metrics(
@@ -154,7 +178,16 @@ def test_misclassified_lists_only_cross_group_errors(constant_models) -> None:
     assert listing.binary is not None
     assert (listing.binary.false_positives, listing.binary.false_negatives) == (4, 0)
     assert listing.binary.within_group_errors == 2
-    assert run_metrics(req).binary == listing.binary
+    report = run_metrics(req)
+    assert report.binary == listing.binary
+    unchanged = next(r for r in report.negative_bonus if r.bonus == 0.0)
+    assert unchanged.binary == report.binary
+    assert unchanged.accuracy_percent == pytest.approx(report.accuracy_percent)
+    title = _("If a bonus were added to the logits of the negative classes (0 = model as it is):")
+    assert title in format_metrics_report(report)
+    ungrouped = run_metrics(MetricsRequest(**common))
+    assert ungrouped.negative_bonus == []
+    assert title not in format_metrics_report(ungrouped)
 
     cap_hint = _(
         "(Increase --max-report to print more rows; totals above are for the full split.)"

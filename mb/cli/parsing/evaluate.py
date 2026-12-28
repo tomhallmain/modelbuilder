@@ -127,7 +127,8 @@ def register(subparsers) -> None:
         metavar="CLASS",
         help=_(
             "Also report how often these classes (positive) and all others (negative) are "
-            "confused with each other. Single-label only."
+            "confused with each other, and how favoring the negative classes would shift that. "
+            "Single-label only."
         ),
     )
     evaluate_metrics_parser.add_argument(
@@ -227,6 +228,27 @@ def register(subparsers) -> None:
         help=_(
             "Snapshot JSON that supplies the CSV's original_path and converted_path columns "
             "(default: the latest snapshot_*.json in the --data-dir folder's parent)"
+        ),
+    )
+    evaluate_misclassified_parser.add_argument(
+        "--explain-dir",
+        type=Path,
+        default=None,
+        metavar="DIR",
+        help=_(
+            "Write heatmaps (Grad-CAM) to this new or empty folder, showing which image areas "
+            "spoke for the predicted class and for the folder's class; --output then also gets "
+            "an explanation_path column. PyTorch ResNets only"
+        ),
+    )
+    evaluate_misclassified_parser.add_argument(
+        "--explain-max",
+        type=int,
+        default=None,
+        metavar="N",
+        help=_(
+            "Most images to write heatmaps for, spread over the classes with the most confident "
+            "errors first (default: 200)"
         ),
     )
     evaluate_misclassified_parser.add_argument(

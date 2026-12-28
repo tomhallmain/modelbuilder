@@ -14,10 +14,10 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from mb.cancellation import OperationCancelled
-from mb.evaluate._contracts import MisclassifiedListing, MetricsRequest
+from mb.evaluate._contracts import ExplainOptions, MisclassifiedListing, MetricsRequest
 from mb.evaluate._positive_group import dry_run_positive_classes_ok, format_binary_group
 from mb.evaluate.metrics import build_metrics_request
-from mb.models.types import EvaluateSubcommand, ModelType
+from mb.models.types import EvaluateSubcommand, FrameworkType, ModelType
 from mb.utils.command_output import ErrorCode, fail, show_result
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
@@ -26,7 +26,10 @@ logger = get_logger(__name__)
 
 
 def run_misclassified(
-    request: MetricsRequest, *, max_report: Optional[int] = None
+    request: MetricsRequest,
+    *,
+    max_report: Optional[int] = None,
+    explain: Optional[ExplainOptions] = None,
 ) -> MisclassifiedListing:
     """
     Run misclassified listing for the given :attr:`MetricsRequest.model_type`.
@@ -39,7 +42,9 @@ def run_misclassified(
             run_image_classification_misclassified,
         )
 
-        return run_image_classification_misclassified(request, max_report=max_report)
+        return run_image_classification_misclassified(
+            request, max_report=max_report, explain=explain
+        )
     if mt == ModelType.OBJECT_DETECTION:
         raise NotImplementedError(_("Object detection misclassified listing is not implemented yet."))
     raise ValueError(_("Unsupported model type for misclassified: {t}").format(t=mt.value))
@@ -135,27 +140,58 @@ def load_origin_lookup(data_dir: Path, snapshot_path: Optional[Path]) -> Optiona
     return snapshot_origin_lookup(snapshot, data_dir)
 
 
+def explain_options_from_args(args: Namespace) -> Optional[ExplainOptions]:
+    """
+    Heatmap options from the CLI namespace; ``None`` without ``--explain-dir``.
+
+    Raises ``ValueError`` when ``--explain-max`` is given on its own.
+    """
+    out_dir = getattr(args, "explain_dir", None)
+    limit = getattr(args, "explain_max", None)
+    if out_dir is None:
+        if limit is not None:
+            raise ValueError(_("--explain-max requires --explain-dir."))
+        return None
+    path = Path(out_dir).expanduser().resolve()
+    return ExplainOptions(path) if limit is None else ExplainOptions(path, max_images=int(limit))
+
+
 def _write_misclassified_csv(
-    path: Path, listing: MisclassifiedListing, origins: Optional[OriginLookup] = None
+    path: Path,
+    listing: MisclassifiedListing,
+    origins: Optional[OriginLookup] = None,
+    *,
+    with_explanations: bool = False,
 ) -> None:
-    """Write the listing; *origins* adds ``original_path`` and ``converted_path`` columns."""
+    """
+    Write the listing. *origins* adds ``original_path`` and ``converted_path`` columns,
+    *with_explanations* an ``explanation_path`` column (empty for images without a heatmap).
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         header = ["path", "true_label", "predicted_label", "confidence"]
         if origins is not None:
             header += ["original_path", "converted_path"]
+        if with_explanations:
+            header.append("explanation_path")
         w.writerow(header)
         for s in listing.samples:
             row = [s.path, s.true_label, s.predicted_label, f"{s.confidence:.6f}"]
             if origins is not None:
                 row += list(origins(s.path))
+            if with_explanations:
+                row.append(s.explanation_path or "")
             w.writerow(row)
 
 
 def run_evaluate_misclassified_cli(args: Namespace) -> int:
     """CLI implementation for ``mb evaluate misclassified`` (returns process exit code)."""
     sub = EvaluateSubcommand.MISCLASSIFIED.value
+    try:
+        explain = explain_options_from_args(args)
+    except ValueError as e:
+        return fail(logger, str(e), exc=e)
     if getattr(args, "dry_run", False):
         if not Path(args.model).expanduser().resolve().is_file():
             return fail(
@@ -181,6 +217,16 @@ def run_evaluate_misclassified_cli(args: Namespace) -> int:
                 _("--architecture is required for PyTorch models in dry-run validation."),
                 code=ErrorCode.INVALID_INPUT,
             )
+        if explain is not None:
+            from mb.evaluate.classification.image_explain import check_explain_options
+
+            hinted = FrameworkType.try_from(getattr(args, "framework", None))
+            try:
+                check_explain_options(
+                    explain, data_dir, hinted or FrameworkType.try_from(fw), args.architecture
+                )
+            except ValueError as e:
+                return fail(logger, str(e), exc=e)
         logger.info(
             _("Dry-run OK: would list misclassified for model {model} on {data} (framework={fw})").format(
                 model=args.model, data=args.data_dir, fw=fw or "?"
@@ -219,7 +265,7 @@ def run_evaluate_misclassified_cli(args: Namespace) -> int:
     )
 
     try:
-        listing = run_misclassified(req, max_report=max_report)
+        listing = run_misclassified(req, max_report=max_report, explain=explain)
     except OperationCancelled:
         raise
     except NotImplementedError as e:
@@ -247,7 +293,12 @@ def run_evaluate_misclassified_cli(args: Namespace) -> int:
 
     if out_path:
         origins = load_origin_lookup(req.data_dir, getattr(args, "snapshot", None))
-        _write_misclassified_csv(Path(out_path).expanduser().resolve(), listing, origins)
+        _write_misclassified_csv(
+            Path(out_path).expanduser().resolve(),
+            listing,
+            origins,
+            with_explanations=explain is not None,
+        )
         logger.info(_("Wrote {n} rows to {path}").format(n=len(listing.samples), path=out_path))
     show_result(
         {**listing.to_jsonable(), "output": Path(out_path).expanduser().resolve() if out_path else None},
