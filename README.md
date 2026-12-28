@@ -208,8 +208,8 @@ Use a new folder for each run; one with files from another run is refused.
 ## MCP server
 
 `mb mcp` lets an [MCP](https://modelcontextprotocol.io) client on the same machine inspect and
-evaluate models and datasets and, with `--allow-write`, prepare datasets and convert models. It
-speaks MCP over stdio, opens no network port, and needs
+evaluate models and datasets, with `--allow-write` also prepare datasets and convert models, and
+with `--allow-train` train models. It speaks MCP over stdio, opens no network port, and needs
 Python 3.11 or newer:
 
 ```bash
@@ -240,20 +240,24 @@ Paths outside the `--root` folders are refused. To use a pipeline config, put
 | `job_status`, `job_list`, `job_log`, `job_cancel` | follow and stop jobs |
 | `data_gather`, `data_convert`, `data_deduplicate`, `data_upscale`, `data_create_dataset` | run as a job; only with `--allow-write` |
 | `convert_model`, `export_bundle`, `text_evaluate`, `text_score` | run as a job; only with `--allow-write` |
+| `train` (image classifier, text classifier or image LoRA) | runs as a job; only with `--allow-train` |
 
-`--allow-write` goes after `"mcp"`, like `--root`. Without it these tools are not offered.
+Both options go after `"mcp"`, like `--root`, and neither includes the other. Without them these
+tools are not offered.
 
 - Jobs run one at a time and go on when the client closes; a later session finds them again.
   They live in `jobs/` in the app data directory and are removed after 30 days. Queued jobs
   start only while a server is running. On Windows, a client that ties child processes to its
   own lifetime also ends the running job, which then shows as `lost`.
-- Without `--allow-write` the server changes no models or datasets. It writes job folders, logs,
+- Without these options the server changes no models or datasets. It writes job folders, logs,
   and the cache file of `estimate_space` in the raw data folder.
-- With it, existing output files and non-empty dataset folders are only touched when a call sets
+- With them, existing output files and non-empty output folders are only touched when a call sets
   `overwrite`. `data_deduplicate` deletes duplicates and images under 80 px for good,
   unless `list_only` is set.
 - `text_evaluate` and `text_score` may download the embedding model of an `embedding_probe` run
-  from the Hugging Face hub.
+  from the Hugging Face hub. `train` downloads pretrained weights that are missing.
+- `train` uses PyTorch and leaves the dataset and its snapshot unchanged. After a failed or
+  cancelled training, `job_status` names a finished model or the last checkpoint.
 - PyTorch files are loaded weights-only. The server evaluates no Keras models, because opening
   such a file can run code.
 - The client's model sees file names, class names, logs and metadata from your folders. Only

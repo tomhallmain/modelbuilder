@@ -53,6 +53,7 @@ from mb.training.class_weights import (
     resolve_class_weights,
     resolve_log_priors,
 )
+from mb.utils.command_output import note_partial_result
 from mb.utils.logging_setup import get_logger
 from mb.utils.torch_loading import UnsafeTorchFileError, load_torch_file
 from mb.utils.translations import _
@@ -1044,6 +1045,7 @@ class PyTorchTrainer(FrameworkTrainer):
                         _("Could not remove previous checkpoint {path}: {err}").format(
                             path=stale, err=e))
         self._last_checkpoint_path = checkpoint_path
+        note_partial_result(last_checkpoint=checkpoint_path)
     
     def _load_checkpoint(
         self,

@@ -6,6 +6,7 @@ is one way for the evaluation to fail.
 
 from __future__ import annotations
 
+import json
 import weakref
 from pathlib import Path
 from typing import Any, Callable, Dict
@@ -21,6 +22,7 @@ from mb.models.frameworks.pytorch.data_loader import create_data_loaders
 from mb.models.types import ArchitectureType, FrameworkType
 from mb.training.run_args import TrainingRunArgs
 from mb.training.trainer import ModelTrainer
+from mb.utils.command_output import ErrorCode, capture_command_output, record_error
 from mb.utils.translations import _
 
 
@@ -120,10 +122,15 @@ def test_cancelled_evaluation_keeps_model(tmp_path: Path, monkeypatch: pytest.Mo
     def _cancel() -> Dict[str, float]:
         raise OperationCancelled()
 
-    with pytest.raises(OperationCancelled):
-        _trainer(monkeypatch, _cancel).train(_run_args(tmp_path))
+    with capture_command_output(json_stdout=False) as output:
+        with pytest.raises(OperationCancelled):
+            _trainer(monkeypatch, _cancel).train(_run_args(tmp_path))
+        record_error("cancelled", ErrorCode.CANCELLED)
 
     assert _model_path(tmp_path).is_file()
+    envelope = json.loads(output.to_json("train", 130))
+    assert envelope["partial_result"] == {"model_path": str(_model_path(tmp_path))}
+    assert "result" not in envelope
 
 
 def test_train_loader_is_released_before_evaluation(

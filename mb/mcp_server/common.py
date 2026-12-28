@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from contextlib import contextmanager
 from enum import Enum
-from typing import Annotated, Any, Dict, Iterator, List, Optional, Sequence
+from pathlib import Path
+from typing import Annotated, Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import ToolAnnotations
@@ -12,7 +14,7 @@ from pydantic import Field
 
 from mb.mcp_server.commands import CommandFailed
 from mb.mcp_server.jobs import RETENTION_DAYS, Job, UnknownJob
-from mb.mcp_server.paths import PathNotAllowed
+from mb.mcp_server.paths import PathNotAllowed, PathPolicy
 from mb.mcp_server.results import JobSummary
 from mb.models.types import ArchitectureType
 from mb.utils.logging_setup import get_logger
@@ -23,6 +25,7 @@ LIST_LIMIT = 100
 MAX_LIST_LIMIT = 1000
 
 PYTORCH_SUFFIXES = (".pth", ".pt")
+_HUB_MODEL_NAME = re.compile(r"[A-Za-z0-9][\w.-]*(/[A-Za-z0-9][\w.-]*)?")
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 START_JOB = ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=False)
@@ -105,6 +108,19 @@ def options(**values: Any) -> List[str]:
             text = value.value if isinstance(value, Enum) else value
             out.append(f"--{name.replace('_', '-')}={text}")
     return out
+
+
+def model_source(policy: PathPolicy, raw: str) -> Tuple[str, List[Path]]:
+    """
+    A pretrained model as passed to a command, and the paths this uses. The libraries open
+    anything but a Hugging Face name as a path, hence only absolute paths in a root pass.
+    """
+    if Path(raw).is_absolute():
+        folder = policy.directory(raw)
+        return str(folder), [folder]
+    if not _HUB_MODEL_NAME.fullmatch(raw):
+        raise PathNotAllowed(f"Neither a Hugging Face model name nor an absolute path: {raw!r}")
+    return raw, []
 
 
 def name_list(option: str, names: Optional[Sequence[str]]) -> List[str]:

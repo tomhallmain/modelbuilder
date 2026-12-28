@@ -118,6 +118,9 @@ class JobStatus(JobSummary, Limited):
     fraction: Optional[float] = Field(description="Progress from 0 to 1; null if unknown.")
     updated_at: Optional[str] = Field(description="Last sign of life of the process.")
     result: Optional[Dict[str, Any]] = Field(description="Set once the job has succeeded.")
+    partial_result: Optional[Dict[str, Any]] = Field(
+        description="What a failed or cancelled job left that can be used, such as a model."
+    )
     error: Optional[ErrorInfo]
 
 

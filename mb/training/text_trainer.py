@@ -61,7 +61,7 @@ from mb.evaluate.classification.text_metrics import average_precision
 from mb.models.text_backends import TextFitContext, TextFitData, get_backend_class
 from mb.models.types import TextCalibrationMethod
 from mb.training.text_config import TextConfigError, TextRunConfig, resolve_text_run_config
-from mb.utils.command_output import ErrorCode, fail, show_result
+from mb.utils.command_output import ErrorCode, fail, note_partial_result, show_result
 from mb.utils.job_dir import job_cancel_event, job_progress
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
@@ -268,6 +268,8 @@ def train_text_classifier(
     calibrator = fit_calibrator(config.calibration, val_raw, val_labels)
     save_calibrator(calibrator, run_dir / CALIBRATOR_FILE)
     write_json(run_dir / ENVIRONMENT_FILE, env)
+    # From here on `mb text evaluate` can finish the run.
+    note_partial_result(run_dir=run_dir)
 
     evaluate_text_run(
         run_dir,

@@ -17,7 +17,11 @@ def test_root_is_required_and_repeatable() -> None:
     args = create_parser().parse_args(["mcp", "--root", "a", "--root", "b"])
     assert args.roots == [Path("a"), Path("b")]
     assert not args.allow_write
-    assert create_parser().parse_args(["mcp", "--root", "a", "--allow-write"]).allow_write
+    assert not args.allow_train
+    args = create_parser().parse_args(["mcp", "--root", "a", "--allow-write"])
+    assert args.allow_write and not args.allow_train
+    args = create_parser().parse_args(["mcp", "--root", "a", "--allow-train"])
+    assert args.allow_train and not args.allow_write
 
 
 def test_missing_root_is_refused(tmp_path: Path) -> None:

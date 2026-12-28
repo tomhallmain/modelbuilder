@@ -86,13 +86,15 @@ class CommandOutput:
         self.json_stdout = json_stdout
         self.result: Optional[Dict[str, Any]] = None
         self.error: Optional[Dict[str, str]] = None
+        self.partial_result: Dict[str, Any] = {}
 
     def to_json(self, command: str, exit_code: int) -> str:
         """
         The envelope as one line of ASCII JSON, readable whatever encoding stdout uses.
 
         ``ok`` says whether the command delivered a result. A result can still be negative
-        (a failed check, too little space); the exit code is non-zero then.
+        (a failed check, too little space); the exit code is non-zero then. ``partial_result``
+        accompanies an error if the command produced something usable before it.
         """
         error = self.error
         if error is None and self.result is None and exit_code != 0:
@@ -111,6 +113,8 @@ class CommandOutput:
             envelope["result"] = self.result
         else:
             envelope["error"] = error
+            if self.partial_result:
+                envelope["partial_result"] = self.partial_result
         return json.dumps(envelope, ensure_ascii=True, allow_nan=False)
 
 
@@ -139,6 +143,13 @@ def show_result(data: Mapping[str, Any], text: Optional[str] = None) -> None:
         output.result = to_json_value(data)
     if text is not None and not (output is not None and output.json_stdout):
         print(text)
+
+
+def note_partial_result(**data: Any) -> None:
+    """Note something usable the command has produced, reported if it does not succeed."""
+    output = _current.get()
+    if output is not None:
+        output.partial_result.update(to_json_value(data))
 
 
 def record_error(message: str, code: ErrorCode) -> None:

@@ -1082,7 +1082,9 @@ def handle_mcp(args) -> int:
             ).format(err=e),
             exc=e,
         )
-    serve(args.roots, args.config, allow_write=args.allow_write)
+    serve(
+        args.roots, args.config, allow_write=args.allow_write, allow_train=args.allow_train
+    )
     return 0
 
 

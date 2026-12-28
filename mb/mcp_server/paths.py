@@ -76,6 +76,17 @@ class PathPolicy:
                 raise PathNotAllowed(f"Already exists: {path}. Set overwrite to replace it.")
         return resolved
 
+    def output_directory(self, raw: str, *, overwrite: bool) -> Path:
+        """
+        A folder a command fills with files of its own naming. It need not exist. With
+        *overwrite* it may hold data, but no links that lead outside.
+        """
+        [folder] = self.outputs([self.resolve(raw)], overwrite=overwrite)
+        if folder.is_dir():
+            for entry in folder.iterdir():
+                self.resolve(str(entry))
+        return folder
+
     def output_file(self, raw: str, suffix: str) -> Path:
         """A file to be written, whose name ends in *suffix*. It need not exist."""
         path = self.resolve(raw)

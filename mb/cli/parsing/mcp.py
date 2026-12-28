@@ -16,8 +16,8 @@ def register(subparsers) -> None:
         description=_(
             "Runs an MCP server on stdin/stdout, meant to be started by an MCP client. It can "
             "inspect and evaluate models and datasets inside the --root folders, and with "
-            "--allow-write also change datasets and write model files there. Needs the 'mcp' "
-            "extra."
+            "--allow-write also change datasets and write model files there. --allow-train adds "
+            "training. Needs the 'mcp' extra."
         ),
     )
     parser.add_argument(
@@ -35,5 +35,13 @@ def register(subparsers) -> None:
         help=_(
             "Also offer the tools that prepare datasets (including deleting duplicate and very "
             "small images), convert and export models, and score texts"
+        ),
+    )
+    parser.add_argument(
+        "--allow-train",
+        action="store_true",
+        help=_(
+            "Also offer the training tool, which can occupy the GPU for hours and download "
+            "pretrained models"
         ),
     )

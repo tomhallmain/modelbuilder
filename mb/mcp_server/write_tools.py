@@ -8,7 +8,6 @@ that it has been checked against the server's folders.
 from __future__ import annotations
 
 import json
-import re
 from enum import Enum
 from pathlib import Path
 from typing import Annotated, Dict, List, Literal, Optional
@@ -39,6 +38,7 @@ from mb.mcp_server.common import (
     Device,
     ImageSize,
     ModelPath,
+    model_source,
     name_list,
     options,
     summary,
@@ -78,7 +78,6 @@ _TEXT_REPORT_FILES = (
     PREDICT_SCRIPT_FILE,
     MODEL_CARD_FILE,
 )
-_HUB_MODEL_ID = re.compile(r"[A-Za-z0-9][\w.-]*(/[A-Za-z0-9][\w.-]*)?")
 
 
 class ImageDataType(str, Enum):
@@ -141,7 +140,7 @@ def _check_class_names(names: Optional[List[str]], num_classes: Optional[int]) -
 
 
 def _text_run(policy: PathPolicy, raw: str) -> Path:
-    """A run folder whose model loads from that folder or, by its name, from the hub."""
+    """A run folder whose model loads from a root or, by its name, from the hub."""
     run = policy.directory(raw)
     model = policy.directory(str(run / MODEL_DIR))
     meta_file = policy.file(str(model / BACKEND_META_FILE))
@@ -151,9 +150,9 @@ def _text_run(policy: PathPolicy, raw: str) -> Path:
         model_id = str(meta.get("model_id"))
     except (OSError, ValueError, AttributeError) as e:
         raise PathNotAllowed(f"Cannot read {meta_file}: {e}") from e
-    # Anything but a hub name would be opened as a path, which this file could point anywhere.
-    if backend == TextBackendType.EMBEDDING_PROBE and not _HUB_MODEL_ID.fullmatch(model_id):
-        raise PathNotAllowed(f"The run's embedding model is not a hub model name: {model_id}")
+    if backend == TextBackendType.EMBEDDING_PROBE:
+        # The file names the embedding model and could point anywhere.
+        model_source(policy, model_id)
     return run
 
 

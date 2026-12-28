@@ -1,4 +1,4 @@
-"""Tools of the MCP server that need ``--allow-write``. No job is run here."""
+"""Tools of the MCP server that need ``--allow-write`` or ``--allow-train``. No job is run here."""
 
 from __future__ import annotations
 
@@ -17,6 +17,8 @@ from mcp import Client
 
 from mb.cli import create_parser
 from mb.mcp_server.server import create_server
+from mb.models.types import ModelType
+from mb.utils.job_dir import RESULT_FILE
 
 WRITE_TOOLS = {
     "data_gather",
@@ -32,10 +34,17 @@ WRITE_TOOLS = {
 
 
 class _Served:
-    def __init__(self, root: Path, jobs_dir: Path, *more: Path, allow_write: bool = True) -> None:
+    def __init__(
+        self,
+        root: Path,
+        jobs_dir: Path,
+        *more: Path,
+        allow_write: bool = True,
+        allow_train: bool = False,
+    ) -> None:
         self.root = root
         self.server, self.jobs = create_server(
-            [root, *more], allow_write=allow_write, jobs_dir=jobs_dir
+            [root, *more], allow_write=allow_write, allow_train=allow_train, jobs_dir=jobs_dir
         )
 
     def tools(self) -> dict:
@@ -45,7 +54,7 @@ class _Served:
 
         return anyio.run(run)
 
-    def _call(self, name: str, arguments: dict):
+    def call(self, name: str, arguments: dict):
         async def run():
             async with Client(self.server) as client:
                 return await client.call_tool(name, arguments)
@@ -54,14 +63,14 @@ class _Served:
 
     def parsed(self, name: str, **arguments: Any) -> Namespace:
         """Queue a job and parse its command line the way ``mb`` will."""
-        result = self._call(name, arguments)
+        result = self.call(name, arguments)
         assert not result.is_error, result.content
         job = self.jobs.get(result.structured_content["job_id"])
         return create_parser().parse_args(job.data["argv"])
 
     def refused(self, name: str, **arguments: Any) -> str:
         before = len(self.jobs.list())
-        result = self._call(name, arguments)
+        result = self.call(name, arguments)
         assert result.is_error
         assert len(self.jobs.list()) == before
         return result.content[0].text
@@ -320,3 +329,172 @@ def test_embedding_model_must_be_a_hub_name(
         served.parsed("text_score", **call)
     else:
         served.refused("text_score", **call)
+
+
+def test_embedding_model_may_be_a_folder_in_a_root(served: _Served) -> None:
+    folder = served.root / "embedding"
+    folder.mkdir()
+    _write_run(served.root / "probe", {"backend": "embedding_probe", "model_id": str(folder)})
+    served.parsed(
+        "text_score",
+        run=str(served.root / "probe"),
+        input=str(served.root / "terms.txt"),
+        output=str(served.root / "scores.tsv"),
+    )
+
+
+# --- train
+
+IMAGE = {"model_type": "image_classification", "architecture": "resnet18"}
+TEXT = {"model_type": "text_classification"}
+LORA = {
+    "model_type": "image_generation_lora",
+    "base_model": "org/model",
+    "base_model_architecture": "flux",
+}
+
+
+@pytest.fixture
+def training(root: Path, tmp_path: Path) -> _Served:
+    return _Served(root, tmp_path / "jobs", allow_write=False, allow_train=True)
+
+
+def _train(root: Path, settings: dict, **changes: Any) -> dict:
+    call = {"data_dir": str(root / "raw"), "output_dir": str(root / "models")}
+    return {"settings": settings, **call, **changes}
+
+
+def test_train_needs_its_own_option(served: _Served, training: _Served) -> None:
+    assert "train" not in served.tools()
+    offered = training.tools()
+    assert "train" in offered and not set(offered) & WRITE_TOOLS
+    hints = offered["train"].annotations
+    assert hints.destructive_hint and hints.open_world_hint and not hints.read_only_hint
+
+
+def test_settings_name_every_model_type_and_known_options() -> None:
+    from typing import get_args
+
+    from mb.mcp_server import train_tools as tools
+
+    classes = (
+        tools.ImageClassifierSettings,
+        tools.TextClassifierSettings,
+        tools.ImageLoraSettings,
+    )
+    names = [get_args(c.model_fields["model_type"].annotation)[0] for c in classes]
+    assert names == [
+        ModelType.IMAGE_CLASSIFICATION.value,
+        ModelType.TEXT_CLASSIFICATION.value,
+        ModelType.IMAGE_GENERATION_LORA.value,
+    ]
+    options = vars(create_parser().parse_args(["train"]))
+    fields = {name for c in classes for name in c.model_fields}
+    assert fields - set(options) == {"backend", "model_id", "base_model"}
+
+
+def test_train_image_classifier(training: _Served) -> None:
+    root = training.root.resolve()
+    settings = {
+        **IMAGE,
+        "frozen_epochs": 0,
+        "unfrozen_epochs": 3,
+        "frozen_lr": 0.00001,
+        "batch_size": 8,
+        "num_workers": 0,
+        "label_mode": "multi_label",
+        "optimizer": "adamw",
+        "mixed_precision": "bf16",
+        "restore_best": True,
+        "resume_from": str(root / "m.pth"),
+    }
+    args = training.parsed("train", **_train(root, settings))
+    assert args.model_type == "image_classification" and args.framework == "pytorch"
+    assert args.data_dir == root / "raw" and args.output_dir == root / "models"
+    assert args.architecture == "resnet18" and args.resume_from == root / "m.pth"
+    assert (args.frozen_epochs, args.unfrozen_epochs, args.num_workers) == (0, 3, 0)
+    assert args.frozen_lr == 0.00001 and args.label_mode == "multi_label"
+    assert args.optimizer == "adamw" and args.mixed_precision == "bf16"
+    assert args.restore_best and not args.gradient_checkpointing
+    assert args.skip_snapshot_update and not args.allow_unsafe_load
+    assert args.class_weighting is None
+
+
+def test_train_text_classifier(training: _Served) -> None:
+    root = training.root.resolve()
+    (root / "models").mkdir()
+    (root / "models" / "earlier_run").mkdir()
+    args = training.parsed("train", **_train(root, {**TEXT, "epochs": 2, "seed": 1}))
+    assert args.model_type == "text_classification"
+    assert args.text_backend == "char_ngram_linear" and args.text_model_id is None
+    assert (args.epochs, args.seed) == (2, 1)
+    for model in ("org/model", str(root / "run")):
+        settings = {**TEXT, "backend": "encoder_finetune", "model_id": model}
+        assert training.parsed("train", **_train(root, settings)).text_model_id == model
+
+
+def test_train_lora(training: _Served) -> None:
+    root = training.root.resolve()
+    settings = {**LORA, "base_model": str(root / "run"), "lora_rank": 4, "max_train_steps": 10}
+    args = training.parsed("train", **_train(root, settings))
+    assert args.model_type == "image_generation_lora" and args.architecture == str(root / "run")
+    assert args.base_model_architecture == "flux"
+    assert (args.lora_rank, args.max_train_steps) == (4, 10)
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        {**IMAGE, "architecture": "--config"},
+        {**IMAGE, "lora_rank": 4},
+        {**IMAGE, "allow_unsafe_load": True},
+        {**IMAGE, "frozen_lr": 0},
+        {**IMAGE, "resume_from": "/etc/checkpoint.pth"},
+        {**TEXT, "model_id": "org/model"},
+        {**TEXT, "backend": "embedding_probe"},
+        {**TEXT, "backend": "encoder_finetune", "model_id": "../outside"},
+        {**TEXT, "backend": "encoder_finetune", "model_id": "/etc"},
+        {**LORA, "base_model": "--config"},
+        {**LORA, "base_model_architecture": "stable_diffusion_xl"},
+        {"model_type": "object_detection"},
+    ],
+)
+def test_train_refuses_bad_settings(training: _Served, settings: dict) -> None:
+    training.refused("train", **_train(training.root, settings))
+
+
+@pytest.mark.parametrize("settings", [IMAGE, LORA])
+def test_train_replaces_only_with_overwrite(training: _Served, settings: dict) -> None:
+    models = training.root / "models"
+    models.mkdir()
+    training.parsed("train", **_train(training.root, settings))
+    (models / "other.pth").write_bytes(b"x")
+    assert "overwrite" in training.refused("train", **_train(training.root, settings))
+    training.parsed("train", **_train(training.root, settings, overwrite=True))
+
+
+def test_train_output_stays_in_place(training: _Served, tmp_path: Path) -> None:
+    root = training.root
+    outside = str(tmp_path / "outside")
+    training.refused("train", **_train(root, IMAGE, output_dir=outside))
+    training.refused("train", **_train(root, TEXT, data_dir=outside))
+    training.refused("train", **_train(root, IMAGE, output_dir=str(root / "raw" / "train" / "m")))
+    (root / "models").mkdir()
+    victim = tmp_path / "outside" / "victim"
+    victim.write_bytes(b"x")
+    _link(root / "models" / "resnet18_model.pth", victim)
+    training.refused("train", **_train(root, IMAGE, overwrite=True))
+
+
+def test_job_status_names_what_a_failed_training_left(training: _Served) -> None:
+    job_id = training.call("train", _train(training.root, IMAGE)).structured_content["job_id"]
+    envelope = {
+        "ok": False,
+        "error": {"code": "failed", "message": "out of memory"},
+        "partial_result": {"model_path": "m.pth"},
+    }
+    result_file = training.jobs.get(job_id).path / RESULT_FILE
+    result_file.write_text(json.dumps(envelope), encoding="utf-8")
+    status = training.call("job_status", {"job_id": job_id}).structured_content
+    assert status["state"] == "failed" and status["result"] is None
+    assert status["partial_result"] == {"model_path": "m.pth"}

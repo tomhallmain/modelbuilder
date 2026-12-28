@@ -30,6 +30,7 @@ from mb.models.frameworks.keras.trainer import KerasTrainer
 from mb.training.hyperparams import get_training_hyperparams
 from mb.training.run_args import TrainingRunArgs
 from mb.training.snapshot_integration import update_training_snapshot
+from mb.utils.command_output import note_partial_result
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
@@ -359,6 +360,7 @@ class ModelTrainer:
             raise ValueError(f"Unknown framework: {self.framework!r}")
 
         logger.info(_("Model saved to: {model_path}").format(model_path=model_path))
+        note_partial_result(model_path=model_path)
 
         # Dropping the last reference ends the train loader's persistent workers, which frees
         # their memory for evaluation.
