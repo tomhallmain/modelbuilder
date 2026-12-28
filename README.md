@@ -22,7 +22,7 @@ pip install -e ".[gui]"     # with the desktop UI (PySide6)
 ```
 
 Extras can be combined, e.g. `pip install -e ".[gui,pytorch]"`. `requirements.txt` includes the
-desktop UI and the test packages.
+desktop UI and the test packages. The `keras` and `all` extras need Python 3.11 or newer.
 
 ### PyTorch with CUDA
 

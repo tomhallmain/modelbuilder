@@ -2,11 +2,11 @@
 # Install after core:  pip install -r requirements.txt -r requirements-ml.txt
 # Or use setuptools extras (same idea):
 #   pip install -e ".[pytorch]"          # torch + torchvision only
-#   pip install -e ".[keras]"            # TensorFlow for Keras trainer
+#   pip install -e ".[keras]"            # TensorFlow and Keras 3 for the Keras trainer (Python 3.11+)
 #   pip install -e ".[transformers]"     # Hugging Face backbones (siglip2_base_patch16_*)
 #   pip install -e ".[lora]"             # image-generation LoRA training (mb train --model-type image_generation_lora)
 #   pip install -e ".[text]"             # text classification (mb train --model-type text_classification)
-#   pip install -e ".[all]"              # everything above
+#   pip install -e ".[all]"              # everything above (Python 3.11+, because of Keras)
 
 # On Windows, PyPI torch wheels are CPU-only; for a GPU, install a CUDA build first, e.g.
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
@@ -31,7 +31,16 @@ onnxruntime>=1.16.0
 safetensors>=0.4.0
 
 # Keras/TensorFlow — large; only if you use --framework keras
+# Before Keras 3.16 a crafted model file can run code when it is loaded, even in safe mode
+# (GHSA-h9wx-xjg7-vr2f). Keras 3.16 needs Python 3.11 or newer.
 # tensorflow>=2.10.0
+# keras>=3.16.0
+# Keras 3.16.0 cannot save models with NumPy 1.x.
+# numpy>=2.0
+# Keras to ONNX (mb convert); 1.18 is the first release that handles Keras 3 models.
+# tf2onnx>=1.18.0
+# Rotation and zoom of the training images in Keras.
+# scipy>=1.10.0
 
 # Hugging Face vision backbones for image classification (mb train --architecture
 # siglip2_base_patch16_384 and siblings). PyTorch only. 4.50.0 is the first release

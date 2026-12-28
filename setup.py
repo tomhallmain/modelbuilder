@@ -28,7 +28,7 @@ setup(
     python_requires=">=3.8",
     install_requires=[
         "Pillow>=9.0.0",
-        "numpy>=1.25.2,<2.0",
+        "numpy>=1.25.2,<3",
         "imageio>=2.31.0",
         "imageio-ffmpeg>=0.4.9",
         "pyyaml>=6.0",
@@ -48,6 +48,14 @@ setup(
         ],
         "keras": [
             "tensorflow>=2.10.0",
+            # A crafted model file can run code on load before 3.16 (GHSA-h9wx-xjg7-vr2f).
+            "keras>=3.16.0",
+            # Keras 3.16.0 cannot save models with NumPy 1.x.
+            "numpy>=2.0",
+            # Exports Keras models to ONNX; 1.18 is the first release that handles Keras 3 models.
+            "tf2onnx>=1.18.0",
+            # Keras rotates and zooms the training images with it.
+            "scipy>=1.10.0",
         ],
         "onnx": [
             "onnx>=1.12.0",
@@ -99,6 +107,12 @@ setup(
             "torch>=2.6.0",  # weights-only loading can be bypassed before 2.6 (CVE-2025-32434)
             "torchvision>=0.21.0",
             "tensorflow>=2.10.0",
+            # A crafted model file can run code on load before 3.16 (GHSA-h9wx-xjg7-vr2f).
+            "keras>=3.16.0",
+            # Keras 3.16.0 cannot save models with NumPy 1.x.
+            "numpy>=2.0",
+            # Exports Keras models to ONNX; 1.18 is the first release that handles Keras 3 models.
+            "tf2onnx>=1.18.0",
             "onnx>=1.12.0",
             "onnxscript>=0.1.0",
             "onnxruntime>=1.16.0",

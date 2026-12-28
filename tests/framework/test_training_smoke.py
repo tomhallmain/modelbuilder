@@ -104,23 +104,21 @@ def test_model_trainer_pytorch_one_epoch_cpu_smoke_high_res_image_size(
     assert model_path.suffix == ".pth"
 
 
-def _force_random_init(monkeypatch: pytest.MonkeyPatch) -> None:
+def _force_random_init(monkeypatch: pytest.MonkeyPatch, trainer_class: type) -> None:
     """
-    Make ``create_model`` ignore ``pretrained=True`` for the duration of a test.
+    Make ``trainer_class.create_model`` ignore ``pretrained=True`` for the duration of a test.
 
     ``ModelTrainer.train`` always asks for pretrained weights, which is right in production
     and wrong here: a Hugging Face backbone would download hundreds of megabytes from the
     hub, making the suite network-dependent and slow. The trained weights are irrelevant to
     a smoke test — only that the loop runs end to end.
     """
-    from mb.models.frameworks.pytorch.trainer import PyTorchTrainer
-
-    original = PyTorchTrainer.create_model
+    original = trainer_class.create_model
 
     def _random_init(self, architecture, num_classes, pretrained=True, **kwargs):
         return original(self, architecture, num_classes, pretrained=False, **kwargs)
 
-    monkeypatch.setattr(PyTorchTrainer, "create_model", _random_init)
+    monkeypatch.setattr(trainer_class, "create_model", _random_init)
 
 
 def _hf_architectures_at(image_size: int) -> list[ArchitectureType]:
@@ -169,7 +167,9 @@ def test_model_trainer_hf_backbone_one_epoch_cpu_smoke(
     from mb.models.preprocessing import preprocessing_spec_for
 
     monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
-    _force_random_init(monkeypatch)
+    from mb.models.frameworks.pytorch.trainer import PyTorchTrainer
+
+    _force_random_init(monkeypatch, PyTorchTrainer)
 
     out_dir = tmp_path / f"models_{architecture.value}"
     trainer = ModelTrainer(
@@ -457,3 +457,74 @@ def test_model_trainer_keras_one_epoch_smoke(
     assert model_path.is_file()
     assert model_path.stat().st_size > 0
     assert model_path.suffix == ".h5"
+
+
+@pytest.mark.slow
+@pytest.mark.requires_tf
+def test_keras_model_trains_reloads_and_converts_to_onnx(
+    two_class_classification_data_dir: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Both training phases, then the saved file: load, evaluate, convert, same predictions."""
+    pytest.importorskip("tensorflow", reason="Keras smoke test")
+    pytest.importorskip("tf2onnx", minversion="1.18.0", reason="Keras to ONNX")
+    ort = pytest.importorskip("onnxruntime", reason="runs the converted model")
+    import numpy as np
+    from tensorflow import keras
+
+    from mb.conversion.converters import convert_model
+    from mb.evaluate._contracts import MetricsRequest
+    from mb.evaluate.classification.image_metrics import run_image_classification_metrics
+    from mb.models.frameworks.keras.trainer import KerasTrainer
+
+    _force_random_init(monkeypatch, KerasTrainer)
+    out_dir = tmp_path / "models"
+    trainer = ModelTrainer(
+        framework=FrameworkType.KERAS,
+        model_type=ModelType.IMAGE_CLASSIFICATION,
+        pipeline_config=PipelineConfig(config_path=None),
+    )
+    model_path = trainer.train(
+        TrainingRunArgs(
+            framework=FrameworkType.KERAS,
+            architecture=ArchitectureType.MOBILENET_V2,
+            data_dir=two_class_classification_data_dir,
+            output_dir=out_dir,
+            resume_from=None,
+            run_id=None,
+            update_snapshot=False,
+            cli_hyperparams={
+                "frozen_epochs": 1,
+                "unfrozen_epochs": 1,
+                "batch_size": 2,
+                "num_workers": 0,
+                "image_size": 224,
+            },
+        )
+    )
+    assert model_path.suffix == ".h5"
+    assert list(out_dir.glob("checkpoint_frozen_*.h5"))
+    assert list(out_dir.glob("checkpoint_unfrozen_*.h5"))
+
+    report = run_image_classification_metrics(
+        MetricsRequest(
+            model_path=model_path,
+            data_dir=two_class_classification_data_dir / "test",
+            model_type=ModelType.IMAGE_CLASSIFICATION,
+            framework=FrameworkType.KERAS,
+            batch_size=2,
+        )
+    )
+    assert report.n_samples == 4
+    assert report.class_names == ["class_a", "class_b"]
+
+    onnx_path = tmp_path / "model.onnx"
+    assert convert_model(model_path, onnx_path)
+
+    images = np.random.default_rng(0).random((2, 224, 224, 3), dtype=np.float32)
+    expected = keras.models.load_model(str(model_path)).predict(images, verbose=0)
+    assert expected.shape == (2, 2)
+    session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+    [converted] = session.run(None, {session.get_inputs()[0].name: images})
+    np.testing.assert_allclose(converted, expected, atol=1e-3)
