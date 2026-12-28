@@ -263,12 +263,9 @@ def handle_data_deduplicate(args):
             run_id=getattr(args, "run_id", None),
         )
         if success:
-            result = dict(deduplicator.stats)
-            text = None
-            if getattr(args, "list_only", False):
-                result["duplicate_groups"] = deduplicator.duplicate_groups
-                text = deduplicator.duplicate_groups_as_json()
-            show_result(result, text)
+            result = {**deduplicator.stats, "duplicate_groups": deduplicator.duplicate_groups}
+            list_only = getattr(args, "list_only", False)
+            show_result(result, deduplicator.duplicate_groups_as_json() if list_only else None)
         return 0 if success else 1
     except OperationCancelled:
         raise

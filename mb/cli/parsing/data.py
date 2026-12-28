@@ -152,7 +152,9 @@ def register(subparsers) -> None:
         help=_("Remove duplicate images"),
         description=_(
             "Remove duplicate images within and across class directories. "
-            "Uses perceptual hashing to identify duplicates and moves them to a review directory."
+            "Deletes files with identical content within each CONVERTED and review folder and "
+            "images with a side under 80 px, and moves images with a side under 250 px to "
+            "small_images_review. Duplicates across classes are only reported."
         ),
     )
     dedup_parser.add_argument(
@@ -169,8 +171,8 @@ def register(subparsers) -> None:
         "--list-only",
         action="store_true",
         help=_(
-            "Scan and print duplicate groups as indented JSON (no removals). "
-            "Useful for manual review workflows."
+            "Only print the duplicate groups in the CONVERTED folders as indented JSON and note "
+            "them in the snapshot; no image is deleted or moved"
         ),
     )
     dedup_parser.add_argument(

@@ -172,7 +172,8 @@ def test_gather_refuses_the_root_as_target(served: _Served) -> None:
 def test_other_data_steps(served: _Served) -> None:
     raw = str(served.root / "raw")
     assert served.parsed("data_convert", raw_data_dir=raw, run_id="r_1").run_id == "r_1"
-    assert served.parsed("data_deduplicate", raw_data_dir=raw).list_only
+    assert not served.parsed("data_deduplicate", raw_data_dir=raw).list_only
+    assert served.parsed("data_deduplicate", raw_data_dir=raw, list_only=True).list_only
     assert served.parsed("data_upscale", review_dir=raw).review_dir == Path(raw).resolve()
     # Passed as --run-id=--yes, so it stays a value.
     assert served.parsed("data_convert", raw_data_dir=raw, run_id="--yes").run_id == "--yes"

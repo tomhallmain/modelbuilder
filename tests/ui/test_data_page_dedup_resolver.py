@@ -247,7 +247,7 @@ def test_duplicates_resolver_filters_out_singleton_groups(tmp_path: Path, qtbot,
 
 
 @pytest.mark.ui
-def test_data_page_list_only_dedup_opens_resolver_cross_class_groups(
+def test_data_page_list_only_dedup_opens_resolver_and_keeps_files(
     qtbot,
     main_window: MainWindow,
     tmp_path: Path,
@@ -256,6 +256,7 @@ def test_data_page_list_only_dedup_opens_resolver_cross_class_groups(
 ) -> None:
     run_id = "ui_dedup_fixture"
     raw = _build_raw_and_snapshot_for_dedup(tmp_path, run_id=run_id)
+    before = set(raw.rglob("*.jpg"))
     cats_cross = raw / "cats" / "CONVERTED" / "cross.jpg"
     dogs_cross = raw / "dogs" / "CONVERTED" / "cross_other_name.jpg"
 
@@ -306,7 +307,13 @@ def test_data_page_list_only_dedup_opens_resolver_cross_class_groups(
         for lw in box.findChildren(QListWidget):
             if lw.count() > 0:
                 list_widgets.append(lw)
-    cross_lists = [lw for lw in list_widgets if lw.count() == 2]
+    assert set(raw.rglob("*.jpg")) == before
+    assert len(list_widgets) == 3, "expected one group per class and one across classes"
+    cross_lists = [
+        lw
+        for lw in list_widgets
+        if lw.count() == 2 and any("cross.jpg" in lw.item(i).text() for i in range(2))
+    ]
     assert cross_lists, "expected a duplicate group with two cross-class files"
     texts = {cross_lists[0].item(i).text() for i in range(cross_lists[0].count())}
     assert any("cross.jpg" in t for t in texts)
@@ -335,6 +342,7 @@ def test_data_page_list_only_dedup_opens_resolver_cross_class_groups(
     remove_btns[0].click()
     QApplication.processEvents()
     assert sum(1 for p in (cats_cross, dogs_cross) if p.exists()) == 1
+    assert len(before - set(raw.rglob("*.jpg"))) == 1
 
     dlg.close()
     QApplication.processEvents()

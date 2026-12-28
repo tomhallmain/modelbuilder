@@ -245,18 +245,24 @@ def _add_data_tools(server: MCPServer, policy: PathPolicy, jobs: JobStore) -> No
         "Clean up the CONVERTED and review folders of every class. Permanently deletes images "
         "with a side under 80 px and duplicates within a folder, and moves images with a side "
         "under 250 px to small_images_review. Duplicates across classes are only reported, as "
-        f"duplicate_groups. {JOB_NOTE}"
+        "duplicate_groups. With list_only, nothing is deleted or moved, and duplicate_groups "
+        f"also has the duplicates within a class. {JOB_NOTE}"
     ))
-    def data_deduplicate(raw_data_dir: RawDataDir, run_id: RunId = None) -> JobSummary:
-        arguments = {"raw_data_dir": raw_data_dir, "run_id": run_id}
+    def data_deduplicate(
+        raw_data_dir: RawDataDir,
+        list_only: Annotated[
+            bool, Field(description="Only report duplicates in the CONVERTED folders.")
+        ] = False,
+        run_id: RunId = None,
+    ) -> JobSummary:
+        arguments = {"raw_data_dir": raw_data_dir, "list_only": list_only, "run_id": run_id}
         with tool_call("data_deduplicate", **arguments):
             raw = policy.directory(raw_data_dir)
             argv = [
                 data,
                 ModelBuildStepCommand.DEDUPLICATE.value,
                 *options(raw_data_dir=raw, run_id=run_id),
-                # Removes the same files, and adds the groups to the result.
-                "--list-only",
+                *(["--list-only"] if list_only else []),
             ]
             return summary(jobs.create("data_deduplicate", arguments, argv, [raw]))
 

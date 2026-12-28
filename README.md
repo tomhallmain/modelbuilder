@@ -250,7 +250,8 @@ Paths outside the `--root` folders are refused. To use a pipeline config, put
 - Without `--allow-write` the server changes no models or datasets. It writes job folders, logs,
   and the cache file of `estimate_space` in the raw data folder.
 - With it, existing output files and non-empty dataset folders are only touched when a call sets
-  `overwrite`. `data_deduplicate` always deletes duplicates and images under 80 px for good.
+  `overwrite`. `data_deduplicate` deletes duplicates and images under 80 px for good,
+  unless `list_only` is set.
 - `text_evaluate` and `text_score` may download the embedding model of an `embedding_probe` run
   from the Hugging Face hub.
 - PyTorch files are loaded weights-only. The server evaluates no Keras models, because opening

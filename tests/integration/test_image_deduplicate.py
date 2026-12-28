@@ -56,10 +56,10 @@ def test_image_deduplicator_ignores_duplicates_outside_converted(tmp_path: Path)
     assert (images / "dup_b.jpg").exists()
 
 
-def test_image_deduplicator_list_only_removes_intra_class_keeps_cross_class_for_snapshot(
+def test_image_deduplicator_removes_intra_class_keeps_cross_class_for_snapshot(
     tmp_path: Path,
 ) -> None:
-    """List-only: within-class dups removed; only cross-class groups go to snapshot review."""
+    """Within-class dups removed; only cross-class groups go to snapshot review."""
     raw = tmp_path / "raw_data"
     cats_c = raw / "cats" / "CONVERTED"
     dogs_c = raw / "dogs" / "CONVERTED"
@@ -92,7 +92,7 @@ def test_image_deduplicator_list_only_removes_intra_class_keeps_cross_class_for_
     assert snap.save(raw / "snapshot_rid_dedup.json")
 
     dedup = ImageDeduplicator(raw_data_dir=raw)
-    assert dedup.run(list_only=True, run_id="rid_dedup") is True
+    assert dedup.run(run_id="rid_dedup") is True
 
     assert dedup.stats["duplicates_removed"] >= 2
     jpg_cats = list(cats_c.glob("*.jpg"))
@@ -116,6 +116,43 @@ def test_image_deduplicator_list_only_removes_intra_class_keeps_cross_class_for_
     assert loaded is not None
     assert len(loaded.deduplication_results) == 1
     assert len(loaded.deduplication_results[0]["files"]) == 2
+
+
+def test_list_only_reports_duplicates_and_changes_no_image(tmp_path: Path) -> None:
+    raw = tmp_path / "raw_data"
+    cats, dogs = raw / "cats", raw / "dogs"
+    _write_jpg(cats / "CONVERTED" / "a.jpg", (300, 300), (10, 20, 30))
+    shutil.copy2(cats / "CONVERTED" / "a.jpg", cats / "CONVERTED" / "b.jpg")
+    _write_jpg(cats / "CONVERTED" / "cross.jpg", (300, 300), (100, 101, 102))
+    _write_jpg(cats / "CONVERTED" / "tiny.jpg", (50, 50), (1, 1, 1))
+    _write_jpg(cats / "CONVERTED" / "small.jpg", (200, 200), (2, 2, 2))
+    (dogs / "CONVERTED").mkdir(parents=True)
+    shutil.copy2(cats / "CONVERTED" / "cross.jpg", dogs / "CONVERTED" / "other.jpg")
+    for folder in ("visual_media_review", "small_images_review"):
+        _write_jpg(cats / folder / "r1.jpg", (300, 300), (5, 6, 7))
+        shutil.copy2(cats / folder / "r1.jpg", cats / folder / "r2.jpg")
+    _write_jpg(raw / "small_images_review" / "CONVERTED" / "legacy.jpg", (120, 120), (7, 8, 9))
+
+    snap = UnifiedSnapshot(run_id="rid_list", raw_data_dir=str(raw))
+    for name in ("a.jpg", "b.jpg", "legacy.jpg"):
+        snap.images[name] = {
+            "original": {"hash": name, "basename": name, "path": f"cats/IMAGES/{name}"},
+            "converted": {"path": f"cats/CONVERTED/{name}", "basename": name, "class": "cats"},
+            "dataset": None,
+            "training": None,
+        }
+    assert snap.save(raw / "snapshot_rid_list.json")
+
+    before = {p: p.read_bytes() for p in raw.rglob("*.jpg")}
+    dedup = ImageDeduplicator(raw_data_dir=raw)
+    assert dedup.run(list_only=True, run_id="rid_list") is True
+
+    assert {p: p.read_bytes() for p in raw.rglob("*.jpg")} == before
+    groups = sorted(sorted(Path(f).name for f in g["files"]) for g in dedup.duplicate_groups)
+    assert groups == [["a.jpg", "b.jpg"], ["cross.jpg", "other.jpg"]]
+    assert dedup.stats == {**dict.fromkeys(dedup.stats, 0), "duplicates_found": 2}
+    loaded = UnifiedSnapshot.load(raw / "snapshot_rid_list.json")
+    assert loaded is not None and len(loaded.deduplication_results) == 2
 
 
 def test_image_deduplicator_records_step_errors_in_snapshot(tmp_path: Path) -> None:
@@ -144,7 +181,7 @@ def test_image_deduplicator_records_step_errors_in_snapshot(tmp_path: Path) -> N
     assert snap.save(raw / "snapshot_rid_dedup_errors.json")
 
     dedup = ImageDeduplicator(raw_data_dir=raw)
-    assert dedup.run(list_only=True, run_id="rid_dedup_errors") is True
+    assert dedup.run(run_id="rid_dedup_errors") is True
 
     loaded = UnifiedSnapshot.load(raw / "snapshot_rid_dedup_errors.json")
     assert loaded is not None
@@ -207,7 +244,7 @@ def test_image_deduplicator_attempts_recover_for_truncated_converted_file(
     monkeypatch.setattr("mb.data.convert.ImageConverter.convert_to_jpeg", fake_convert_to_jpeg)
 
     dedup = ImageDeduplicator(raw_data_dir=raw)
-    assert dedup.run(list_only=True, run_id="rid_dedup_truncated_recover") is True
+    assert dedup.run(run_id="rid_dedup_truncated_recover") is True
     assert recovered_calls == [(original, converted_target)]
 
 
@@ -244,7 +281,7 @@ def test_image_deduplicator_moves_small_images_to_class_local_review(tmp_path: P
     _write_jpg(converted / "anchor.jpg", (300, 300), (1, 2, 3))
 
     dedup = ImageDeduplicator(raw_data_dir=raw)
-    assert dedup.run(list_only=True) is True
+    assert dedup.run() is True
 
     assert not (raw / "small_images_review" / "CONVERTED" / "small.jpg").exists()
     assert (raw / "coherent" / "small_images_review" / "small.jpg").exists()
@@ -281,7 +318,7 @@ def test_image_deduplicator_migrates_legacy_small_review_layout_with_snapshot(
     assert snap.save(raw / "snapshot_rid_legacy_small_review.json")
 
     dedup = ImageDeduplicator(raw_data_dir=raw)
-    assert dedup.run(list_only=True, run_id="rid_legacy_small_review") is True
+    assert dedup.run(run_id="rid_legacy_small_review") is True
     assert not (legacy_root / "tiny.jpg").exists()
     assert (raw / "coherent" / "small_images_review" / "tiny.jpg").exists()
 
@@ -333,7 +370,7 @@ def test_image_deduplicator_removes_duplicates_in_class_small_review_after_migra
     assert snap.save(raw / "snapshot_rid_small_review_step1c.json")
 
     dedup = ImageDeduplicator(raw_data_dir=raw)
-    assert dedup.run(list_only=True, run_id="rid_small_review_step1c") is True
+    assert dedup.run(run_id="rid_small_review_step1c") is True
     assert dedup.stats["duplicates_removed_visual_review"] >= 1
     assert dedup.stats["duplicates_removed_small_review"] >= 1
     assert not (legacy_root / "legacy_small.jpg").exists()
@@ -367,5 +404,5 @@ def test_legacy_migration_ignores_class_names_that_are_paths(
     }
     assert snap.save(raw / "snapshot_rid_paths.json")
 
-    assert ImageDeduplicator(raw_data_dir=raw).run(list_only=True, run_id="rid_paths") is True
+    assert ImageDeduplicator(raw_data_dir=raw).run(run_id="rid_paths") is True
     assert (legacy_root / "tiny.jpg").exists()

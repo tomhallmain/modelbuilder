@@ -212,8 +212,8 @@ class DataPage(QWidget):
         )
         self.dedup_list_only.setText(
             _(
-                "Review cross-class duplicates only: same-class CONVERTED duplicates are removed "
-                "automatically; JSON + resolver list cross-class groups after run"
+                "List duplicates only: no image is deleted or moved; JSON + resolver list the "
+                "duplicate groups in CONVERTED after run"
             )
         )
         apply_qform_label_column(
@@ -655,8 +655,8 @@ class DataPage(QWidget):
         form.addRow(_("Raw data dir"), self._path_row(self.dedup_raw_data_dir, select_dir=True))
         self.dedup_list_only = QCheckBox(
             _(
-                "Review cross-class duplicates only: same-class CONVERTED duplicates are removed "
-                "automatically; JSON + resolver list cross-class groups after run"
+                "List duplicates only: no image is deleted or moved; JSON + resolver list the "
+                "duplicate groups in CONVERTED after run"
             )
         )
         form.addRow("", self.dedup_list_only)
@@ -1672,7 +1672,7 @@ class DataPage(QWidget):
                 self,
                 _("Nothing to review"),
                 _(
-                    "A snapshot loaded, but it does not list any cross-class duplicate groups for the resolver. "
+                    "A snapshot loaded, but it does not list any duplicate groups for the resolver. "
                     "Run Deduplicate with list-only if you have not yet, or pick another Run ID."
                 ),
                 kind="info",

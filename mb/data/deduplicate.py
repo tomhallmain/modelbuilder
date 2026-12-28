@@ -725,7 +725,12 @@ class ImageDeduplicator:
             logger.info(_("Updated snapshot with deduplication results: %s"), saved)
 
     def perform_deduplication(self, *, list_only: bool = False) -> None:
-        """Perform deduplication only within class ``CONVERTED`` directories under raw data."""
+        """
+        Deduplicate the class ``CONVERTED`` and review directories under raw data.
+
+        With *list_only*, all images stay as they are and :attr:`duplicate_groups` lists the
+        duplicates in ``CONVERTED``, within a class and across classes.
+        """
         check_cancel_event(getattr(self, "_cancel_event", None))
         logger.info("=" * 60)
         logger.info(_("STARTING DEDUPLICATION PROCESS"))
@@ -738,6 +743,16 @@ class ImageDeduplicator:
             return
 
         logger.info("Processing CONVERTED directories: %s", [str(d) for d in converted_directories])
+        if list_only:
+            check_cancel_event(getattr(self, "_cancel_event", None))
+            duplicates = self.find_duplicates_across_directories(converted_directories)
+            self.stats["duplicates_found"] = len(duplicates)
+            self.duplicate_groups = self._serialize_duplicate_groups(duplicates)
+            logger.info("=" * 60)
+            logger.info(_("DEDUPLICATION LIST-ONLY SCAN COMPLETED"))
+            logger.info("=" * 60)
+            return
+
         self._migrate_legacy_small_images_review()
         visual_review_directories = self._discover_visual_review_directories()
         small_review_directories = self._discover_small_review_directories()
@@ -751,53 +766,6 @@ class ImageDeduplicator:
                 "Processing small-image review directories (separate pass): %s",
                 [str(d) for d in small_review_directories],
             )
-        if list_only:
-            logger.info(
-                "\n" + _("List-only mode: still removes tiny images and duplicates *within* each "
-                "CONVERTED folder; only *cross-class* duplicate groups are kept for review.")
-            )
-            logger.info("\nStep 0: Processing small images...")
-            logger.info("  - Removing images with any dimension < 80px")
-            logger.info("  - Moving images with dimensions between 80px and 250px to review directory")
-            for directory in converted_directories:
-                check_cancel_event(getattr(self, "_cancel_event", None))
-                removed_count, moved_count = self.process_small_images_from_directory(directory)
-                self.stats["small_images_removed"] += removed_count
-                self.stats["small_images_moved"] += moved_count
-
-            logger.info("\nStep 1: Removing duplicates within each CONVERTED directory...")
-            for directory in converted_directories:
-                check_cancel_event(getattr(self, "_cancel_event", None))
-                removed_count = self.remove_duplicates_from_directory(directory)
-                self.stats["duplicates_removed"] += removed_count
-
-            if visual_review_directories:
-                logger.info(
-                    "\nStep 1b: Removing duplicates within each visual_media_review directory..."
-                )
-                for directory in visual_review_directories:
-                    check_cancel_event(getattr(self, "_cancel_event", None))
-                    removed_count = self.remove_duplicates_from_directory(directory)
-                    self.stats["duplicates_removed_visual_review"] += removed_count
-
-            if small_review_directories:
-                logger.info(
-                    "\nStep 1c: Removing duplicates within each class small_images_review directory..."
-                )
-                for directory in small_review_directories:
-                    check_cancel_event(getattr(self, "_cancel_event", None))
-                    removed_count = self.remove_duplicates_from_directory(directory)
-                    self.stats["duplicates_removed_small_review"] += removed_count
-
-            logger.info("\nStep 2: Finding duplicates across CONVERTED directories (review-only)...")
-            check_cancel_event(getattr(self, "_cancel_event", None))
-            all_duplicates = self.find_duplicates_across_directories(converted_directories)
-            self.stats["duplicates_found"] = len(all_duplicates)
-            self.duplicate_groups = self._serialize_duplicate_groups(all_duplicates)
-            logger.info("=" * 60)
-            logger.info(_("DEDUPLICATION LIST-ONLY SCAN COMPLETED"))
-            logger.info("=" * 60)
-            return
 
         # Step 0: Process small images
         # - Remove images with any dimension < 80px
@@ -915,7 +883,7 @@ class ImageDeduplicator:
         logger.info(_("Raw data directory: {raw_data_dir}").format(raw_data_dir=self.raw_data_dir))
         if list_only:
             logger.info(
-                _("Mode: list-only (cross-class duplicates for review; within-CONVERTED duplicates removed)")
+                _("Mode: list-only (images are not deleted, moved or repaired)")
             )
         
         check_cancel_event(self._cancel_event)
@@ -945,9 +913,8 @@ class ImageDeduplicator:
         # Log completion
         success = True
         if list_only:
-            message = (
-                f"List-only dedup: removed {self.stats['duplicates_removed']} within-class duplicates, "
-                f"found {self.stats['duplicates_found']} cross-class duplicate groups for review"
+            message = _("List-only: found {n} duplicate groups").format(
+                n=self.stats["duplicates_found"]
             )
         else:
             message = f"Removed {self.stats['small_images_removed']} very small images, moved {self.stats['small_images_moved']} to review, removed {self.stats['duplicates_removed']} duplicate files, found {self.stats['duplicates_found']} duplicate groups"
