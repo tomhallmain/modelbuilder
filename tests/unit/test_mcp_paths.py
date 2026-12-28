@@ -79,3 +79,25 @@ def test_file_type_and_existence(folders) -> None:
         policy.file(str(root / "missing.pth"))
     with pytest.raises(PathNotAllowed):
         policy.directory(str(root / "m.pth"))
+
+
+def test_outputs_need_overwrite_when_occupied(folders) -> None:
+    root, outside = folders
+    policy = PathPolicy([root])
+    (root / "empty").mkdir()
+    free = [root / "new.onnx", root / "empty"]
+    assert policy.outputs(free, overwrite=False) == [p.resolve() for p in free]
+    for taken in (root / "m.pth", root / "runs"):
+        with pytest.raises(PathNotAllowed):
+            policy.outputs([taken], overwrite=False)
+        assert policy.outputs([taken], overwrite=True) == [taken.resolve()]
+    with pytest.raises(PathNotAllowed):
+        policy.outputs([outside / "x"], overwrite=True)
+
+
+def test_output_file_type(folders) -> None:
+    root, _outside = folders
+    policy = PathPolicy([root])
+    assert policy.output_file(str(root / "x.onnx"), ".onnx").name == "x.onnx"
+    with pytest.raises(PathNotAllowed):
+        policy.output_file(str(root / "x.pth"), ".onnx")

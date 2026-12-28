@@ -128,6 +128,15 @@ _gather_cache: Optional[Dict[str, str]] = None
 _gather_cache_path: Optional[Path] = None
 
 
+def is_plain_name(value: Any) -> bool:
+    """Whether *value* is a single file or folder name, so joining it to a folder stays inside."""
+    return (
+        isinstance(value, str)
+        and value.strip() not in ("", ".", "..")
+        and not any(c in value for c in '/\\:\0')
+    )
+
+
 def generate_run_id() -> str:
     """
     Generate a unique run ID for tracking a complete pipeline run.
@@ -836,6 +845,13 @@ class UnifiedSnapshot:
             with open(snapshot_path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
             
+            # The run ID becomes part of the file name when the snapshot is saved again.
+            if not is_plain_name(data['run_id']):
+                logger.warning(
+                    _("Ignoring snapshot {path}: its run ID is not a valid file name").format(
+                        path=snapshot_path))
+                return None
+
             snapshot = cls(
                 run_id=data['run_id'],
                 raw_data_dir=data['raw_data_directory'],

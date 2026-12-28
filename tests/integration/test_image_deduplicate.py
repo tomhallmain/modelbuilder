@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+import pytest
 from PIL import Image
 
 from mb.data.deduplicate import ImageDeduplicator
@@ -339,3 +340,32 @@ def test_image_deduplicator_removes_duplicates_in_class_small_review_after_migra
     assert (small_review / "legacy_small.jpg").exists()
     assert len(list(visual_review.glob("*.jpg"))) == 1
     assert len(list(small_review.glob("sr_*.jpg"))) == 1
+
+
+@pytest.mark.parametrize("class_name", ["../../outside", ".."])
+def test_legacy_migration_ignores_class_names_that_are_paths(
+    tmp_path: Path, class_name: str
+) -> None:
+    """The class name comes from the snapshot file and must not lead out of the raw data."""
+    raw = tmp_path / "base" / "raw_data"
+    converted = raw / "coherent" / "CONVERTED"
+    legacy_root = raw / "small_images_review" / "CONVERTED"
+    converted.mkdir(parents=True)
+    legacy_root.mkdir(parents=True)
+    _write_jpg(converted / "anchor.jpg", (300, 300), (1, 1, 1))
+    _write_jpg(legacy_root / "tiny.jpg", (120, 120), (7, 8, 9))
+    snap = UnifiedSnapshot(run_id="rid_paths", raw_data_dir=str(raw))
+    snap.images["k1"] = {
+        "original": {"hash": "k1", "basename": "tiny.jpg", "path": "coherent/tiny.jpg"},
+        "converted": {
+            "path": "coherent/CONVERTED/tiny.jpg",
+            "basename": "tiny.jpg",
+            "class": class_name,
+        },
+        "dataset": None,
+        "training": None,
+    }
+    assert snap.save(raw / "snapshot_rid_paths.json")
+
+    assert ImageDeduplicator(raw_data_dir=raw).run(list_only=True, run_id="rid_paths") is True
+    assert (legacy_root / "tiny.jpg").exists()

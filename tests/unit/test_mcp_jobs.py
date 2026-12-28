@@ -110,6 +110,28 @@ def test_one_job_at_a_time_in_order(store: JobStore) -> None:
     _tick_until_state(store, second, JobState.SUCCEEDED)
 
 
+def test_jobs_created_at_the_same_clock_time_keep_their_order(
+    store: JobStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = jobs_module._utc_now()
+    monkeypatch.setattr(jobs_module, "_utc_now", lambda: now)
+    created = [_create(store, "ok") for _ in range(8)]
+    assert [j.id for j in reversed(store.list())] == created
+
+
+def test_job_does_not_start_over_output_written_meanwhile(store: JobStore, tmp_path: Path) -> None:
+    output, empty = tmp_path / "out.onnx", tmp_path / "empty"
+    empty.mkdir()
+    job = store.create("tool", {}, ["ok"], [output], keep=[output, empty])
+    output.write_bytes(b"earlier job")
+    failed = _tick_until_state(store, job.id, JobState.FAILED)
+    assert str(output) in failed.error["message"]
+    assert not (failed.path / LOG_FILE).exists()
+    output.unlink()
+    again = store.create("tool", {}, ["ok"], [output], keep=[output, empty])
+    _tick_until_state(store, again.id, JobState.SUCCEEDED)
+
+
 def test_queued_job_can_be_cancelled(store: JobStore) -> None:
     job_id = _create(store, "ok")
     assert store.cancel(job_id).state == JobState.CANCELLED

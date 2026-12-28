@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import pickle
 import re
 from pathlib import Path
@@ -410,3 +411,11 @@ def test_save_failure_keeps_existing_snapshot(tmp_path: Path, monkeypatch: pytes
     assert not snap.save(out)
     assert out.read_bytes() == before
     assert list(tmp_path.iterdir()) == [out]
+
+
+@pytest.mark.parametrize("run_id", ["x/../../evil", "..", "a\\b", "", 5])
+def test_snapshot_with_a_path_as_run_id_is_ignored(tmp_path: Path, run_id: object) -> None:
+    """The run ID names the file the snapshot is saved to."""
+    path = tmp_path / "snapshot_a.json"
+    path.write_text(json.dumps({"run_id": run_id, "raw_data_directory": "raw"}), encoding="utf-8")
+    assert UnifiedSnapshot.load(path) is None

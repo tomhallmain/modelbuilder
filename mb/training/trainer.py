@@ -10,6 +10,7 @@ import threading
 import time
 from datetime import datetime, timezone
 
+from mb.cancellation import OperationCancelled
 from mb.models.base import FrameworkTrainer
 from mb.models.preprocessing import (
     default_image_size_for,
@@ -343,15 +344,47 @@ class ModelTrainer:
         )
         t_train1 = time.perf_counter()
 
+        # Saved before evaluation and snapshot update, so that a failure or cancellation in
+        # either one cannot cost the finished model.
+        output_dir.mkdir(parents=True, exist_ok=True)
+        model_name = f"{architecture.value}_model"
+
+        if self.framework == FrameworkType.PYTORCH:
+            model_path = output_dir / f"{model_name}.pth"
+            self.framework_trainer.save_model(trained_model, model_path, format="native")
+        elif self.framework == FrameworkType.KERAS:
+            model_path = output_dir / f"{model_name}.h5"
+            self.framework_trainer.save_model(trained_model, model_path, format="h5")
+        else:
+            raise ValueError(f"Unknown framework: {self.framework!r}")
+
+        logger.info(_("Model saved to: {model_path}").format(model_path=model_path))
+
+        # Dropping the last reference ends the train loader's persistent workers, which frees
+        # their memory for evaluation.
+        del train_loader
+
         # Evaluate model
         _emit("Evaluating…", train_hi)
         logger.info(_("Evaluating model..."))
-        metrics = self.framework_trainer.evaluate(
-            trained_model,
-            val_loader,
-            cancel_event=cancel_event,
-            progress_cb=_evaluate_progress,
-        )
+        t_eval0 = time.perf_counter()
+        try:
+            metrics = self.framework_trainer.evaluate(
+                trained_model,
+                val_loader,
+                cancel_event=cancel_event,
+                progress_cb=_evaluate_progress,
+            )
+        except OperationCancelled:
+            raise
+        except Exception:
+            logger.error(
+                _(
+                    "Evaluation after training failed. The trained model is complete and "
+                    "saved at: {model_path}"
+                ).format(model_path=model_path)
+            )
+            raise
         t_eval1 = time.perf_counter()
         _emit("Evaluating…", eval_end)
         logger.info(_("Evaluation metrics:"))
@@ -361,7 +394,7 @@ class ModelTrainer:
         # Update snapshot with training data
         if unified_snapshot and update_snapshot:
             train_s = max(0.0, t_train1 - t_train0)
-            eval_s = max(0.0, t_eval1 - t_train1)
+            eval_s = max(0.0, t_eval1 - t_eval0)
             unified_snapshot.training_timing = {
                 "version": 1,
                 "recorded_at": datetime.now(timezone.utc).isoformat(),
@@ -402,21 +435,6 @@ class ModelTrainer:
                     ).format(train_total=train_total, test_total=test_total)
                 )
             _emit("Updating snapshot…", snapshot_end)
-        
-        # Save final model
-        output_dir.mkdir(parents=True, exist_ok=True)
-        model_name = f"{architecture.value}_model"
-
-        if self.framework == FrameworkType.PYTORCH:
-            model_path = output_dir / f"{model_name}.pth"
-            self.framework_trainer.save_model(trained_model, model_path, format="native")
-        elif self.framework == FrameworkType.KERAS:
-            model_path = output_dir / f"{model_name}.h5"
-            self.framework_trainer.save_model(trained_model, model_path, format="h5")
-        else:
-            raise ValueError(f"Unknown framework: {self.framework!r}")
-        
-        logger.info(_("Model saved to: {model_path}").format(model_path=model_path))
         
         return model_path
     

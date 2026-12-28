@@ -38,7 +38,12 @@ from mb.data.class_layout import (
 )
 from mb.data.file_types import configured_media_suffixes
 from mb.models.types import ModelBuildStepCommand
-from mb.utils.snapshot import find_unified_snapshot, save_unified_snapshot, set_step_errors_for_invocation
+from mb.utils.snapshot import (
+    find_unified_snapshot,
+    is_plain_name,
+    save_unified_snapshot,
+    set_step_errors_for_invocation,
+)
 from mb.utils.plain_pickle import load_plain_pickle
 from mb.utils.translations import _
 
@@ -133,7 +138,8 @@ class ImageDeduplicator:
                 if parts:
                     candidates.append(parts[0])
         uniq = sorted(set(candidates))
-        if len(uniq) == 1:
+        # The name comes from a file and becomes part of the path the image is moved to.
+        if len(uniq) == 1 and is_plain_name(uniq[0]):
             return uniq[0]
         return None
 
@@ -216,9 +222,10 @@ class ImageDeduplicator:
             if not isinstance(original, dict):
                 break
             orig_rel = str(original.get("path") or "").replace("\\", "/")
-            if not orig_rel:
+            orig = Path(orig_rel)
+            if not orig_rel or orig.drive or orig.root or ".." in orig.parts:
                 break
-            original_path = self.raw_data_dir / Path(orig_rel)
+            original_path = self.raw_data_dir / orig
             break
 
         if not original_path:

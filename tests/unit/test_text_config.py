@@ -148,3 +148,11 @@ def test_pipeline_yaml_section_merges_over_defaults(tmp_path: Path) -> None:
     assert cfg.backend == TextBackendType.ENCODER_FINETUNE
     assert cfg.optim.epochs == 2
     assert cfg.optim.warmup_ratio == TEXT_CLASSIFICATION_DEFAULTS["optim"]["warmup_ratio"]
+
+
+@pytest.mark.parametrize("name", ["../other.tsv", "/other.tsv", "a/../../other.tsv"])
+def test_unlabeled_file_outside_the_dataset_is_rejected(name: str) -> None:
+    raw = _defaults()
+    raw["unlabeled_file"] = name
+    with pytest.raises(TextConfigError):
+        parse_text_run_config(raw)

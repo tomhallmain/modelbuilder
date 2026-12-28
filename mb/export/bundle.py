@@ -20,6 +20,10 @@ from mb.utils.translations import _
 
 logger = get_logger(__name__)
 
+WEIGHTS_FILE = "model.safetensors"
+MANIFEST_FILE = "model_manifest.json"
+ARCHITECTURE_FILE = "model_architecture.py"
+
 
 def _sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -378,9 +382,9 @@ def export_bundle(
         raise ValueError("mb export bundle currently supports PyTorch (.pth/.pt) input only")
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    weights_path = output_dir / "model.safetensors"
-    manifest_path = output_dir / "model_manifest.json"
-    arch_py_path = output_dir / "model_architecture.py"
+    weights_path = output_dir / WEIGHTS_FILE
+    manifest_path = output_dir / MANIFEST_FILE
+    arch_py_path = output_dir / ARCHITECTURE_FILE
 
     ok = convert_pytorch_to_safetensors(input_model, weights_path)
     if not ok or not weights_path.exists():

@@ -4,6 +4,7 @@ PyTorch data loading utilities for image classification.
 This module provides data loaders and transforms for PyTorch training.
 """
 
+import math
 import random
 
 import torch
@@ -289,6 +290,11 @@ def get_val_transforms(
     ])
 
 
+def _worker_count(requested: int, num_samples: int, batch_size: int) -> int:
+    """*requested* workers, capped at the number of batches: a worker loads whole batches."""
+    return min(requested, math.ceil(num_samples / batch_size))
+
+
 def create_data_loaders(
     train_dir: Path,
     val_dir: Path,
@@ -310,7 +316,7 @@ def create_data_loaders(
         val_dir: Path to validation/test data directory
         batch_size: Batch size for data loading
         image_size: Target image size (assumes square)
-        num_workers: Number of worker processes for data loading
+        num_workers: Number of worker processes per loader, capped at its batch count
         pin_memory: Whether to pin memory for faster GPU transfer
         preprocessing: Normalization contract for the backbone (default: ImageNet)
         label_schema: When given, build multi-label datasets with multi-hot targets over
@@ -358,25 +364,26 @@ def create_data_loaders(
     
     # Workers stay alive between epochs: on Windows each one is a spawned process that
     # re-imports the package, which takes seconds per worker at every epoch start.
-    persistent = num_workers > 0
+    train_workers = _worker_count(num_workers, len(train_dataset), batch_size)
+    val_workers = _worker_count(num_workers, len(val_dataset), batch_size)
     train_loader = DataLoader(
         train_dataset,
         batch_size=batch_size,
         shuffle=True,
-        num_workers=num_workers,
+        num_workers=train_workers,
         pin_memory=pin_memory,
         drop_last=False,
-        persistent_workers=persistent,
+        persistent_workers=train_workers > 0,
     )
     
     val_loader = DataLoader(
         val_dataset,
         batch_size=batch_size,
         shuffle=False,
-        num_workers=num_workers,
+        num_workers=val_workers,
         pin_memory=pin_memory,
         drop_last=False,
-        persistent_workers=persistent,
+        persistent_workers=val_workers > 0,
     )
     
     logger.info(_("Created data loaders:"))

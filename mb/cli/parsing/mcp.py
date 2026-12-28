@@ -15,8 +15,9 @@ def register(subparsers) -> None:
         help=_("Serve model and dataset inspection to an MCP client over stdio"),
         description=_(
             "Runs an MCP server on stdin/stdout, meant to be started by an MCP client. It can "
-            "inspect and evaluate models and datasets inside the --root folders. Needs the "
-            "'mcp' extra."
+            "inspect and evaluate models and datasets inside the --root folders, and with "
+            "--allow-write also change datasets and write model files there. Needs the 'mcp' "
+            "extra."
         ),
     )
     parser.add_argument(
@@ -27,4 +28,12 @@ def register(subparsers) -> None:
         dest="roots",
         metavar="PATH",
         help=_("Folder the server may access; repeat for several"),
+    )
+    parser.add_argument(
+        "--allow-write",
+        action="store_true",
+        help=_(
+            "Also offer the tools that prepare datasets (including deleting duplicate and very "
+            "small images), convert and export models, and score texts"
+        ),
     )

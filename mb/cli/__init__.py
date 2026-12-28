@@ -882,7 +882,12 @@ def handle_export_bundle(args) -> int:
             )
 
         reload_pipeline_config(getattr(args, "config", None), force=True)
-        pipeline = get_pipeline_config()
+        pipeline_config = get_pipeline_config().to_dict()
+        if args.no_config_paths:
+            data_section = dict(pipeline_config.get("data") or {})
+            for key in ("data_dir", "raw_data_dir"):
+                data_section.pop(key, None)
+            pipeline_config["data"] = data_section
 
         check_cancel_event(job_cancel_event())
         result = export_bundle(
@@ -894,7 +899,7 @@ def handle_export_bundle(args) -> int:
             data_dir=args.data_dir,
             image_size=args.image_size,
             include_architecture_py=not bool(args.no_architecture_py),
-            pipeline_config=pipeline.to_dict(),
+            pipeline_config=pipeline_config,
             snapshot_path=args.snapshot,
             run_id=args.run_id,
         )
@@ -1080,7 +1085,7 @@ def handle_mcp(args) -> int:
             ).format(err=e),
             exc=e,
         )
-    serve(args.roots, args.config)
+    serve(args.roots, args.config, allow_write=args.allow_write)
     return 0
 
 

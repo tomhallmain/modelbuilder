@@ -17,6 +17,14 @@ def _normalized(path: str) -> Path:
     return Path(os.path.normpath(path))
 
 
+def is_occupied(path: Path) -> bool:
+    """Whether writing to *path* would touch existing data: a file, or a folder with contents."""
+    try:
+        return any(path.iterdir()) if path.is_dir() else os.path.lexists(path)
+    except OSError:
+        return True
+
+
 class PathPolicy:
     """
     The allowed root folders. Messages are English: they are part of the tool interface,
@@ -58,6 +66,21 @@ class PathPolicy:
             raise PathNotAllowed(f"Unsupported file type (need {', '.join(suffixes)}): {raw}")
         if not path.is_file():
             raise PathNotAllowed(f"File not found: {raw}")
+        return path
+
+    def outputs(self, paths: Sequence[Path], *, overwrite: bool) -> List[Path]:
+        """*paths* a command writes to, resolved. Existing data is refused unless *overwrite*."""
+        resolved = [self.resolve(str(p)) for p in paths]
+        for path in resolved:
+            if not overwrite and is_occupied(path):
+                raise PathNotAllowed(f"Already exists: {path}. Set overwrite to replace it.")
+        return resolved
+
+    def output_file(self, raw: str, suffix: str) -> Path:
+        """A file to be written, whose name ends in *suffix*. It need not exist."""
+        path = self.resolve(raw)
+        if path.suffix.lower() != suffix:
+            raise PathNotAllowed(f"The output file must end in {suffix}: {raw}")
         return path
 
     def directory(self, raw: str) -> Path:

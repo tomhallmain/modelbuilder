@@ -48,6 +48,14 @@ def register(subparsers) -> None:
         action="store_true",
         help=_("Do not emit model_architecture.py stub"),
     )
+    export_bundle_parser.add_argument(
+        "--no-config-paths",
+        action="store_true",
+        help=_(
+            "Do not look for class names, a label schema or a snapshot in the data directories "
+            "of the pipeline config; use only the paths given here"
+        ),
+    )
     export_bundle_parser.add_argument("--run-id", type=str, help=_("Optional run ID to include in manifest"))
     add_allow_unsafe_load_argument(export_bundle_parser)
     add_job_dir_argument(export_bundle_parser)

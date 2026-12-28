@@ -470,6 +470,10 @@ def parse_text_run_config(raw: Mapping[str, Any]) -> TextRunConfig:
     unlabeled_file = p.optional_str(get("unlabeled_file"), "unlabeled_file")
     if unlabeled_file is None:
         p.problems.append(_("unlabeled_file must be a non-empty file name"))
+    else:
+        listed = Path(unlabeled_file)
+        if listed.drive or listed.root or ".." in listed.parts:
+            p.problems.append(_("unlabeled_file must lie in the dataset directory"))
 
     cfg = TextRunConfig(
         data_dir=p.path(get("data_dir"), "data_dir"),

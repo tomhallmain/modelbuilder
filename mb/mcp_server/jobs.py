@@ -17,13 +17,13 @@ import threading
 import time
 import uuid
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Sequence
 
 from mb.mcp_server import processes
-from mb.mcp_server.paths import PathPolicy
+from mb.mcp_server.paths import PathPolicy, is_occupied
 from mb.utils.app_paths import RESOURCE_ROOT
 from mb.utils.cli_process import spawn_detached_cli
 from mb.utils.command_output import ErrorCode
@@ -64,13 +64,17 @@ class UnknownJob(LookupError):
     """No job with that id is visible to this server."""
 
 
-def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="microseconds")
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _timestamp(moment: datetime) -> str:
+    return moment.isoformat(timespec="microseconds")
 
 
 def _age(timestamp: str) -> float:
     """Seconds since an ISO *timestamp*."""
-    return (datetime.now(timezone.utc) - datetime.fromisoformat(timestamp)).total_seconds()
+    return (_utc_now() - datetime.fromisoformat(timestamp)).total_seconds()
 
 
 def _read_json(path: Path) -> Optional[Dict[str, Any]]:
@@ -166,6 +170,8 @@ class JobStore:
         self._policy = policy
         self._config_args = list(config_args)
         self._children: Dict[str, subprocess.Popen] = {}
+        self._create_lock = threading.Lock()
+        self._last_created: Optional[datetime] = None
         self._wake = threading.Event()
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
@@ -205,10 +211,35 @@ class JobStore:
 
     # --- changing
 
+    def _next_created_at(self) -> str:
+        """
+        A creation time later than that of the job created before.
+
+        Jobs run in the order of their creation times, and the clock can return the same time
+        twice in a row (on Windows it can advance in steps of about 16 ms).
+        """
+        with self._create_lock:
+            now = _utc_now()
+            if self._last_created is not None and now <= self._last_created:
+                now = self._last_created + timedelta(microseconds=1)
+            self._last_created = now
+        return _timestamp(now)
+
     def create(
-        self, tool: str, arguments: Dict[str, Any], argv: Sequence[str], paths: Sequence[Path]
+        self,
+        tool: str,
+        arguments: Dict[str, Any],
+        argv: Sequence[str],
+        paths: Sequence[Path],
+        *,
+        keep: Sequence[Path] = (),
     ) -> Job:
-        """Queue ``mb`` *argv*. *paths* are the resolved paths it uses."""
+        """
+        Queue ``mb`` *argv*. *paths* are the resolved paths it uses.
+
+        The job fails at its start if one of *keep* holds data by then, for instance written
+        by a job that ran before it.
+        """
         folder = self.base / str(uuid.uuid4())
         folder.mkdir()
         self._write(
@@ -219,7 +250,8 @@ class JobStore:
                 "arguments": arguments,
                 "argv": [*self._config_args, *argv, "--job-dir", str(folder)],
                 "paths": [str(p) for p in paths],
-                "created_at": _now(),
+                "keep": [str(p) for p in keep],
+                "created_at": self._next_created_at(),
             },
         )
         self._wake.set()
@@ -305,8 +337,13 @@ class JobStore:
         return time.time() - requested > CANCEL_GRACE_SECONDS
 
     def _launch(self, job: Job) -> None:
+        for path in job.data.get("keep", []):
+            if is_occupied(Path(path)):
+                error = {"code": ErrorCode.INVALID_INPUT.value, "message": f"Already exists: {path}"}
+                self._write(job.path, {**job.data, "start_error": error})
+                return
         # Recorded first: should this server die now, no other one starts the job again.
-        data = {**job.data, "started_at": _now()}
+        data = {**job.data, "started_at": _timestamp(_utc_now())}
         self._write(job.path, data)
         try:
             # The working directory is on the child's import path, so it must not be a
