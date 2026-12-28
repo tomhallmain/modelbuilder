@@ -16,6 +16,7 @@ from mb.evaluate._positive_group import dry_run_positive_classes_ok, format_bina
 from mb.evaluate.metrics import evaluation_image_size
 from mb.models.preprocessing import default_image_size_for
 from mb.models.types import EvaluateSubcommand, FrameworkType, ModelType
+from mb.utils.command_output import ErrorCode, fail, show_result
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 
@@ -180,14 +181,23 @@ def run_evaluate_compare_cli(args: Namespace) -> int:
         mb = Path(args.model_b).expanduser().resolve()
         data_dir = Path(args.data_dir).expanduser().resolve()
         if not ma.is_file():
-            logger.error(_("Model A file not found: {path}").format(path=ma))
-            return 1
+            return fail(
+                logger,
+                _("Model A file not found: {path}").format(path=ma),
+                code=ErrorCode.NOT_FOUND,
+            )
         if not mb.is_file():
-            logger.error(_("Model B file not found: {path}").format(path=mb))
-            return 1
+            return fail(
+                logger,
+                _("Model B file not found: {path}").format(path=mb),
+                code=ErrorCode.NOT_FOUND,
+            )
         if not data_dir.is_dir():
-            logger.error(_("Data directory not found: {path}").format(path=data_dir))
-            return 1
+            return fail(
+                logger,
+                _("Data directory not found: {path}").format(path=data_dir),
+                code=ErrorCode.NOT_FOUND,
+            )
         if not dry_run_positive_classes_ok(args, data_dir):
             return 1
         from mb.conversion.converters import detect_model_framework
@@ -195,37 +205,54 @@ def run_evaluate_compare_cli(args: Namespace) -> int:
         fwa = detect_model_framework(ma)
         fwb = detect_model_framework(mb)
         if fwa == "pytorch" and not getattr(args, "architecture", None):
-            logger.error(_("--architecture is required for PyTorch model A in dry-run validation."))
-            return 1
+            return fail(
+                logger,
+                _("--architecture is required for PyTorch model A in dry-run validation."),
+                code=ErrorCode.INVALID_INPUT,
+            )
         if fwb == "pytorch":
             arch_b = getattr(args, "architecture_b", None) or getattr(args, "architecture", None)
             if not arch_b:
-                logger.error(
-                    _("Model B is PyTorch: provide --architecture-b or share --architecture in dry-run.")
+                return fail(
+                    logger,
+                    _("Model B is PyTorch: provide --architecture-b or share --architecture in dry-run."),
+                    code=ErrorCode.INVALID_INPUT,
                 )
-                return 1
         logger.info(
             _("Dry-run OK: would compare models {a} and {b} on {data} (frameworks {fa}/{fb})").format(
                 a=args.model_a, b=args.model_b, data=args.data_dir, fa=fwa or "?", fb=fwb or "?"
             )
         )
+        show_result({"dry_run": True, "framework_a": fwa, "framework_b": fwb})
         return 0
 
     max_rep = getattr(args, "max_disagreement_report", None)
     if max_rep is not None and max_rep < 1:
-        logger.error(_("--max-disagreement-report must be at least 1 when provided."))
-        return 1
+        return fail(
+            logger,
+            _("--max-disagreement-report must be at least 1 when provided."),
+            code=ErrorCode.INVALID_INPUT,
+        )
 
     req = build_compare_request(args)
     if not req.model_path_a.is_file():
-        logger.error(_("Model A file not found: {path}").format(path=req.model_path_a))
-        return 1
+        return fail(
+            logger,
+            _("Model A file not found: {path}").format(path=req.model_path_a),
+            code=ErrorCode.NOT_FOUND,
+        )
     if not req.model_path_b.is_file():
-        logger.error(_("Model B file not found: {path}").format(path=req.model_path_b))
-        return 1
+        return fail(
+            logger,
+            _("Model B file not found: {path}").format(path=req.model_path_b),
+            code=ErrorCode.NOT_FOUND,
+        )
     if not req.data_dir.is_dir():
-        logger.error(_("Data directory not found: {path}").format(path=req.data_dir))
-        return 1
+        return fail(
+            logger,
+            _("Data directory not found: {path}").format(path=req.data_dir),
+            code=ErrorCode.NOT_FOUND,
+        )
 
     hint = _(
         "Compare evaluation failed for model type {mt} (subcommand {sub}). "
@@ -236,23 +263,23 @@ def run_evaluate_compare_cli(args: Namespace) -> int:
     try:
         report = run_compare(req)
     except NotImplementedError as e:
-        logger.error(str(e))
-        return 1
+        return fail(logger, str(e), exc=e)
     except (RuntimeError, ValueError) as e:
-        logger.error(
+        return fail(
+            logger,
             hint.format(mt=req.model_type.value, sub=sub, err=e),
             exc_info=getattr(args, "verbose", False),
+            exc=e,
         )
-        return 1
     except ImportError as e:
-        logger.error(_("Import error during compare: {err}").format(err=e))
-        return 1
+        return fail(logger, _("Import error during compare: {err}").format(err=e), exc=e)
     except Exception as e:
-        logger.error(
+        return fail(
+            logger,
             hint.format(mt=req.model_type.value, sub=sub, err=e),
             exc_info=getattr(args, "verbose", False),
+            exc=e,
         )
-        return 1
 
     out_path = getattr(args, "output", None)
     if out_path:
@@ -260,6 +287,9 @@ def run_evaluate_compare_cli(args: Namespace) -> int:
         _write_disagreement_tsv(p, report)
         logger.info(_("Wrote {n} disagreement rows to {path}").format(n=len(report.disagreement_samples), path=out_path))
 
-    print(format_classification_compare_report(report))
+    show_result(
+        {**report.to_jsonable(), "output": Path(out_path).expanduser().resolve() if out_path else None},
+        format_classification_compare_report(report),
+    )
     logger.debug(json.dumps(report.to_jsonable()))
     return 0

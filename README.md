@@ -170,6 +170,25 @@ mb info model --path PATH
 mb info dataset --data-dir PATH
 ```
 
+### JSON output
+
+`info`, `evaluate`, `text` and `data estimate-space` accept `--json` after the subcommand.
+stdout then holds exactly one JSON document, and log messages go to stderr:
+
+```json
+{"schema": 1, "command": "info dataset", "ok": true, "result": {}}
+{"schema": 1, "command": "info model", "ok": false, "error": {"code": "not_found", "message": "..."}}
+```
+
+- `ok` says whether the command delivered a result. A failed `text verify` or too little disk
+  space is a result with `"ok": true`, its own `result.ok` false and a non-zero exit code.
+- `error.code` is one of `not_found`, `invalid_input`, `unsafe_file`, `missing_dependency`,
+  `not_implemented`, `cancelled`, `failed`. `message` is translated, codes and keys are not.
+- If `info model` can identify a file but not read its contents, `result.details` is null and
+  `result.details_error` holds the code and message.
+- NaN and infinite numbers become null.
+- Invalid command-line options print usage help to stderr, leave stdout empty and exit with 2.
+
 ## Build
 
 `build_exe.py` compiles single-file executables with [Nuitka](https://nuitka.net/) into

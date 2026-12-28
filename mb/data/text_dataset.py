@@ -342,8 +342,11 @@ def load_unlabeled(
 @dataclass
 class TextVerifyCheck:
     name: str
+    """Label for display, translated where it is prose."""
     ok: bool
     detail: str = ""
+    key: str = ""
+    """Untranslated identifier for JSON output."""
 
 
 @dataclass
@@ -356,8 +359,19 @@ class TextVerifyReport:
     def ok(self) -> bool:
         return all(c.ok for c in self.checks)
 
-    def add(self, name: str, ok: bool, detail: str = "") -> None:
-        self.checks.append(TextVerifyCheck(name, ok, detail))
+    def add(self, name: str, ok: bool, detail: str = "", *, key: Optional[str] = None) -> None:
+        """*key* defaults to *name*, which suits names that are not translated."""
+        self.checks.append(TextVerifyCheck(name, ok, detail, name if key is None else key))
+
+    def to_jsonable(self) -> Dict[str, object]:
+        return {
+            "data_dir": str(self.data_dir),
+            "ok": self.ok,
+            "checks": [
+                {"key": c.key, "name": c.name, "ok": c.ok, "detail": c.detail} for c in self.checks
+            ],
+            "file_sha256": dict(self.file_sha256),
+        }
 
     def format(self) -> str:
         lines = [_("Dataset: {path}").format(path=self.data_dir)]
@@ -384,7 +398,9 @@ def _expected_found(expected: object, found: object) -> str:
     return _("expected {expected}, found {found}").format(expected=expected, found=found)
 
 
-def _compare_counts(report: TextVerifyReport, name: str, expected: Mapping, actual: Mapping) -> None:
+def _compare_counts(
+    report: TextVerifyReport, name: str, expected: Mapping, actual: Mapping, *, key: str
+) -> None:
     exp = {str(k): v for k, v in expected.items()}
     act = {str(k): v for k, v in actual.items()}
     diffs = [
@@ -392,7 +408,7 @@ def _compare_counts(report: TextVerifyReport, name: str, expected: Mapping, actu
         for k in sorted(set(exp) | set(act))
         if exp.get(k, 0) != act.get(k, 0)
     ]
-    report.add(name, not diffs, "; ".join(diffs))
+    report.add(name, not diffs, "; ".join(diffs), key=key)
 
 
 def _value_counts(cat: Categorical, *, skip_empty: bool = False) -> Dict[str, int]:
@@ -487,20 +503,40 @@ def verify_text_dataset(
                 _("row count"),
                 len(ds) == int(manifest["dataset_rows"]),
                 _expected_found(manifest['dataset_rows'], len(ds)),
+                key="row_count",
             )
         if "labels" in manifest:
             n1 = int(ds.labels.sum())
-            _compare_counts(report, _("label counts"), manifest["labels"], {"0": len(ds) - n1, "1": n1})
+            _compare_counts(
+                report,
+                _("label counts"),
+                manifest["labels"],
+                {"0": len(ds) - n1, "1": n1},
+                key="label_counts",
+            )
         if "tiers" in manifest and ds.tier is not None:
-            _compare_counts(report, _("tier counts"), manifest["tiers"], _value_counts(ds.tier))
+            _compare_counts(
+                report,
+                _("tier counts"),
+                manifest["tiers"],
+                _value_counts(ds.tier),
+                key="tier_counts",
+            )
         if "sources" in manifest and ds.source is not None:
-            _compare_counts(report, _("source counts"), manifest["sources"], _value_counts(ds.source))
+            _compare_counts(
+                report,
+                _("source counts"),
+                manifest["sources"],
+                _value_counts(ds.source),
+                key="source_counts",
+            )
         if "category_hints" in manifest and ds.category_hint is not None:
             _compare_counts(
                 report,
                 _("category hint counts"),
                 manifest["category_hints"],
                 _value_counts(ds.category_hint, skip_empty=True),
+                key="category_hint_counts",
             )
         if "splits" in manifest:
             actual: Dict[str, Dict[str, int]] = {}
@@ -512,13 +548,14 @@ def verify_text_dataset(
                 f"{s}.{k}": v for s, d in manifest["splits"].items() for k, v in (d or {}).items()
             }
             flat_act = {f"{s}.{k}": v for s, d in actual.items() for k, v in d.items()}
-            _compare_counts(report, _("split counts"), flat_exp, flat_act)
+            _compare_counts(report, _("split counts"), flat_exp, flat_act, key="split_counts")
         if "groups" in manifest and ds.groups is not None:
             n_groups = len(set(ds.groups))
             report.add(
                 _("group count"),
                 n_groups == int(manifest["groups"]),
                 _expected_found(manifest['groups'], n_groups),
+                key="group_count",
             )
         if "conflict_groups" in manifest and (data_dir / CONFLICTS_FILE).is_file():
             n_conf = len(load_conflict_groups(data_dir))
@@ -526,6 +563,7 @@ def verify_text_dataset(
                 _("conflict group count"),
                 n_conf == int(manifest["conflict_groups"]),
                 _expected_found(manifest['conflict_groups'], n_conf),
+                key="conflict_group_count",
             )
         unlabeled_key = Path(unlabeled_file).stem
         if unlabeled_key in manifest and (data_dir / unlabeled_file).is_file():
@@ -534,6 +572,7 @@ def verify_text_dataset(
                 _("unlabeled rows"),
                 n_unlabeled == int(manifest[unlabeled_key]),
                 _expected_found(manifest[unlabeled_key], n_unlabeled),
+                key="unlabeled_rows",
             )
 
     check_cancel_event(cancel_event)
@@ -552,6 +591,7 @@ def verify_text_dataset(
         _("text values unique"),
         not dupes,
         _("duplicates include: {d}").format(d=", ".join(repr(t) for t in dupes)) if dupes else "",
+        key="texts_unique",
     )
 
     if ds.groups is not None:
@@ -571,9 +611,15 @@ def verify_text_dataset(
             _("groups in several splits include: {g}").format(g=", ".join(repr(g) for g in leaks))
             if leaks
             else "",
+            key="groups_in_one_split",
         )
     else:
-        report.add(_("each group in one split"), True, _("no '{col}' column; skipped").format(col=COL_GROUP))
+        report.add(
+            _("each group in one split"),
+            True,
+            _("no '{col}' column; skipped").format(col=COL_GROUP),
+            key="groups_in_one_split",
+        )
     return report
 
 

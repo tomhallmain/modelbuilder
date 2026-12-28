@@ -6,6 +6,7 @@ This module provides the main CLI entry point and subcommand structure.
 
 import argparse
 import sys
+from dataclasses import asdict
 from pathlib import Path
 from typing import List, Optional
 import logging
@@ -23,6 +24,13 @@ from mb.pipeline_config import (
 )
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils import sleep_prevention
+from mb.utils.command_output import (
+    ErrorCode,
+    capture_command_output,
+    fail,
+    record_error,
+    show_result,
+)
 from mb.utils.logging_setup import get_logger, setup_logging
 from mb.utils.torch_loading import unsafe_torch_loading
 from mb.utils.translations import _
@@ -33,7 +41,12 @@ from mb.data.convert import ImageConverter
 from mb.data.deduplicate import ImageDeduplicator
 from mb.data.upscale import ImageUpscaler
 from mb.data.dataset import DatasetCreator
-from mb.info_inspect import dataset_info_text, model_info_text
+from mb.info_inspect import (
+    dataset_info,
+    format_dataset_info,
+    format_model_info,
+    model_info,
+)
 
 # Import training modules
 from mb.training.run_args import TrainingRunArgs, load_training_run_args_json
@@ -372,21 +385,25 @@ def handle_data_estimate_space(args):
             from mb.space_estimate import run_convert_estimate
 
             report = run_convert_estimate(args.raw_data_dir, mt)
-            print(report.message)
+            show_result(report.to_dict(), report.message)
             logger.info(report.message)
             return 0 if report.ok else 2
         if args.data_dir is None:
-            logger.error(_("--data-dir is required when operation is create-dataset"))
-            return 1
+            return fail(
+                logger,
+                _("--data-dir is required when operation is create-dataset"),
+                code=ErrorCode.INVALID_INPUT,
+            )
         from mb.space_estimate import run_create_dataset_estimate
 
         report = run_create_dataset_estimate(args.raw_data_dir, args.data_dir)
-        print(report.message)
+        show_result(report.to_dict(), report.message)
         logger.info(report.message)
         return 0 if report.ok else 2
     except Exception as e:
-        logger.error(_("Error in data estimate-space: {e}").format(e=e), exc_info=True)
-        return 1
+        return fail(
+            logger, _("Error in data estimate-space: {e}").format(e=e), exc=e, exc_info=True
+        )
 
 
 def handle_train(args):
@@ -675,28 +692,24 @@ def handle_convert(args):
 def handle_info_model(args):
     """Handle 'mb info model' command."""
     try:
-        text = model_info_text(args.path)
-    except FileNotFoundError:
-        logger.error(_("Model path not found: {path}").format(path=args.path))
-        return 1
+        info = model_info(args.path)
+    except FileNotFoundError as e:
+        return fail(logger, _("Model path not found: {path}").format(path=args.path), exc=e)
     except ValueError as e:
-        logger.error(str(e))
-        return 1
-    print(text)
+        return fail(logger, str(e), exc=e)
+    show_result(info, format_model_info(info))
     return 0
 
 
 def handle_info_dataset(args):
     """Handle 'mb info dataset' command."""
     try:
-        text = dataset_info_text(args.data_dir)
-    except FileNotFoundError:
-        logger.error(_("Data directory not found: {path}").format(path=args.data_dir))
-        return 1
+        info = dataset_info(args.data_dir)
+    except FileNotFoundError as e:
+        return fail(logger, _("Data directory not found: {path}").format(path=args.data_dir), exc=e)
     except ValueError as e:
-        logger.error(str(e))
-        return 1
-    print(text)
+        return fail(logger, str(e), exc=e)
+    show_result(info, format_dataset_info(info))
     return 0
 
 
@@ -790,12 +803,15 @@ def handle_text_verify(args) -> int:
     reload_pipeline_config(getattr(args, "config", None), force=True)
     data_dir = args.data_dir or _text_data_dir_default()
     if not data_dir.is_dir():
-        logger.error(_("Data directory not found: {path}").format(path=data_dir))
-        return 1
+        return fail(
+            logger,
+            _("Data directory not found: {path}").format(path=data_dir),
+            code=ErrorCode.NOT_FOUND,
+        )
     report = verify_text_dataset(
         data_dir, progress=lambda m: logger.info(m), **dataset_file_options(get_pipeline_config())
     )
-    print(report.format())
+    show_result(report.to_jsonable(), report.format())
     return 0 if report.ok else 1
 
 
@@ -806,18 +822,24 @@ def handle_text_evaluate(args) -> int:
     try:
         result = evaluate_text_run(args.model, data_dir=args.data_dir, device=args.device)
     except (FileNotFoundError, ValueError, ImportError) as e:
-        logger.error(str(e))
-        return 1
+        return fail(logger, str(e), exc=e)
     gold = result.metrics["test"]["gold"]
     full = result.metrics["test"]["full"]
-    print(
-        _("Test gold AP: {g} — full AP: {f} — decision threshold: {t:.4f}").format(
-            g="-" if gold.get("ap") is None else f"{gold['ap']:.4f}",
-            f="-" if full.get("ap") is None else f"{full['ap']:.4f}",
-            t=result.thresholds.decision,
-        )
+    metrics_path = result.run_dir / METRICS_FILE
+    summary = _("Test gold AP: {g} — full AP: {f} — decision threshold: {t:.4f}").format(
+        g="-" if gold.get("ap") is None else f"{gold['ap']:.4f}",
+        f="-" if full.get("ap") is None else f"{full['ap']:.4f}",
+        t=result.thresholds.decision,
     )
-    print(_("Wrote {path}").format(path=result.run_dir / METRICS_FILE))
+    show_result(
+        {
+            "run_dir": result.run_dir,
+            "metrics_path": metrics_path,
+            "metrics": result.metrics,
+            "thresholds": result.thresholds.to_json(),
+        },
+        summary + "\n" + _("Wrote {path}").format(path=metrics_path),
+    )
     return 0
 
 
@@ -826,16 +848,19 @@ def handle_text_score(args) -> int:
     from mb.evaluate.classification.text_evaluation import score_text_file
 
     if not args.input.is_file():
-        logger.error(_("Input file not found: {path}").format(path=args.input))
-        return 1
+        return fail(
+            logger,
+            _("Input file not found: {path}").format(path=args.input),
+            code=ErrorCode.NOT_FOUND,
+        )
     try:
         result = score_text_file(args.model, args.input, args.output, device=args.device)
     except (FileNotFoundError, ValueError, ImportError) as e:
-        logger.error(str(e))
-        return 1
+        return fail(logger, str(e), exc=e)
     logger.info(
         _("Scored {n} lines -> {path}").format(n=result.n_lines, path=result.output)
     )
+    show_result(asdict(result))
     return 0
 
 
@@ -853,9 +878,14 @@ def handle_text_compare(args) -> int:
     for d in skipped:
         logger.warning(_("Skipped (no metrics.json): {path}").format(path=d))
     if not rows:
-        logger.error(_("No run directories with metrics.json were found."))
-        return 1
-    print(format_compare_table(rows))
+        return fail(
+            logger,
+            _("No run directories with metrics.json were found."),
+            code=ErrorCode.NOT_FOUND,
+        )
+    show_result(
+        {"runs": [asdict(r) for r in rows], "skipped": skipped}, format_compare_table(rows)
+    )
     return 0
 
 
@@ -969,8 +999,18 @@ def main(args: Optional[list] = None) -> int:
     """
     parser = create_parser()
     parsed_args = parser.parse_args(args)
-    
-    # Set up logging
+    if not getattr(parsed_args, "json_output", False):
+        return _execute(parser, parsed_args)
+
+    with capture_command_output() as output:
+        exit_code = _execute(parser, parsed_args)
+    subcommand = getattr(parsed_args, f"{parsed_args.command}_command", None)
+    print(output.to_json(" ".join(filter(None, (parsed_args.command, subcommand))), exit_code))
+    return exit_code
+
+
+def _execute(parser: argparse.ArgumentParser, parsed_args) -> int:
+    """Set up logging, run the parsed command and turn exceptions into exit codes."""
     log_level = logging.DEBUG if parsed_args.verbose else logging.INFO
     setup_logging(script_name="mb", log_level=log_level)
 
@@ -978,12 +1018,13 @@ def main(args: Optional[list] = None) -> int:
     # defaults with only a warning, and the command would run with settings the user never chose.
     config_path = getattr(parsed_args, "config", None)
     if config_path is not None and not config_path.is_file():
-        logger.error(
+        return fail(
+            logger,
             _("Config file not found: {path} (relative paths resolve from {cwd})").format(
                 path=config_path, cwd=Path.cwd()
-            )
+            ),
+            code=ErrorCode.NOT_FOUND,
         )
-        return 1
 
     # Handle commands
     if not parsed_args.command:
@@ -997,11 +1038,12 @@ def main(args: Optional[list] = None) -> int:
         with unsafe_torch_loading(getattr(parsed_args, "allow_unsafe_load", False)):
             return _run_command(parsed_args)
     except KeyboardInterrupt:
-        logger.info(_("Interrupted by user"))
+        message = _("Interrupted by user")
+        logger.info(message)
+        record_error(message, ErrorCode.CANCELLED)
         return 130
     except Exception as e:
-        logger.error(_("Error: {err}").format(err=e), exc_info=parsed_args.verbose)
-        return 1
+        return fail(logger, _("Error: {err}").format(err=e), exc=e, exc_info=parsed_args.verbose)
     finally:
         if keep_awake:
             sleep_prevention.release_wake(sleep_prevention.WakeLevel.SYSTEM)

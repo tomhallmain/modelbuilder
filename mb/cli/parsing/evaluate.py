@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mb.cli.parsing.common import MODEL_TYPE_CLI_CHOICES, add_allow_unsafe_load_argument
+from mb.cli.parsing.common import (
+    MODEL_TYPE_CLI_CHOICES,
+    add_allow_unsafe_load_argument,
+    add_json_argument,
+)
 from mb.models.types import EvaluateSubcommand, FrameworkType, LabelMode, ModelType
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.translations import _
@@ -373,3 +377,4 @@ def register(subparsers) -> None:
     )
     for sub in (evaluate_metrics_parser, evaluate_misclassified_parser, evaluate_compare_parser):
         add_allow_unsafe_load_argument(sub)
+        add_json_argument(sub)

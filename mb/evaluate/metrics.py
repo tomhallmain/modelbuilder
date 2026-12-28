@@ -24,6 +24,7 @@ from mb.evaluate._positive_group import (
 )
 from mb.models.preprocessing import default_image_size_for
 from mb.models.types import FrameworkType, LabelMode, ModelType
+from mb.utils.command_output import ErrorCode, fail, show_result
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 
@@ -180,49 +181,66 @@ def run_evaluate_metrics(args: Namespace) -> Tuple[int, Optional[MetricsReport]]
     """
     if getattr(args, "dry_run", False):
         if not Path(args.model).expanduser().resolve().is_file():
-            logger.error(_("Model file not found: {path}").format(path=args.model))
-            return 1, None
+            return fail(
+                logger,
+                _("Model file not found: {path}").format(path=args.model),
+                code=ErrorCode.NOT_FOUND,
+            ), None
         data_dir = Path(args.data_dir).expanduser().resolve()
         if not data_dir.is_dir():
-            logger.error(_("Data directory not found: {path}").format(path=data_dir))
-            return 1, None
+            return fail(
+                logger,
+                _("Data directory not found: {path}").format(path=data_dir),
+                code=ErrorCode.NOT_FOUND,
+            ), None
         if not dry_run_positive_classes_ok(args, data_dir):
             return 1, None
         from mb.conversion.converters import detect_model_framework
 
         fw = detect_model_framework(Path(args.model).expanduser().resolve())
         if fw == "pytorch" and not getattr(args, "architecture", None):
-            logger.error(_("--architecture is required for PyTorch models in dry-run validation."))
-            return 1, None
+            return fail(
+                logger,
+                _("--architecture is required for PyTorch models in dry-run validation."),
+                code=ErrorCode.INVALID_INPUT,
+            ), None
         logger.info(
             _("Dry-run OK: would score model {model} on {data} (framework={fw})").format(
                 model=args.model, data=args.data_dir, fw=fw or "?"
             )
         )
+        show_result({"dry_run": True, "framework": fw})
         return 0, None
 
     req = build_metrics_request(args)
     if not req.model_path.is_file():
-        logger.error(_("Model file not found: {path}").format(path=req.model_path))
-        return 1, None
+        return fail(
+            logger,
+            _("Model file not found: {path}").format(path=req.model_path),
+            code=ErrorCode.NOT_FOUND,
+        ), None
     if not req.data_dir.is_dir():
-        logger.error(_("Data directory not found: {path}").format(path=req.data_dir))
-        return 1, None
+        return fail(
+            logger,
+            _("Data directory not found: {path}").format(path=req.data_dir),
+            code=ErrorCode.NOT_FOUND,
+        ), None
 
     try:
         report = run_metrics(req)
     except NotImplementedError as e:
-        logger.error(str(e))
-        return 1, None
+        return fail(logger, str(e), exc=e), None
     except (RuntimeError, ValueError) as e:
-        logger.error(str(e))
-        return 1, None
+        return fail(logger, str(e), exc=e), None
     except ImportError as e:
-        logger.error(_("Import error during evaluation: {err}").format(err=e))
-        return 1, None
+        return fail(logger, _("Import error during evaluation: {err}").format(err=e), exc=e), None
     except Exception as e:
-        logger.error(_("Evaluation failed: {err}").format(err=e), exc_info=args.verbose)
-        return 1, None
+        return fail(
+            logger,
+            _("Evaluation failed: {err}").format(err=e),
+            exc=e,
+            exc_info=args.verbose,
+        ), None
 
     return 0, report
 
@@ -231,6 +249,6 @@ def run_evaluate_metrics_cli(args: Namespace) -> int:
     """CLI implementation for ``mb evaluate metrics`` (returns process exit code)."""
     code, report = run_evaluate_metrics(args)
     if report is not None:
-        print(format_metrics_report(report))
+        show_result(report.to_jsonable(), format_metrics_report(report))
         logger.debug(json.dumps(report.to_jsonable()))
     return code

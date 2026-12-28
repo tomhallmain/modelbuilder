@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from mb.cli.parsing.common import MODEL_TYPE_CLI_CHOICES
+from mb.cli.parsing.common import MODEL_TYPE_CLI_CHOICES, add_json_argument
 from mb.models.types import ModelBuildStepCommand
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.translations import _
@@ -436,3 +436,4 @@ def register(subparsers) -> None:
         type=Path,
         help=_("Output data directory (required when operation is create-dataset)"),
     )
+    add_json_argument(estimate_space_parser)

@@ -17,6 +17,7 @@ from mb.evaluate._contracts import MisclassifiedListing, MetricsRequest
 from mb.evaluate._positive_group import dry_run_positive_classes_ok, format_binary_group
 from mb.evaluate.metrics import build_metrics_request
 from mb.models.types import EvaluateSubcommand, ModelType
+from mb.utils.command_output import ErrorCode, fail, show_result
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 
@@ -156,40 +157,59 @@ def run_evaluate_misclassified_cli(args: Namespace) -> int:
     sub = EvaluateSubcommand.MISCLASSIFIED.value
     if getattr(args, "dry_run", False):
         if not Path(args.model).expanduser().resolve().is_file():
-            logger.error(_("Model file not found: {path}").format(path=args.model))
-            return 1
+            return fail(
+                logger,
+                _("Model file not found: {path}").format(path=args.model),
+                code=ErrorCode.NOT_FOUND,
+            )
         data_dir = Path(args.data_dir).expanduser().resolve()
         if not data_dir.is_dir():
-            logger.error(_("Data directory not found: {path}").format(path=data_dir))
-            return 1
+            return fail(
+                logger,
+                _("Data directory not found: {path}").format(path=data_dir),
+                code=ErrorCode.NOT_FOUND,
+            )
         if not dry_run_positive_classes_ok(args, data_dir):
             return 1
         from mb.conversion.converters import detect_model_framework
 
         fw = detect_model_framework(Path(args.model).expanduser().resolve())
         if fw == "pytorch" and not getattr(args, "architecture", None):
-            logger.error(_("--architecture is required for PyTorch models in dry-run validation."))
-            return 1
+            return fail(
+                logger,
+                _("--architecture is required for PyTorch models in dry-run validation."),
+                code=ErrorCode.INVALID_INPUT,
+            )
         logger.info(
             _("Dry-run OK: would list misclassified for model {model} on {data} (framework={fw})").format(
                 model=args.model, data=args.data_dir, fw=fw or "?"
             )
         )
+        show_result({"dry_run": True, "framework": fw})
         return 0
 
     req = build_metrics_request(args)
     if not req.model_path.is_file():
-        logger.error(_("Model file not found: {path}").format(path=req.model_path))
-        return 1
+        return fail(
+            logger,
+            _("Model file not found: {path}").format(path=req.model_path),
+            code=ErrorCode.NOT_FOUND,
+        )
     if not req.data_dir.is_dir():
-        logger.error(_("Data directory not found: {path}").format(path=req.data_dir))
-        return 1
+        return fail(
+            logger,
+            _("Data directory not found: {path}").format(path=req.data_dir),
+            code=ErrorCode.NOT_FOUND,
+        )
 
     max_report = getattr(args, "max_report", None)
     out_path = getattr(args, "output", None)
     if max_report is not None and max_report < 1:
-        logger.error(_("--max-report must be at least 1 when provided."))
-        return 1
+        return fail(
+            logger,
+            _("--max-report must be at least 1 when provided."),
+            code=ErrorCode.INVALID_INPUT,
+        )
 
     hint = _(
         "Misclassified evaluation failed for model type {mt} (subcommand {sub}). "
@@ -200,27 +220,34 @@ def run_evaluate_misclassified_cli(args: Namespace) -> int:
     try:
         listing = run_misclassified(req, max_report=max_report)
     except NotImplementedError as e:
-        logger.error(str(e))
-        return 1
+        return fail(logger, str(e), exc=e)
     except (RuntimeError, ValueError) as e:
-        logger.error(
+        return fail(
+            logger,
             hint.format(mt=req.model_type.value, sub=sub, err=e),
             exc_info=getattr(args, "verbose", False),
+            exc=e,
         )
-        return 1
     except ImportError as e:
-        logger.error(_("Import error during misclassified evaluation: {err}").format(err=e))
-        return 1
+        return fail(
+            logger,
+            _("Import error during misclassified evaluation: {err}").format(err=e),
+            exc=e,
+        )
     except Exception as e:
-        logger.error(
+        return fail(
+            logger,
             hint.format(mt=req.model_type.value, sub=sub, err=e),
             exc_info=getattr(args, "verbose", False),
+            exc=e,
         )
-        return 1
 
     if out_path:
         origins = load_origin_lookup(req.data_dir, getattr(args, "snapshot", None))
         _write_misclassified_csv(Path(out_path).expanduser().resolve(), listing, origins)
         logger.info(_("Wrote {n} rows to {path}").format(n=len(listing.samples), path=out_path))
-    print(format_misclassified_listing(listing))
+    show_result(
+        {**listing.to_jsonable(), "output": Path(out_path).expanduser().resolve() if out_path else None},
+        format_misclassified_listing(listing),
+    )
     return 0

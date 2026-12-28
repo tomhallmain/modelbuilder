@@ -13,6 +13,7 @@ from typing import Iterable, Optional, Sequence
 
 from mb.evaluate._contracts import BinaryGroupMetrics
 from mb.models.types import LabelMode
+from mb.utils.command_output import fail
 from mb.utils.logging_setup import get_logger
 from mb.utils.translations import _
 
@@ -116,6 +117,6 @@ def dry_run_positive_classes_ok(args: Namespace, data_dir: Path) -> bool:
         require_single_label(names, mode)
         positive_class_indices(names, sorted(d.name for d in data_dir.iterdir() if d.is_dir()))
     except ValueError as e:
-        logger.error(str(e))
+        fail(logger, str(e), exc=e)
         return False
     return True

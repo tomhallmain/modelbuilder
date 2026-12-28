@@ -9,6 +9,16 @@ from mb.utils.translations import _
 MODEL_TYPE_CLI_CHOICES = [m.value for m in ModelType]
 
 
+def add_json_argument(parser: argparse.ArgumentParser) -> None:
+    """Machine-readable output for commands that report a result."""
+    parser.add_argument(
+        "--json",
+        dest="json_output",
+        action="store_true",
+        help=_("Print the result, or the error, as one JSON document; log messages go to stderr."),
+    )
+
+
 def add_allow_unsafe_load_argument(parser: argparse.ArgumentParser) -> None:
     """Opt-out of weights-only loading for commands that open PyTorch files."""
     parser.add_argument(

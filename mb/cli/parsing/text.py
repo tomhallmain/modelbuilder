@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from mb.cli.parsing.common import add_json_argument
 from mb.models.types import TextSubcommand
 from mb.utils.constants import ModelBuilderTaskType
 from mb.utils.translations import _
@@ -77,3 +78,6 @@ def register(subparsers) -> None:
         ),
     )
     compare.add_argument("runs", nargs="+", help=_("Run directories or wildcard patterns"))
+
+    for sub in (verify, evaluate, score, compare):
+        add_json_argument(sub)
